@@ -1,6 +1,7 @@
 ---
 import { finishes } from "../data/finishes";
 import "./window-scene.css";
+import { FRAME_MIN, FRAME_MAX } from "../animations/frame-width";
 // The view outside: Seattle from Kerry Park, 3840 × 2400, aligned on the same landmarks and saved lossless.
 // Sources and licences: ../assets/media/window-view/CREDITS.md
 // Imported with ?url so the files are served exactly as they are, with no resizing or re-compression.
@@ -105,6 +106,21 @@ const models = [
           </button>
         </div>
       </div>
+
+      {/* the figures are filled in by the script, for whichever style is showing */}
+      <div class="cf-fw">
+        <div class="cf-fw__head">
+          <label for="cf-frame">Visible frame width</label>
+          <span data-cfg-out="width">{FRAME_MIN} mm</span>
+        </div>
+        <input id="cf-frame" class="cf-fw__range" type="range" min={FRAME_MIN} max={FRAME_MAX} step="1" value={FRAME_MIN} autocomplete="off" data-cfg-frame />
+        <dl class="cf-fw__stats">
+          <div><dt data-cfg-out="glass">95%</dt><dd>of the opening is glass</dd></div>
+          <div><dt data-cfg-out="gap">{FRAME_MIN} mm</dt><dd>between you and the view</dd></div>
+          <div><dt data-cfg-out="system">Graf 73</dt><dd data-cfg-out="kind">concealed-frame panoramic</dd></div>
+        </dl>
+        <p class="cf-fw__basis" data-cfg-out="basis">Glass share is for a 3 m × 2 m opening with 2 panels.</p>
+      </div>
     </div>
   </div>
   </div>
@@ -174,6 +190,100 @@ const models = [
     position: relative;
     width: min(940 * var(--u), 100%);
   }
+  /* the frame-width slider and its figures, under the window */
+  .cf-fw {
+    zoom: max(var(--z, 1) * 1.115, 0.85);
+    margin-top: 16px;
+    color: var(--color-ivory);
+  }
+  .cf-fw__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(241 236 226 / 0.55);
+  }
+  .cf-fw__head span {
+    color: var(--color-ivory);
+    font-variant-numeric: tabular-nums;
+  }
+  .cf-fw__range {
+    --fill: 0%;
+    display: block;
+    width: 100%;
+    height: 28px;
+    margin: 2px 0 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    touch-action: pan-y; /* a vertical swipe that starts on the slider still scrolls the page */
+  }
+  .cf-fw__range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--color-champagne) var(--fill), rgb(241 236 226 / 0.22) var(--fill));
+  }
+  .cf-fw__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -7px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-ivory);
+    box-shadow: 0 0 0 4px rgb(66 155 70 / 0.35);
+  }
+  .cf-fw__range::-moz-range-track {
+    height: 4px;
+    border-radius: 99px;
+    background: rgb(241 236 226 / 0.22);
+  }
+  .cf-fw__range::-moz-range-progress {
+    height: 4px;
+    border-radius: 99px;
+    background: var(--color-champagne);
+  }
+  .cf-fw__range::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-ivory);
+    box-shadow: 0 0 0 4px rgb(66 155 70 / 0.35);
+  }
+  .cf-fw__range:focus-visible {
+    outline: 2px solid var(--color-champagne);
+    outline-offset: 4px;
+  }
+  .cf-fw__stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    gap: 0.75rem;
+    margin: 6px 0 0;
+  }
+  .cf-fw__stats dt {
+    font-family: var(--font-poppins);
+    font-weight: 300;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .cf-fw__stats dd {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    color: rgb(241 236 226 / 0.55);
+  }
+  .cf-fw__basis {
+    margin-top: 8px;
+    font-size: 0.66rem;
+    line-height: 1.4;
+    color: rgb(241 236 226 / 0.4);
+  }
   @media (max-width: 860px) {
     .cf {
       container-type: normal;
@@ -215,6 +325,12 @@ const models = [
       zoom: 1;
       width: auto;
       padding: 0;
+    }
+    .cf-fw {
+      zoom: 1;
+    }
+    .cf-fw__stats dt {
+      font-size: 1.15rem;
     }
   }
 

@@ -26,6 +26,8 @@ export interface LeafSpec {
   y: number;
   /** profile widths */
   s: Widths;
+  /** how much black gasket shows between the profile and the glass */
+  seal?: number;
   /** profile depth, if slimmer or heavier than usual */
   depth?: number;
   /** which side the leaf turns about */
@@ -250,6 +252,8 @@ interface Model {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   bodies: Body[];
+  /** materials that belong to this window alone */
+  materials: THREE.MeshBasicMaterial[];
 }
 
 export interface OpenLeaves {
@@ -258,6 +262,8 @@ export interface OpenLeaves {
   draw(spec: SolidSpec, open: number): void;
   /** put the flat drawing back */
   release(spec: SolidSpec): void;
+  /** forget a window that has been rebuilt */
+  dispose(spec: SolidSpec): void;
 }
 
 export function createOpenLeaves(): OpenLeaves {
@@ -271,18 +277,18 @@ export function createOpenLeaves(): OpenLeaves {
   let faceMap = texture(profileCanvas(look, FACE));
   let sideMap = texture(profileCanvas(look, SIDE));
   const glassMap = texture(glassCanvas());
-  const faceMats: THREE.MeshBasicMaterial[] = [];
-  const sideMats: THREE.MeshBasicMaterial[] = [];
+  const faceMats = new Set<THREE.MeshBasicMaterial>();
+  const sideMats = new Set<THREE.MeshBasicMaterial>();
 
   const basic = (opts: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, ...opts });
   const faceMaterial = () => {
     const m = basic({ map: faceMap, vertexColors: true });
-    faceMats.push(m);
+    faceMats.add(m);
     return m;
   };
   const sideMaterial = () => {
     const m = basic({ map: sideMap, vertexColors: true });
-    sideMats.push(m);
+    sideMats.add(m);
     return m;
   };
   const gasketMaterial = basic({ color: "#0a0b0c", vertexColors: true });
@@ -314,7 +320,8 @@ export function createOpenLeaves(): OpenLeaves {
     let glass: THREE.MeshBasicMaterial | undefined;
     if (!spec.frameOnly) {
       const gasket = new Faces();
-      const lip: Rect = { x0: inner.x0 + 9, x1: inner.x1 - 9, y0: inner.y0 + 9, y1: inner.y1 - 9 };
+      const seal = spec.seal ?? 9;
+      const lip: Rect = { x0: inner.x0 + seal, x1: inner.x1 - seal, y0: inner.y0 + seal, y1: inner.y1 - seal };
       ring(gasket, inner, lip, -glazing + 3);
       ring(gasket, inner, lip, -depth + 6);
       group.add(gasket.mesh(gasketMaterial));
@@ -358,24 +365,47 @@ export function createOpenLeaves(): OpenLeaves {
     const camera = new THREE.PerspectiveCamera(fov, spec.w / spec.h, 200, 12000);
     camera.position.set(spec.w / 2, -spec.h / 2, PERSP);
 
+    const materials: THREE.MeshBasicMaterial[] = [];
     if (spec.jamb) {
       const { x, y, w, h } = spec.jamb;
       const depth = new Faces();
       // top faces down and is in shade; the bottom one catches the sky
       walls(depth, { x0: x - 1, x1: x + w + 1, y0: y - 1, y1: y + h + 1 }, 0, -JAMB, [0.55, 0.72, 1.05, 0.72]);
-      scene.add(depth.mesh(sideMaterial()));
+      const m = sideMaterial();
+      materials.push(m);
+      scene.add(depth.mesh(m));
     }
     const bodies = spec.leaves.map((l) => {
       const body = leaf(l);
       scene.add(body.group);
+      materials.push(...body.skins);
+      if (body.glass) materials.push(body.glass);
       return body;
     });
-    model = { scene, camera, bodies };
+    model = { scene, camera, bodies, materials };
     models.set(spec, model);
     return model;
   }
 
+  const release = (spec: SolidSpec) => {
+    for (const el of spec.flat) el.style.visibility = "";
+    if (surface.parentElement === spec.host) surface.remove();
+  };
+
   return {
+    release,
+    dispose(spec) {
+      release(spec);
+      const model = models.get(spec);
+      if (!model) return;
+      model.scene.traverse((o) => o instanceof THREE.Mesh && o.geometry.dispose());
+      for (const m of model.materials) {
+        faceMats.delete(m);
+        sideMats.delete(m);
+        m.dispose();
+      }
+      models.delete(spec);
+    },
     setFinish(next) {
       look = next;
       faceMap.dispose();
@@ -411,10 +441,6 @@ export function createOpenLeaves(): OpenLeaves {
       renderer.render(model.scene, model.camera);
       for (const el of spec.flat) el.style.visibility = "hidden";
       surface.hidden = false;
-    },
-    release(spec) {
-      for (const el of spec.flat) el.style.visibility = "";
-      if (surface.parentElement === spec.host) surface.remove();
     },
   };
 }

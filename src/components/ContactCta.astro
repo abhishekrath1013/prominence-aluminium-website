@@ -76,6 +76,7 @@ const {
     height: calc(914px * var(--z, 1));
     background: linear-gradient(180deg, #5c5e6d 0%, #5c5e6d 34%, #2f2f37 64%, #1e1e20 88%, #191919 100%);
     clip-path: inset(-300px 0 0 0); /* the character can rise above the section but is cut at the bottom */
+    margin-bottom: -1px; /* overlaps the footer, so no hairline of page colour shows between them */
   }
   .cta__stage {
     position: relative;
@@ -93,6 +94,9 @@ const {
     height: 931px;
     pointer-events: none;
     z-index: 3;
+    /* the legs sink into the background's gradient: the shoes stay faintly visible and are gone by the footer */
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, rgb(0 0 0 / 0.82) 82%, rgb(0 0 0 / 0.52) 90%, rgb(0 0 0 / 0.3) 95%, transparent 99.5%);
+    mask-image: linear-gradient(180deg, #000 70%, rgb(0 0 0 / 0.82) 82%, rgb(0 0 0 / 0.52) 90%, rgb(0 0 0 / 0.3) 95%, transparent 99.5%);
   }
   .cta__copy > * {
     position: absolute;

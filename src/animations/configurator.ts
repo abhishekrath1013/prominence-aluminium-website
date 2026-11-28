@@ -5,9 +5,12 @@
      real proportions in millimetres; styling lives in window-scene.css
    – opening: sliding leaves move as they are; leaves that swing or fold are
      drawn as solid bodies while open (open-leaves.ts)
+   – frame width: every style is built around one visible width, set by the
+     slider (frame-width.ts)
    ========================================================================== */
 
 import type { OpenLeaves, SolidSpec, FinishLook } from "./open-leaves";
+import { frameParts, readout, HEX_R, type FrameParts } from "./frame-width";
 
 export interface CfgFinish {
   slug: string;
@@ -86,23 +89,26 @@ function handle(parent: Element, x: number, y: number) {
   el(g, "wn-handle__lever");
 }
 
-/** A glazed leaf: glass, EPDM gasket and the aluminium sash around them. */
-function sash(parent: Element, x: number, y: number, w: number, h: number, s: Widths) {
+/** A glazed leaf: glass, EPDM gasket and the aluminium sash (widths `s`) around them. */
+function sash(parent: Element, x: number, y: number, w: number, h: number, s: Widths, seal: number) {
   const g = box(parent, "wn-sash", x, y, w, h);
   const gw = w - s.l - s.r;
   const gh = h - s.t - s.b;
   box(g, "wn-glass", s.l - 2, s.t - 2, gw + 4, gh + 4);
-  ring(g, "gasket", s.l - 2, s.t - 2, gw + 4, gh + 4, even(11));
+  ring(g, "gasket", s.l - 2, s.t - 2, gw + 4, gh + 4, even(seal + 2));
   ring(g, "alu", 0, 0, w, h, s);
   return g;
 }
 
 /** A fixed pane held by a slim bead, no opening sash. */
-function fixedPane(parent: Element, x: number, y: number, w: number, h: number) {
+function fixedPane(parent: Element, x: number, y: number, w: number, h: number, bead: number, seal: number) {
   box(parent, "wn-glass", x, y, w, h);
-  ring(parent, "gasket", x, y, w, h, even(30));
-  ring(parent, "bead", x, y, w, h, even(22));
+  ring(parent, "gasket", x, y, w, h, even(bead + seal));
+  ring(parent, "bead", x, y, w, h, even(bead));
 }
+
+/** half the width of a handle: it is never set closer than this to the edge of its leaf */
+const GRIP = 15;
 
 interface Opening {
   /** bounds of the hole in the wall (mm, wall coordinates) */
@@ -145,45 +151,52 @@ function perspective(parent: Element, W: number, H: number) {
   return p;
 }
 
-const builders: Record<ModelKey, (group: HTMLElement) => Omit<Built, "group">> = {
-  sliding(group) {
+const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit<Built, "group">> = {
+  sliding(group, { v, seal, outer: f, inner }) {
     const W = 2400;
     const H = 1500;
-    const f = 62;
-    const fb = 82;
     const { opening, win } = rectOpening(group, W, H);
     const iw = W - 2 * f;
-    const ih = H - f - fb;
-    const sw = iw / 2 + 36;
+    const ih = H - 2 * f;
+    // where the two sashes cross, their stiles sit one behind the other and show as a single upright
+    const lock = v - 2 * seal;
+    const sw = (iw + lock) / 2;
     // two sliding tracks along the bottom of the frame
-    box(win, "wn-track", f, H - fb - 22, iw, 22);
-    sash(win, f, f, sw, ih - 8, { t: 66, b: 76, l: 78, r: 58 }).classList.add("wn-sash--rear");
-    const front = sash(win, f + iw - sw, f, sw, ih - 8, { t: 66, b: 76, l: 58, r: 78 });
+    const track = Math.min(22, f * 0.6);
+    box(win, "wn-track", f, H - f - track, iw, track);
+    sash(win, f, f, sw, ih, { t: inner, b: inner, l: inner, r: lock }, seal).classList.add("wn-sash--rear");
+    const front = sash(win, f + iw - sw, f, sw, ih, { t: inner, b: inner, l: lock, r: inner }, seal);
     front.classList.add("wn-sash--front");
-    handle(front, 29, (ih - 8) / 2);
-    ring(win, "alu", 0, 0, W, H, { t: f, r: f, b: fb, l: f });
-    for (const k of [0.27, 0.5, 0.73]) box(win, "wn-slot", W * k - 45, H - 34, 90, 9);
+    handle(front, Math.max(GRIP, lock / 2), ih / 2);
+    ring(win, "alu", 0, 0, W, H, even(f));
+    // drain slots in the bottom of the frame
+    const slot = Math.min(9, f * 0.4);
+    for (const k of [0.27, 0.5, 0.73]) box(win, "wn-slot", W * k - 45, H - (f + slot) / 2, 90, slot);
     return {
       opening,
       update: (open) => (front.style.transform = `translateX(${mm(-open * (iw - sw - 70))})`),
     };
   },
 
-  casement(group) {
+  casement(group, { v, seal, outer: f, inner }) {
     const W = 1900;
     const H = 1560;
-    const f = 68;
     const { opening, win } = rectOpening(group, W, H);
     opening.focus = "42%";
     ring(win, "alu", 0, 0, W, H, even(f));
     const p = perspective(win, W, H);
     const lw = (W - 2 * f) / 2;
     const lh = H - 2 * f;
-    const L = sash(p, f, f, lw - 2, lh, even(68));
-    const R = sash(p, f + lw + 2, f, lw - 2, lh, even(68));
+    // the two stiles that meet, with the 4 mm gap between them, make up one visible width
+    const meet = (v - 4) / 2 - seal;
+    const sl: Widths = { t: inner, b: inner, l: inner, r: meet };
+    const sr: Widths = { t: inner, b: inner, l: meet, r: inner };
+    const L = sash(p, f, f, lw - 2, lh, sl, seal);
+    const R = sash(p, f + lw + 2, f, lw - 2, lh, sr, seal);
     L.style.transformOrigin = "0 50%";
     R.style.transformOrigin = "100% 50%";
-    handle(R, 34, lh / 2 + 40);
+    const grip = { x: Math.max(GRIP, meet / 2), y: lh / 2 + 40 };
+    handle(R, grip.x, grip.y);
     const barrels = [200, lh - 260];
     for (const y of barrels) {
       box(L, "wn-hinge", -7, y, 20, 90);
@@ -204,8 +217,8 @@ const builders: Record<ModelKey, (group: HTMLElement) => Omit<Built, "group">> =
         jamb: { x: f, y: f, w: W - 2 * f, h: lh },
         flat: [L, R],
         leaves: [
-          { w: lw - 2, h: lh, y: f, s: even(68), hinge: "left", barrels },
-          { w: lw - 2, h: lh, y: f, s: even(68), hinge: "right", barrels, handle: { x: 34, y: lh / 2 + 40 } },
+          { w: lw - 2, h: lh, y: f, s: sl, seal, hinge: "left", barrels },
+          { w: lw - 2, h: lh, y: f, s: sr, seal, hinge: "right", barrels, handle: grip },
         ],
         pose: (open) => [
           { x: f, z: 0, turn: rad(open * SWING) },
@@ -216,22 +229,25 @@ const builders: Record<ModelKey, (group: HTMLElement) => Omit<Built, "group">> =
   },
 
   /* four leaves that concertina to the left (Robus 40) */
-  fold(group) {
+  fold(group, { v, seal, outer: f, inner }) {
     const FOLD_DEPTH = 40; // the Robus 40 is a slim system
     const W = 2400;
     const H = 1580;
-    const f = 64;
     const { opening, win } = rectOpening(group, W, H);
-    ring(win, "alu", 0, 0, W, H, { t: f, r: f, b: 78, l: f });
+    ring(win, "alu", 0, 0, W, H, even(f));
     const iw = W - 2 * f;
-    const ih = H - f - 78;
+    const ih = H - 2 * f;
     const n = 4;
     const pw = iw / n;
     const p = perspective(box(win, "wn-clear", f, f, iw, ih), iw, ih);
-    const leaves = Array.from({ length: n }, (_, i) => {
-      const leaf = sash(p, 0, 0, pw - 3, ih, even(56));
+    // two neighbouring stiles, with the 3 mm gap between them, make up one visible width
+    const meet = (v - 3) / 2 - seal;
+    const widths = Array.from({ length: n }, (_, i): Widths => ({ t: inner, b: inner, l: i ? meet : inner, r: i < n - 1 ? meet : inner }));
+    const grip = { x: pw - 3 - Math.max(GRIP, inner / 2), y: ih / 2 + 30 };
+    const leaves = widths.map((s, i) => {
+      const leaf = sash(p, 0, 0, pw - 3, ih, s, seal);
       leaf.style.transformOrigin = "0 50%";
-      if (i === n - 1) handle(leaf, pw - 31, ih / 2 + 30);
+      if (i === n - 1) handle(leaf, grip.x, grip.y);
       return leaf;
     });
     return {
@@ -250,14 +266,15 @@ const builders: Record<ModelKey, (group: HTMLElement) => Omit<Built, "group">> =
         h: ih,
         jamb: { x: 0, y: 0, w: iw, h: ih },
         flat: leaves,
-        leaves: leaves.map((_, i) => ({
+        leaves: widths.map((s, i) => ({
           w: pw - 3,
           h: ih,
           y: 0,
-          s: even(56),
+          s,
+          seal,
           depth: FOLD_DEPTH,
           hinge: "left" as const,
-          handle: i === n - 1 ? { x: pw - 31, y: ih / 2 + 30 } : undefined,
+          handle: i === n - 1 ? grip : undefined,
         })),
         pose: (open) => {
           const a = rad(open * 81);
@@ -274,7 +291,7 @@ const builders: Record<ModelKey, (group: HTMLElement) => Omit<Built, "group">> =
   },
 
   /* a fixed centre pane with two casement leaves at 40 degrees, projecting outwards */
-  bay(group) {
+  bay(group, { v, seal, outer: f, inner }) {
     const W = 2400;
     const H = 1560;
     const cw = 1250;
@@ -290,25 +307,29 @@ const builders: Record<ModelKey, (group: HTMLElement) => Omit<Built, "group">> =
     box(win, "wn-board", 0, 0, W, H).style.clipPath = poly([[0, H], far(side, H), far(W - side, H), [W, H]]);
     const p = perspective(win, W, H);
     const centre = box(p, "wn-pane", side, 0, cw, H);
-    fixedPane(centre, 58, 58, cw - 116, H - 116);
-    ring(centre, "alu", 0, 0, cw, H, even(60));
+    // the pane tucks 2 mm under its frame
+    fixedPane(centre, f - 2, f - 2, cw - 2 * f + 4, H - 2 * f + 4, v - f - seal + 2, seal);
+    ring(centre, "alu", 0, 0, cw, H, even(f));
     centre.style.transform = `translateZ(${mm(-depth)})`;
-    const L = sash(p, 0, 0, uw, H, even(68));
-    const R = sash(p, W - uw, 0, uw, H, even(68));
+    const L = sash(p, 0, 0, uw, H, even(v - seal), seal);
+    const R = sash(p, W - uw, 0, uw, H, even(v - seal), seal);
     L.style.transformOrigin = "0 50%";
     R.style.transformOrigin = "100% 50%";
     el(L, "wn-leafshade").style.opacity = "0.08";
     el(R, "wn-leafshade").style.opacity = "0.08";
-    handle(R, 34, H / 2 + 40);
+    // each side sash opens on its own, so each has a handle, on the edge next to the centre pane
+    const inset = Math.max(GRIP, inner / 2);
+    handle(L, uw - f - inset, H / 2 + 40);
+    handle(R, f + inset, H / 2 + 40);
     L.style.transform = `rotateY(${ang}deg)`;
     R.style.transform = `rotateY(${-ang}deg)`;
     /* open: the two angled side frames stay put, as the bay's structure, and a sash swings out of each */
-    const jw = 36;
-    const sw = uw - 2 * jw;
-    const sh = H - 2 * jw;
+    const sw = uw - 2 * f;
+    const sh = H - 2 * f;
     const SWING = 38;
-    const hx = jw * Math.cos(rad(ang));
-    const hz = -jw * Math.sin(rad(ang));
+    const hx = f * Math.cos(rad(ang));
+    const hz = -f * Math.sin(rad(ang));
+    const gripY = sh / 2 + 40;
     return {
       opening,
       update: () => void 0,
@@ -318,10 +339,10 @@ const builders: Record<ModelKey, (group: HTMLElement) => Omit<Built, "group">> =
         h: H,
         flat: [L, R],
         leaves: [
-          { w: uw, h: H, y: 0, s: even(jw), hinge: "left", frameOnly: true },
-          { w: uw, h: H, y: 0, s: even(jw), hinge: "right", frameOnly: true },
-          { w: sw, h: sh, y: jw, s: even(54), hinge: "left" },
-          { w: sw, h: sh, y: jw, s: even(54), hinge: "right", handle: { x: 28, y: sh / 2 + 40 } },
+          { w: uw, h: H, y: 0, s: even(f), hinge: "left", frameOnly: true },
+          { w: uw, h: H, y: 0, s: even(f), hinge: "right", frameOnly: true },
+          { w: sw, h: sh, y: f, s: even(inner), seal, hinge: "left", handle: { x: sw - inset, y: gripY } },
+          { w: sw, h: sh, y: f, s: even(inner), seal, hinge: "right", handle: { x: inset, y: gripY } },
         ],
         pose: (open) => [
           { x: 0, z: 0, turn: rad(ang) },
@@ -333,28 +354,29 @@ const builders: Record<ModelKey, (group: HTMLElement) => Omit<Built, "group">> =
     };
   },
 
-  fixed(group) {
+  fixed(group, { v, seal, outer: f }) {
     const W = 2400;
     const H = 1560;
-    const f = 60;
     const { opening, win } = rectOpening(group, W, H);
-    fixedPane(win, f - 2, f - 2, W - 2 * f + 4, H - 2 * f + 4);
+    fixedPane(win, f - 2, f - 2, W - 2 * f + 4, H - 2 * f + 4, v - f - seal + 2, seal);
     ring(win, "alu", 0, 0, W, H, even(f));
     return { opening, update: () => void 0 };
   },
 
   /* a fixed hexagonal window */
-  geo(group) {
-    const R = 850;
+  geo(group, { v, seal }) {
+    const R = HEX_R;
     const Ro = R + 82;
     const halfW = Ro * Math.cos(Math.PI / 6);
     const opening: Opening = { x: CX - halfW, y: CY - Ro, w: 2 * halfW, h: 2 * Ro, clip: poly(hexPts(halfW, Ro, Ro - 2)), focus: "15%" };
     box(group, "wn-recess wn-recess--hex", opening.x, opening.y, opening.w, opening.h).style.clipPath = opening.clip;
-    const gr = R - 70;
+    // widths here are measured square to each side; a hexagon's corner radius grows by 1 / cos 30°
+    const metal = v - seal;
+    const gr = R - (metal - 2) / Math.cos(Math.PI / 6);
     box(group, "wn-glass", CX - R, CY - R, 2 * R, 2 * R).style.clipPath = poly(hexPts(R, R, gr));
     hexRing(group, "reveal", CX, CY, Ro, 82);
-    hexRing(group, "gasket", CX, CY, gr + 6, 30);
-    hexRing(group, "alu", CX, CY, R, 70);
+    hexRing(group, "gasket", CX, CY, gr, seal + 2);
+    hexRing(group, "alu", CX, CY, R, metal);
     return { opening, update: () => void 0 };
   },
 };
@@ -424,12 +446,15 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
   let raf = 0;
   let last = 0;
 
+  const slider = root.querySelector<HTMLInputElement>("[data-cfg-frame]")!;
+  let frame = frameParts(Number(slider.value));
+
   const built = new Map<ModelKey, Built>();
   function show(key: ModelKey) {
     let b = built.get(key);
     if (!b) {
       const group = el(layer, "wn-model");
-      b = { group, ...builders[key](group) };
+      b = { group, ...builders[key](group, frame) };
       built.set(key, b);
     }
     built.forEach((x) => {
@@ -442,6 +467,42 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
     current = key;
     paint();
   }
+
+  /* ---- frame width ---- */
+  const out = (name: string) => root.querySelector<HTMLElement>(`[data-cfg-out="${name}"]`)!;
+  /** the figures under the slider */
+  function report() {
+    const v = Number(slider.value);
+    const r = readout(current, v);
+    out("width").textContent = out("gap").textContent = `${v} mm`;
+    out("glass").textContent = `${r.glass}%`;
+    out("system").textContent = r.name;
+    out("kind").textContent = r.kind;
+    out("basis").textContent = r.basis;
+    slider.setAttribute("aria-valuetext", `${v} millimetres`);
+    slider.style.setProperty("--fill", `${((v - Number(slider.min)) / (Number(slider.max) - Number(slider.min))) * 100}%`);
+  }
+  function rebuild() {
+    built.forEach((b) => {
+      if (b.solid) leaves?.dispose(b.solid);
+      b.group.remove();
+    });
+    built.clear();
+    show(current);
+  }
+  let queued = 0;
+  slider.addEventListener("input", () => {
+    report();
+    // dragging fires faster than the screen redraws: rebuild once per frame
+    queued ||= requestAnimationFrame(() => {
+      queued = 0;
+      const v = Number(slider.value);
+      if (v === frame.v) return;
+      frame = frameParts(v);
+      wall.style.setProperty("--slim", Math.min(1, v / 70).toFixed(3));
+      rebuild();
+    });
+  });
 
   function step(now: number) {
     const dt = Math.min((now - last) / 1000, 0.05);
@@ -504,6 +565,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
         openCur = 0;
       }
       show(key);
+      report();
     })
   );
 
@@ -559,6 +621,8 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
 
   // initial state
   pickFinish(Math.max(0, finishes.findIndex((f) => f.name === "Noir")));
+  wall.style.setProperty("--slim", Math.min(1, frame.v / 70).toFixed(3));
   show("sliding");
+  report();
   root.dataset.cfgReady = "1";
 }

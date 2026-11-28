@@ -20,6 +20,7 @@
   --lamp: 0; /* downlight pools on the wall */
   --refl: 0; /* room lights mirrored in the glass */
   --glare: 0.65; /* sky sheen across the panes */
+  --slim: 1; /* narrows the shadows around the sashes when the frame is thin */
 }
 .wn[data-time="midday"] { --wall: #d3ccbf; --lit: 1; --sky: #e6f1ff; --bounce: 0.65; }
 .wn[data-time="evening"] { --wall: #6e6374; --lit: 0.58; --sky: #a9a6de; --bounce: 0.42; }
@@ -224,11 +225,11 @@
 }
 
 .wn-sash {
-  box-shadow: 0 0 calc(var(--mm) * 5) calc(var(--mm) * 3) rgb(0 0 0 / 0.5);
+  box-shadow: 0 0 calc(var(--mm) * 5 * var(--slim)) calc(var(--mm) * 3 * var(--slim)) rgb(0 0 0 / 0.5);
   backface-visibility: hidden;
 }
 .wn-sash--front {
-  box-shadow: calc(var(--mm) * -14) 0 calc(var(--mm) * 24) calc(var(--mm) * 2) rgb(0 0 0 / 0.45);
+  box-shadow: calc(var(--mm) * -14 * var(--slim)) 0 calc(var(--mm) * 24 * var(--slim)) calc(var(--mm) * 2 * var(--slim)) rgb(0 0 0 / 0.45);
 }
 
 /* the solid drawing of open leaves; it is lit by the same time of day and switch as the flat parts */
