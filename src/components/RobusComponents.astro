@@ -142,6 +142,16 @@ const parts = comps.map((c) => {
           comps.map((c, i) => (
             <article data-rx-item={i} hidden={i !== 0} class="rx-body">
               <p class="rx-desc">{c.description}</p>
+              <ul class="rx-usps">
+                {
+                  c.features.map((f) => (
+                    <li>
+                      <h4>{f.title}</h4>
+                      <p>{f.text}</p>
+                    </li>
+                  ))
+                }
+              </ul>
             </article>
           ))
         }
@@ -569,6 +579,44 @@ const parts = comps.map((c) => {
     color: rgb(241 236 226 / 0.9);
     max-width: 34rem;
   }
+  /* three selling points side by side, each under a rule that starts in green */
+  .rx-usps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.5vw, 1.75rem);
+    max-width: 58rem;
+    margin: clamp(0.8rem, 2.2svh, 1.4rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rx-usps li {
+    position: relative;
+    border-top: 1px solid rgb(241 236 226 / 0.14);
+    padding-top: clamp(0.6rem, 1.4svh, 0.9rem);
+  }
+  .rx-usps li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 2rem;
+    height: 2px;
+    background: var(--color-champagne);
+  }
+  .rx-usps h4 {
+    font-family: var(--font-poppins);
+    font-weight: 500;
+    font-size: clamp(0.88rem, 1.02vw, 1.1rem);
+    line-height: 1.35;
+    color: var(--color-ivory);
+  }
+  .rx-usps li p {
+    margin-top: 0.35rem;
+    font-weight: 400;
+    font-size: clamp(0.8rem, 0.9vw, 0.98rem);
+    line-height: 1.5;
+    color: rgb(241 236 226 / 0.62);
+  }
   .rx-chips {
     padding-top: clamp(1rem, 2.4svh, 1.6rem);
     display: flex;
@@ -594,6 +642,28 @@ const parts = comps.map((c) => {
     background: var(--color-champagne);
     border-color: var(--color-champagne);
     color: var(--color-ink);
+  }
+
+  /* ---------- desktop: room for the selling points under the part ---------- */
+  @media (min-width: 1024px) {
+    .rx {
+      min-height: 600px;
+    }
+  }
+  /* short screens: close up the space above, so the part keeps its size */
+  @media (min-width: 1024px) and (max-height: 800px) {
+    .rx-panel-inner {
+      padding-top: clamp(32px, 6svh, 72px);
+    }
+    .rx-name {
+      font-size: clamp(1.8rem, 2.5vw, 2.6rem);
+    }
+    .rx-desc {
+      font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+    }
+    .rx[data-state="open"] .rx-vp-frame {
+      top: clamp(40px, 7svh, 84px);
+    }
   }
 
   /* ---------- tablet / phone: window on top, part below, description under that ---------- */
@@ -643,8 +713,22 @@ const parts = comps.map((c) => {
       right: 0;
       top: 40svh;
     }
+    /* once open, the section grows to fit the text instead of squeezing it into one screen */
+    .rx[data-state="open"] {
+      height: auto;
+      min-height: 100svh;
+    }
+    .rx[data-state="open"] .rx-panel {
+      position: relative;
+      top: 0;
+      margin-top: 40svh;
+    }
+    .rx-stage {
+      flex: none;
+      height: clamp(180px, 30svh, 320px);
+    }
     .rx-panel-inner {
-      padding: 0.75rem var(--gutter) 1.25rem;
+      padding: 0.75rem var(--gutter) 2rem;
     }
     .rx-bar {
       padding-bottom: 0.6rem;
@@ -657,6 +741,18 @@ const parts = comps.map((c) => {
     }
     .rx-desc {
       font-size: 1.05rem;
+    }
+  }
+  @media (max-width: 640px) {
+    .rx-usps {
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+    .rx-usps h4 {
+      font-size: 0.95rem;
+    }
+    .rx-usps li p {
+      font-size: 0.88rem;
     }
   }
 </style>

@@ -1,7 +1,8 @@
 ---
 // "Unique solutions. Unique homes." — the four reasons as numbered rows over the darkened kitchen photograph.
-// One screen tall. Sizes come from the 1326 × 1065 design scaled to fit the screen (var(--u)); the content is centred
-// and its two halves widen a little on wide screens. The lower part sits on a frosted panel.
+// One screen tall. Sizes come from the 1326 × 1065 design scaled to fit the screen (var(--u)). The content runs from one
+// side margin to the other (the same margin as the rest of the site), so its two halves widen with the screen.
+// The lower part sits on a frosted panel.
 // The round pictures are our own renders: tools/render_unique_thumbs.py.
 import { Image } from "astro:assets";
 import bg from "../../assets/home/unique-bg.jpg";
@@ -38,7 +39,7 @@ const rows = [
             <li class="hu__row" data-hm="uq-row">
               <span class="hu__num" aria-hidden="true">{r.n}</span>
               <h3>{r.title[0]}{r.title[1] && <> <br />{r.title[1]}</>}</h3>
-              <Image src={r.pic} alt="" class="hu__pic" widths={[160, 320, 480]} sizes="(max-width: 860px) 72px, 8vw" loading="lazy" />
+              <Image src={r.pic} alt="" class="hu__pic" widths={[160, 320, 480]} sizes="(max-width: 860px) 72px, 9vw" loading="lazy" />
               <p>{r.text}</p>
             </li>
           ))
@@ -98,15 +99,15 @@ const rows = [
   }
   .hu__inner {
     position: relative;
-    width: min(100% - 264 * var(--u), 1340 * var(--u));
+    width: min(100% - 2 * var(--gutter), 2200px);
     height: 100%;
     margin-inline: auto;
   }
   .hu__eyebrow {
     position: absolute;
     left: 0;
-    top: calc(142 * var(--u));
-    font-size: max(10px, 12 * var(--u));
+    top: calc(134 * var(--u));
+    font-size: max(11px, 15 * var(--u));
     line-height: 1.6;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -115,12 +116,12 @@ const rows = [
   .hu__title {
     position: absolute;
     left: 0;
-    top: calc(172 * var(--u));
+    top: calc(170 * var(--u));
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 700;
-    font-size: calc(65 * var(--u));
-    line-height: calc(63 * var(--u));
+    font-size: calc(76 * var(--u));
+    line-height: calc(74 * var(--u));
     letter-spacing: -0.045em;
     text-transform: uppercase;
   }
@@ -135,14 +136,14 @@ const rows = [
   .hu__title .ln:nth-child(2) .ln__t { background-image: linear-gradient(100deg, #a9a9a9, #dcdcdc 45%, #d0d0d0); }
   .hu__lead {
     position: absolute;
-    left: calc(50% + 108 * var(--u));
-    top: calc(177 * var(--u));
-    width: calc(412 * var(--u));
-    min-width: 250px;
+    left: calc(50% + 124 * var(--u));
+    top: calc(172 * var(--u));
+    width: calc(490 * var(--u));
+    min-width: 270px;
     font-weight: 400;
-    font-size: max(14px, 23.5 * var(--u));
+    font-size: max(15px, 28 * var(--u));
     line-height: 1.47;
-    color: rgb(255 255 255 / 0.66);
+    color: rgb(255 255 255 / 0.72);
   }
 
   .hu__rows {
@@ -165,41 +166,41 @@ const rows = [
     position: absolute;
     left: 0;
     top: calc(28 * var(--u));
-    font-size: max(10px, 12 * var(--u));
+    font-size: max(11px, 15 * var(--u));
     line-height: calc(20 * var(--u));
-    color: rgb(255 255 255 / 0.42);
+    color: rgb(255 255 255 / 0.5);
   }
   .hu__row h3 {
     position: absolute;
     left: calc(97 * var(--u));
-    top: calc(25 * var(--u));
+    top: calc(23 * var(--u));
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 300;
-    font-size: calc(32 * var(--u));
-    line-height: calc(40 * var(--u));
+    font-size: calc(38 * var(--u));
+    line-height: calc(46 * var(--u));
     letter-spacing: -0.02em;
-    color: rgb(255 255 255 / 0.7);
+    color: rgb(255 255 255 / 0.78);
   }
   .hu__pic {
     position: absolute;
     left: calc(50% - 6 * var(--u));
-    top: calc(16 * var(--u));
-    width: calc(96 * var(--u));
-    height: calc(96 * var(--u));
+    top: calc(12 * var(--u));
+    width: calc(112 * var(--u));
+    height: calc(112 * var(--u));
     border-radius: 50%;
     object-fit: cover;
   }
   .hu__row p {
     position: absolute;
-    left: calc(50% + 112 * var(--u));
+    left: calc(50% + 132 * var(--u));
     right: 0;
-    top: calc(31 * var(--u));
-    max-width: max(280px, 430 * var(--u));
+    top: calc(34 * var(--u));
+    max-width: max(300px, 540 * var(--u));
     font-weight: 400;
-    font-size: max(13px, 16.5 * var(--u));
+    font-size: max(14px, 21 * var(--u));
     line-height: 1.55;
-    color: rgb(255 255 255 / 0.52);
+    color: rgb(255 255 255 / 0.62);
   }
 
   /* phone: a plain stack instead of the scaled stage */

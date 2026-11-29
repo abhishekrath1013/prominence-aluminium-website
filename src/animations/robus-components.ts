@@ -1,4 +1,5 @@
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import layout from "../data/robus40-layout.json";
 import { robusComponents as comps } from "../data/robus-components";
 import type { PartViewer } from "./part-viewer";
@@ -239,6 +240,17 @@ export function mountRobusComponents(root: HTMLElement) {
     else if (e.key === "Escape") close();
   });
 
-  new ResizeObserver(settle).observe(root);
+  /* A new screen size puts the window straight into its place. On tablet and phone the section also grows and
+     shrinks as it opens and closes: the window must keep gliding then, and the page below only needs re-measuring. */
+  let screen = "";
+  let height = root.offsetHeight;
+  new ResizeObserver(() => {
+    const now = `${root.clientWidth} x ${innerHeight}`;
+    if (now !== screen) {
+      screen = now;
+      settle();
+    } else if (root.offsetHeight !== height) ScrollTrigger.refresh();
+    height = root.offsetHeight;
+  }).observe(root);
   settle();
 }
