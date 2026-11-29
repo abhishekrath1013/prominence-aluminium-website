@@ -48,7 +48,8 @@ function init() {
   gsap.set(".hh .hn", { opacity: 0, y: -18 });
 
   gsap.set(lines("uq-line"), { yPercent: 118 });
-  gsap.set(hm("uq-card"), { opacity: 0, y: 64, scale: 0.97 });
+  gsap.set(hm("uq-fade"), { opacity: 0, y: 24 });
+  gsap.set(hm("uq-row"), { opacity: 0, y: 40 });
   gsap.set(hm("uq-bg"), { scale: 1.18 });
 
   gsap.set(".cf__stage", { opacity: 0, x: 70, scale: 0.94 });
@@ -104,7 +105,8 @@ function init() {
   reveal($$<HTMLElement>(".hu")[0], (tl) => {
     tl.to(hm("uq-bg"), { scale: 1, duration: 2.6, ease: "power3.out" }, 0)
       .to(lines("uq-line"), { yPercent: 0, duration: 1.5, stagger: 0.13 }, 0.1)
-      .to(hm("uq-card"), { opacity: 1, y: 0, scale: 1, duration: 1.4, stagger: 0.14, ease: EASE_SOFT }, 0.35);
+      .to(hm("uq-fade"), { opacity: 1, y: 0, duration: 1.2, stagger: 0.2, ease: EASE_SOFT }, 0.2)
+      .to(hm("uq-row"), { opacity: 1, y: 0, duration: 1.4, stagger: 0.14, ease: EASE_SOFT }, 0.4);
   });
 
   /* ---------------- typologies: the 3D window glides in (the panel copy uses site.ts data-reveal) ---------------- */

@@ -370,7 +370,7 @@ em,
   background-position: 50% 100%;
 }
 
-/* frosted glass card (as on "Unique solutions") */
+/* frosted glass card */
 .pg-glass {
   background: rgb(8 8 9 / 0.72);
   backdrop-filter: blur(8px);

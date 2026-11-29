@@ -1,18 +1,21 @@
 ---
-// "Your home is unique. So should your windows and doors be." — four glass feature cards over the kitchen photograph.
-// One screen tall. Sizes come from the 1326 × 1052 design scaled to fit the screen height (var(--u)); the title and the
-// card grid are pinned to the left and right edges, so on wide screens the cards grow wider instead of leaving margins.
+// "Unique solutions. Unique homes." — the four reasons as numbered rows over the darkened kitchen photograph.
+// One screen tall. Sizes come from the 1326 × 1065 design scaled to fit the screen (var(--u)); the content is centred
+// and its two halves widen a little on wide screens. The lower part sits on a frosted panel.
+// The round pictures are our own renders: tools/render_unique_thumbs.py.
 import { Image } from "astro:assets";
 import bg from "../../assets/home/unique-bg.jpg";
+import profiles from "../../assets/home/unique-profiles.webp";
+import hinge from "../../assets/home/unique-hinge.webp";
+import coating from "../../assets/home/unique-coating.webp";
+import shades from "../../assets/home/unique-shades.webp";
 
-const cards = [
-  { n: "01", title: ["6063 T-6", "Virgin Aluminium"], text: "Top-grade strength. Zero rust. Your frames will remain rock-solid.", cls: "c1" },
-  { n: "02", title: ["Tested for", "1,00,000 cycles"], text: "This means effortless, gliding performance for decades.", cls: "c2" },
-  { n: "03", title: ["25-year", "warranty"], text: "Protects against surface corrosion – thanks to our super-durable powder coatings that keep your frames looking fresh.", cls: "c3" },
-  { n: "04", title: ["100+ shades", "to choose from"], text: "A spectrum of colours and finishes that blend beautifully with your home’s unique personality.", cls: "c4" },
+const rows = [
+  { n: "01", title: ["6063 T-6", "Virgin Aluminium"], pic: profiles, text: "Provides excellent strength and great corrosion resistance." },
+  { n: "02", title: ["1,00,000 Cycles Tested"], pic: hinge, text: "Hardware is tested up to 1 lakh cycles for smooth and reliable operations." },
+  { n: "03", title: ["25 Years of Warranty"], pic: coating, text: "Against surface corrosion with the help of our Super-Durable Powders for Coating." },
+  { n: "04", title: ["100+ Colours of Shades to", "Choose"], pic: shades, text: "Choose your colours according to your preferences with a wide range of colour choice." },
 ];
-// the headline, one entry per line (the left column is narrow, so the two sentences are broken short)
-const titleLines = ["Your home", "is unique.", "So should your", "windows and", "doors be."];
 ---
 
 <section class="hu uf-panel" data-panel style="z-index:2" aria-labelledby="hu-title">
@@ -20,19 +23,27 @@ const titleLines = ["Your home", "is unique.", "So should your", "windows and", 
   <div class="hu__shade" aria-hidden="true"></div>
 
   <div class="hu__stage">
-    <h2 id="hu-title" class="hu__title" aria-label="Your home is unique. So should your windows and doors be.">
-      {titleLines.map((line) => <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="uq-line">{line}</span></span>)}
-    </h2>
-    <div class="hu__grid">
-      {
-        cards.map((c) => (
-          <article class={`hu__card hu__${c.cls}`} data-hm="uq-card">
-            <span class="hu__num" aria-hidden="true">{c.n}</span>
-            <h3>{c.title[0]}<br />{c.title[1]}</h3>
-            <p>{c.text}</p>
-          </article>
-        ))
-      }
+    <div class="hu__glass" aria-hidden="true"></div>
+
+    <div class="hu__inner">
+      <p class="hu__eyebrow" data-hm="uq-fade">The difference</p>
+      <h2 id="hu-title" class="hu__title" aria-label="Unique solutions. Unique homes.">
+        {["Unique solutions.", "Unique homes."].map((line) => <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="uq-line">{line}</span></span>)}
+      </h2>
+      <p class="hu__lead" data-hm="uq-fade">Premium aluminium window and door systems.<br />Strength, durability and sleek design for modern spaces.</p>
+
+      <ol class="hu__rows">
+        {
+          rows.map((r) => (
+            <li class="hu__row" data-hm="uq-row">
+              <span class="hu__num" aria-hidden="true">{r.n}</span>
+              <h3>{r.title[0]}{r.title[1] && <> <br />{r.title[1]}</>}</h3>
+              <Image src={r.pic} alt="" class="hu__pic" widths={[160, 320, 480]} sizes="(max-width: 860px) 72px, 8vw" loading="lazy" />
+              <p>{r.text}</p>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </div>
 </section>
@@ -46,16 +57,6 @@ const titleLines = ["Your home", "is unique.", "So should your", "windows and", 
     height: 100svh;
     min-height: 520px;
     background: #0b0b0c;
-  }
-  /* full-width band, as tall as the design scaled to fit the screen height, centred vertically */
-  .hu__stage {
-    --u: calc(min(100cqw, 100cqh * 1326 / 1052) / 1326);
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    translate: 0 -50%;
-    height: calc(1052 * var(--u));
   }
   .hu__bg {
     position: absolute;
@@ -71,19 +72,56 @@ const titleLines = ["Your home", "is unique.", "So should your", "windows and", 
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(180deg, rgb(10 10 11 / 0.6) 0%, rgb(10 10 11 / 0.55) 50%, rgb(10 10 11 / 0.85) 100%),
-      linear-gradient(90deg, rgb(10 10 11 / 0.45), transparent 60%);
+      linear-gradient(90deg, rgb(9 8 8 / 0.35), transparent 55%),
+      rgb(10 9 9 / 0.76);
+  }
+  /* full-width band, as tall as the design scaled to fit the screen, centred vertically */
+  .hu__stage {
+    --u: calc(min(100cqw, 100cqh * 1326 / 1065) / 1326);
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    height: calc(1065 * var(--u));
+  }
+  /* the frosted lower part: runs from above the first row to the bottom of the section, edge to edge */
+  .hu__glass {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(367 * var(--u));
+    bottom: -50cqh;
+    background: linear-gradient(180deg, rgb(16 12 10 / 0.38) 0, rgb(9 8 8 / 0.55) 45%, rgb(6 6 7 / 0.78) 100%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .hu__inner {
+    position: relative;
+    width: min(100% - 264 * var(--u), 1340 * var(--u));
+    height: 100%;
+    margin-inline: auto;
+  }
+  .hu__eyebrow {
+    position: absolute;
+    left: 0;
+    top: calc(142 * var(--u));
+    font-size: max(10px, 12 * var(--u));
+    line-height: 1.6;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.5);
   }
   .hu__title {
     position: absolute;
-    left: calc(154 * var(--u));
-    top: calc(204 * var(--u));
+    left: 0;
+    top: calc(172 * var(--u));
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 700;
-    font-size: calc(44 * var(--u)); /* five lines now (was three at 66u) so the headline still fits the empty cell beside card 01 */
-    line-height: calc(47 * var(--u));
-    letter-spacing: -0.04em;
+    font-size: calc(65 * var(--u));
+    line-height: calc(63 * var(--u));
+    letter-spacing: -0.045em;
     text-transform: uppercase;
   }
   /* each line carries its own slice of the grey gradient (so lines can animate independently) */
@@ -93,69 +131,75 @@ const titleLines = ["Your home", "is unique.", "So should your", "windows and", 
     -webkit-text-fill-color: transparent;
     color: transparent;
   }
-  .hu__title .ln:nth-child(1) .ln__t { background-image: linear-gradient(180deg, #e2e2e2, #cfcfcf); }
-  .hu__title .ln:nth-child(2) .ln__t { background-image: linear-gradient(180deg, #c9c9c9, #b4b4b4); }
-  .hu__title .ln:nth-child(3) .ln__t { background-image: linear-gradient(180deg, #b0b0b0, #9b9b9b); }
-  .hu__title .ln:nth-child(4) .ln__t { background-image: linear-gradient(180deg, #a2a2a2, #929292); }
-  .hu__title .ln:nth-child(5) .ln__t { background-image: linear-gradient(180deg, #8c8c8c, #7d7d7d); }
-
-  /* two equal columns pinned to the left/right margins; rows are the design's heights */
-  .hu__grid {
+  .hu__title .ln:nth-child(1) .ln__t { background-image: linear-gradient(100deg, #c9c9c9, #e4e4e4 55%, #d6d6d6); }
+  .hu__title .ln:nth-child(2) .ln__t { background-image: linear-gradient(100deg, #a9a9a9, #dcdcdc 45%, #d0d0d0); }
+  .hu__lead {
     position: absolute;
-    left: calc(154 * var(--u));
-    right: calc(153 * var(--u));
-    top: calc(174 * var(--u));
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: calc(266 * var(--u)) calc(266 * var(--u)) calc(170 * var(--u));
-    gap: calc(13 * var(--u)) calc(15 * var(--u));
+    left: calc(50% + 108 * var(--u));
+    top: calc(177 * var(--u));
+    width: calc(412 * var(--u));
+    min-width: 250px;
+    font-weight: 400;
+    font-size: max(14px, 23.5 * var(--u));
+    line-height: 1.47;
+    color: rgb(255 255 255 / 0.66);
   }
-  .hu__card {
+
+  .hu__rows {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(417 * var(--u));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hu__row {
     position: relative;
-    padding: calc(48 * var(--u)) calc(20 * var(--u)) 0;
-    background: rgb(8 8 9 / 0.72);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    height: calc(139 * var(--u));
   }
-  .hu__c1 { grid-column: 2; grid-row: 1; }
-  .hu__c2 { grid-column: 1; grid-row: 2; }
-  .hu__c3 { grid-column: 2; grid-row: 2; }
-  .hu__c4 { grid-column: 1 / -1; grid-row: 3; padding-top: calc(31 * var(--u)); }
+  .hu__row + .hu__row {
+    border-top: 1px solid rgb(255 255 255 / 0.11);
+  }
   .hu__num {
     position: absolute;
-    top: calc(12 * var(--u));
-    right: calc(20 * var(--u));
-    font-family: var(--font-poppins);
-    font-weight: 800;
-    font-size: calc(41 * var(--u));
-    line-height: calc(50 * var(--u));
-    color: #ddd;
+    left: 0;
+    top: calc(28 * var(--u));
+    font-size: max(10px, 12 * var(--u));
+    line-height: calc(20 * var(--u));
+    color: rgb(255 255 255 / 0.42);
   }
-  .hu__card h3 {
+  .hu__row h3 {
+    position: absolute;
+    left: calc(97 * var(--u));
+    top: calc(25 * var(--u));
+    white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 300;
-    font-size: calc(43 * var(--u));
-    line-height: calc(53 * var(--u));
-    letter-spacing: -0.04em;
-    white-space: nowrap;
-    color: #afafaf; /* the design sets these titles in a mid grey */
+    font-size: calc(32 * var(--u));
+    line-height: calc(40 * var(--u));
+    letter-spacing: -0.02em;
+    color: rgb(255 255 255 / 0.7);
   }
-  .hu__card p {
-    margin-top: calc(11 * var(--u));
-    font-size: calc(18 * var(--u));
-    line-height: calc(28 * var(--u));
-    font-weight: 500;
-    color: rgb(255 255 255 / 0.45);
-  }
-  .hu__c1 p { max-width: calc(420 * var(--u)); }
-  .hu__c2 p { max-width: calc(440 * var(--u)); }
-  .hu__c3 p { max-width: calc(410 * var(--u)); }
-  .hu__c4 p {
+  .hu__pic {
     position: absolute;
-    left: calc(50% + 27.5 * var(--u)); /* same x as the text of the right-hand column cards (half the gap + the 20u card padding) */
-    top: calc(45 * var(--u));
-    margin: 0;
-    width: calc(400 * var(--u));
+    left: calc(50% - 6 * var(--u));
+    top: calc(16 * var(--u));
+    width: calc(96 * var(--u));
+    height: calc(96 * var(--u));
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .hu__row p {
+    position: absolute;
+    left: calc(50% + 112 * var(--u));
+    right: 0;
+    top: calc(31 * var(--u));
+    max-width: max(280px, 430 * var(--u));
+    font-weight: 400;
+    font-size: max(13px, 16.5 * var(--u));
+    line-height: 1.55;
+    color: rgb(255 255 255 / 0.52);
   }
 
   /* phone: a plain stack instead of the scaled stage */
@@ -165,70 +209,90 @@ const titleLines = ["Your home", "is unique.", "So should your", "windows and", 
       height: auto;
       min-height: 0;
     }
+    .hu__shade {
+      background: rgb(9 8 8 / 0.82);
+    }
     .hu__stage {
       position: relative;
-      left: auto;
       top: auto;
       translate: none;
       height: auto;
-      display: grid;
-      gap: 0.75rem;
-      padding: 5rem 1.25rem 4rem;
+      padding: 5rem 1.25rem 3rem;
     }
-    .hu__grid {
-      position: relative;
-      left: auto;
-      right: auto;
-      top: auto;
-      display: grid;
-      grid-template-columns: 1fr;
-      grid-template-rows: none;
-      gap: 0.75rem;
+    .hu__glass {
+      display: none;
     }
-    .hu__title,
-    .hu__card,
-    .hu__c1,
-    .hu__c2,
-    .hu__c3,
-    .hu__c4 {
-      position: relative;
-      left: auto;
-      top: auto;
+    .hu__inner {
       width: auto;
       height: auto;
-      grid-column: auto;
-      grid-row: auto;
     }
-    .hu__title {
-      font-size: clamp(1.9rem, 9.4vw, 3rem);
-      line-height: 1.06;
-      margin-bottom: 1rem;
-    }
-    .hu__card,
-    .hu__c4 {
-      padding: 1.5rem 1.25rem 1.6rem;
-    }
-    .hu__num {
-      top: 0.4rem;
-      right: 1.1rem;
-      font-size: 2.2rem;
-    }
-    .hu__card h3 {
-      font-size: 1.7rem;
-      line-height: 1.25;
-      white-space: normal;
-    }
-    .hu__card p,
-    .hu__c4 p,
-    .hu__c1 p,
-    .hu__c2 p,
-    .hu__c3 p {
+    .hu__eyebrow,
+    .hu__title,
+    .hu__lead,
+    .hu__rows {
       position: static;
       width: auto;
+      min-width: 0;
+    }
+    .hu__eyebrow {
+      margin-bottom: 0.9rem;
+      font-size: 0.7rem;
+    }
+    .hu__title {
+      white-space: normal;
+      font-size: clamp(1.9rem, 9.4vw, 3.2rem);
+      line-height: 1.06;
+    }
+    .hu__lead {
+      margin-top: 1.1rem;
+      font-size: 1.05rem;
+    }
+    .hu__rows {
+      margin-top: 2.25rem;
+    }
+    .hu__row {
+      display: grid;
+      grid-template-columns: 4.5rem 1fr;
+      grid-template-areas:
+        "num num"
+        "pic title"
+        "pic text";
+      grid-template-rows: auto auto 1fr;
+      column-gap: 1rem;
+      height: auto;
+      padding: 1.25rem 0 1.4rem;
+    }
+    .hu__num,
+    .hu__row h3,
+    .hu__pic,
+    .hu__row p {
+      position: static;
+    }
+    .hu__num {
+      grid-area: num;
+      margin-bottom: 0.6rem;
+      font-size: 0.72rem;
+      line-height: 1;
+    }
+    .hu__row h3 {
+      grid-area: title;
+      white-space: normal;
+      font-size: 1.3rem;
+      line-height: 1.3;
+    }
+    .hu__row h3 br {
+      display: none;
+    }
+    .hu__pic {
+      grid-area: pic;
+      width: 4.5rem;
+      height: 4.5rem;
+    }
+    .hu__row p {
+      grid-area: text;
       max-width: none;
-      margin-top: 0.9rem;
-      font-size: 1rem;
-      line-height: 1.55;
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
     }
   }
 </style>
