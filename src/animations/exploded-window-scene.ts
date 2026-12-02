@@ -30,8 +30,8 @@ export type Family = (typeof SHOWCASE)[number];
 const LOOK = {
   frameOpacity: 0.6, // profiles while exploring ("a little bit" less than solid)
   frameOpacityFocus: 0.34, // ... and while one component is picked
-  glass: 0.45,
-  glassExplore: 0.2,
+  glass: 0.25,
+  glassExplore: 0.12,
   glow: 0.07, // a little emissive on every fitting once explored, so the green stays lively
   glowFocus: 0.24, // ... on the picked one
   lift: 0.3, // metres the fittings come toward the viewer
@@ -91,20 +91,22 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const damp = (cur: number, target: number, rate: number, dt: number) => (Math.abs(target - cur) < 1e-4 ? target : cur + (target - cur) * (1 - Math.exp(-rate * dt)));
 
 /**
- * The frame (and the handle, which is the same coat) is the satin charcoal powder-coat of the window photo in "Inside the
- * frame". These numbers were fitted so that, seen straight on, the four sides come out within a few RGB levels of the
- * photo as it shows on the page: left 68,71,75 / right 71,72,76 / top 97,97,101 / bottom 62,63,68 (it lands on 75,76,82 /
- * 72,74,80 / 96,97,103 / 58,59,65). The top-to-bottom fall-off comes from the studio rig below. Smooth and satin: very rough,
- * little specular, no clearcoat, no metal. (The profiles carry tiny bevel strips; with a glossier coat they catch the
- * lights as thin streaks, which looked like wood grain.)
+ * The frame (and the handle, which is the same coat) is a black satin powder-coat, as in the reference image: faces that
+ * look at the camera are almost black, while top faces and edges pick up soft light from the overhead and back diffusers.
+ * Smooth: fairly rough, little specular, no clearcoat, no metal. (The profiles carry tiny bevel strips; with a glossier
+ * coat or thin, sharp lights they catch the light as speckles and streaks.)
  */
-const CHARCOAL = { color: "#2f3036", metalness: 0, roughness: 0.8, clearcoat: 0, env: 0.1, specular: 0.35 };
+const BLACK_COAT = { color: "#18191e", metalness: 0, roughness: 0.9, clearcoat: 0, env: 0.2, specular: 0.2 };
 const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number }>> = {
-  profile: CHARCOAL,
-  powder: CHARCOAL,
-  plastic: { ...CHARCOAL, roughness: 0.55, env: 0.15, specular: 0.5 }, // the handle's grip is black plastic: matte charcoal in the photo
-  /* clear glass seen on the dark page, as in the photo: a dark green tint and a soft sheen */
-  glass: { color: "#1a241f", roughness: 0.06 },
+  profile: BLACK_COAT,
+  powder: BLACK_COAT,
+  plastic: { ...BLACK_COAT, roughness: 0.6, specular: 0.5 }, // the handle's grip is black plastic
+  /* the bare metal fittings: bright and crisp against the black, as in the reference */
+  alu: { env: 1.8 },
+  steel: { env: 1.8 },
+  black: { env: 1.5 },
+  /* clear glass seen on the dark page: nearly see-through, a dark green tint and a faint sheen */
+  glass: { color: "#0b1511", roughness: 0.06, env: 0.5 },
 };
 
 /**
@@ -170,21 +172,24 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   pmrem.dispose();
   hdr.dispose();
 
-  /* A product studio: big soft boxes, each a rectangular area light, around a dark room. They stay where they are while the
-     window turns, so highlights slide across it like on a turntable. Position is relative to the middle of the window, in
-     metres; size is the soft box's width x height. Every light looks at the middle of the window. */
+  /* A black-product studio: the light comes from above and from BEHIND, through big diffusers, and almost none from the
+     front. Faces that look at the camera stay deep black; every edge, bevel and top face catches a soft line of light.
+     (There used to be a large key at the front left; it is now behind the window, as a diffuser.)
+     The lights stay where they are while the window turns, so highlights slide across it like on a turntable.
+     Position is relative to the middle of the window, in metres; size is the soft box's width x height; every light looks at
+     the middle of the window. */
   RectAreaLightUniformsLib.init();
   const RIG = [
-    { name: "key", colour: 0xfff4e6, intensity: 7.8, size: [2.6, 1.8], at: [-2.2, 2.0, 2.6] }, // large, high, left: the main fall-off
-    { name: "top", colour: 0xffffff, intensity: 22.4, size: [3.2, 0.7], at: [0.2, 2.9, 1.0] }, // long strip overhead: lights the upper edges
-    { name: "fill", colour: 0xdde8ff, intensity: 2.5, size: [1.2, 2.6], at: [2.6, 0.2, 2.2] }, // cool, low, right: lifts the shadow side
-    { name: "kick-left", colour: 0xfff0dc, intensity: 16, size: [0.35, 3.2], at: [-2.8, 0.3, -1.6] }, // behind: a thin line of light along the edges
-    { name: "kick-right", colour: 0xcfe0ff, intensity: 16, size: [0.35, 3.2], at: [2.8, 0.3, -1.6] },
-    { name: "kick-top", colour: 0xffffff, intensity: 12, size: [3.4, 0.3], at: [0, 2.8, -1.8] }, // behind and above: a bright line along every top edge
-    { name: "bounce", colour: 0xffffff, intensity: 0.36, size: [3, 1], at: [0, -2.4, 2.0] }, // from below: keeps the bottom edge from going flat
+    { name: "top", colour: 0xffffff, intensity: 47, size: [3.4, 0.8], at: [0, 2.9, 1.0] }, // long overhead diffuser: lights every top edge and face
+    { name: "back-left", colour: 0xfff4e6, intensity: 17, size: [3, 2.6], at: [-2.4, 1.4, -2.2] }, // the former key: behind, large, diffused
+    { name: "back-right", colour: 0xd8e6ff, intensity: 13.5, size: [2.4, 2.6], at: [2.4, 0.8, -2.2] }, // cool, behind
+    { name: "kick-left", colour: 0xfff0dc, intensity: 2.4, size: [0.35, 3.2], at: [-2.8, 0.3, -1.6] }, // thin lines of light along the side edges
+    { name: "kick-right", colour: 0xcfe0ff, intensity: 2.4, size: [0.35, 3.2], at: [2.8, 0.3, -1.6] },
+    { name: "kick-top", colour: 0xffffff, intensity: 2.4, size: [3.4, 0.3], at: [0, 2.8, -1.8] }, // behind and above: a bright line along every top edge
   ];
-  /* area lights are the costly part of the drawing: phones get the three that make the look (key, top, fill) */
-  const LITE = new Set(['key', 'top', 'fill']);
+  /* (no light in front at all: a rectangle facing the glass would be mirrored in it as a hard-edged panel) */
+  /* area lights are the costly part of the drawing: phones get the three that make the look */
+  const LITE = new Set(["top", "back-left", "kick-left"]);
   const rig = RIG.filter((r) => innerWidth >= 900 || LITE.has(r.name)).map((r) => {
     const l = new THREE.RectAreaLight(r.colour, r.intensity, r.size[0], r.size[1]);
     l.name = r.name;

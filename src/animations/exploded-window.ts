@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { robusComponents as comps } from "../data/robus-components";
 import type { ExplodedScene, Family } from "./exploded-window-scene";
+import type { PartViewer } from "./part-viewer";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,6 +42,9 @@ export function mountExplodedWindow(root: HTMLElement) {
   const items = $$("[data-xw-item]");
   const intro = $("[data-xw-intro]");
   const picks = $$<HTMLButtonElement>("[data-xw-pick]");
+  const stage = $("[data-xw-stage]");
+  const partHost = $("[data-xw-part]");
+  const order = comps.map((c) => c.id);
 
   const S = { p: 0, explore: false, pick: null as Family | null };
   const E = { v: 0 }; // 0 -> 1, the last explode
@@ -83,7 +87,24 @@ export function mountExplodedWindow(root: HTMLElement) {
     { rootMargin: "150% 0px 150% 0px" }
   ).observe(root);
 
-  const run = () => scene?.setActive(visible && !document.hidden);
+  /* ---------------- the picked component on its own (left side), in the viewer of "Inside the frame" ---------------- */
+  const roomForPart = () => !matchMedia("(max-width: 899px)").matches;
+  let partViewer: Promise<PartViewer | null> | null = null;
+  function getPart() {
+    partViewer ??= import("./part-viewer")
+      .then((m) => m.createPartViewer(partHost, order))
+      .catch((e) => {
+        console.warn("3D part view unavailable:", e);
+        return null;
+      });
+    return partViewer;
+  }
+  const partRuns = () => S.explore && S.pick !== null && visible && !document.hidden;
+
+  const run = () => {
+    scene?.setActive(visible && !document.hidden);
+    partViewer?.then((v) => v?.run(partRuns()));
+  };
   new IntersectionObserver((en) => {
     visible = en.some((e) => e.isIntersecting);
     run();
@@ -154,6 +175,16 @@ export function mountExplodedWindow(root: HTMLElement) {
     S.pick = id;
     scene?.setFocus(id);
     intro.hidden = id !== null;
+    stage.hidden = id === null || !roomForPart();
+    stage.classList.remove("is-ready");
+    if (id !== null && roomForPart()) {
+      getPart().then(async (v) => {
+        if (!v || S.pick !== id) return;
+        await v.show(order.indexOf(id)); // resolves once the part is on screen
+        if (S.pick === id) stage.classList.add("is-ready");
+        v.run(partRuns());
+      });
+    } else partViewer?.then((v) => v?.run(false));
     items.forEach((el) => (el.hidden = el.dataset.xwItem !== id));
     picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.xwPick === id)));
   }
