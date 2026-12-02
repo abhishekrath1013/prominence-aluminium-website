@@ -98,7 +98,7 @@ const damp = (cur: number, target: number, rate: number, dt: number) => (Math.ab
  * (The profiles carry tiny bevel strips, whose normals are welded and smoothed at load - see below; with a glossier coat or
  * unsmoothed normals they catch the light as scratchy streaks.)
  */
-const FRAME_COAT = { color: "#0e0f12", metalness: 0, roughness: 0.55, clearcoat: 0.12, ccr: 0.5, env: 0.5, specular: 0.4 };
+const FRAME_COAT = { color: "#2b2c31", metalness: 1, roughness: 0.32, clearcoat: 0, ccr: 0.5, env: 1.3, specular: 1 };
 const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number; ccr?: number }>> = {
   profile: FRAME_COAT,
   powder: FRAME_COAT,
@@ -108,7 +108,7 @@ const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number;
   steel: { env: 1.8 },
   black: { env: 1.5 },
   /* clear glass seen on the dark page: nearly see-through, a dark green tint and a faint sheen */
-  glass: { color: "#0b1511", roughness: 0.06, env: 0.5 },
+  glass: { color: "#0c0f12", roughness: 0.04, env: 0.7 },
 };
 
 /**
@@ -130,6 +130,79 @@ function addGlassStrips(room: THREE.Scene) {
   strip(0.1, 10, [-0.22, -0.12, 6], 0.5, 0.8, "#ffffff");
   strip(0.22, 10, [0.18, 0.1, 6], 0.5, 1.0, "#e6f0ff");
   strip(0.12, 10, [0.57, 0.31, 6], 0.5, 0.75, "#ffffff");
+}
+
+/**
+ * An extrusion is made of flat faces at 0, 45 and 90 degrees, but the artist's mesh has tiny facets a few degrees off their
+ * plane, which catch the light as scratchy streaks on a glossy coat. Any face within `maxDeg` of one of the 26 clean directions
+ * (the axes and their 45-degree mixes) gets exactly that normal: flat faces come out perfectly flat, like machined metal. The
+ * faces further off are the real fillets and keep their smooth normals.
+ */
+function snapNormals(geo: THREE.BufferGeometry, maxDeg = 12) {
+  const dirs: THREE.Vector3[] = [];
+  for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const c of [-1, 0, 1]) if (a || b || c) dirs.push(new THREE.Vector3(a, b, c).normalize());
+  const pos = geo.attributes.position;
+  const nor = geo.attributes.normal;
+  const cos = Math.cos(THREE.MathUtils.degToRad(maxDeg));
+  const A = new THREE.Vector3();
+  const B = new THREE.Vector3();
+  const C = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  for (let i = 0; i + 2 < pos.count; i += 3) {
+    A.fromBufferAttribute(pos, i);
+    B.fromBufferAttribute(pos, i + 1);
+    C.fromBufferAttribute(pos, i + 2);
+    n.crossVectors(B.sub(A), C.sub(A));
+    if (n.lengthSq() < 1e-18) continue;
+    n.normalize();
+    let best: THREE.Vector3 | null = null;
+    let bd = cos;
+    for (const d of dirs) {
+      const dd = Math.abs(n.dot(d));
+      if (dd > bd) (bd = dd), (best = d);
+    }
+    if (!best) continue;
+    const sgn = n.dot(best) < 0 ? -1 : 1;
+    for (let k = 0; k < 3; k++) nor.setXYZ(i + k, best.x * sgn, best.y * sgn, best.z * sgn);
+  }
+  nor.needsUpdate = true;
+  return geo;
+}
+
+/**
+ * One very large, very soft light panel above and in front of the product, as in a product-shot studio. It exists only in the
+ * reflections (it lights nothing): brightest at the top and fading to black toward the floor, with soft sides, so every flat
+ * face of the metal carries a long, smooth gradient instead of one flat tone, and the edges still pick up crisp lines.
+ */
+function addSoftbox(room: THREE.Scene) {
+  const cv = document.createElement("canvas");
+  cv.width = 256;
+  cv.height = 256;
+  const c = cv.getContext("2d")!;
+  const v = c.createLinearGradient(0, 0, 0, 256);
+  v.addColorStop(0, "#ffffff");
+  v.addColorStop(0.5, "#b4b4b4");
+  v.addColorStop(0.85, "#2c2c2c");
+  v.addColorStop(1, "#000000");
+  c.fillStyle = v;
+  c.fillRect(0, 0, 256, 256);
+  c.globalCompositeOperation = "destination-in";
+  const h = c.createLinearGradient(0, 0, 256, 0);
+  h.addColorStop(0, "rgba(0,0,0,0)");
+  h.addColorStop(0.25, "rgba(0,0,0,1)");
+  h.addColorStop(0.75, "rgba(0,0,0,1)");
+  h.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = h;
+  c.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 7.5),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: new THREE.Color(1.25, 1.25, 1.3), side: THREE.DoubleSide, toneMapped: false })
+  );
+  m.position.set(0.3, 1.1, 6.5);
+  m.lookAt(0, 0, 0);
+  room.add(m);
 }
 
 function makeMaterial(role: Role, envMap: THREE.Texture) {
@@ -154,7 +227,7 @@ function makeMaterial(role: Role, envMap: THREE.Texture) {
 
 export async function createExplodedScene(host: HTMLElement): Promise<ExplodedScene> {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.75 : 2)); // phones draw fewer pixels: the part count, not the pixel count, is what we want smooth
+  renderer.setPixelRatio(innerWidth < 900 ? Math.min(devicePixelRatio, 1.75) : Math.min(Math.max(devicePixelRatio, 2), 2.5)); // desktop draws at least twice the pixels (supersampling): the thin edge highlights stay smooth, not dotted // phones draw fewer pixels: the part count, not the pixel count, is what we want smooth
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.35;
@@ -169,6 +242,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   /* set on each material rather than on the scene: only a material's own envMap honours its envMapIntensity (three r163+) */
   const room = studio(hdr);
   addGlassStrips(room);
+  addSoftbox(room);
   room.backgroundIntensity = 0.3; // the backdrop's own glow would flatten the glass into a grey wash; the soft boxes do the work
   const envMap = pmrem.fromScene(room, 0.02).texture;
   pmrem.dispose();
@@ -240,10 +314,13 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
        weld the points that coincide (so neighbouring strips really are neighbours), then smooth the normals across small
        angles (under ~35 degrees) and keep every real corner crisp */
     if (fam === "frame" && role !== "glass") {
+      /* one face only: the extrusions are closed solids, and drawing their back faces too lets them flicker through the front ones
+         as dashed streaks along every edge */
+      mat.side = THREE.FrontSide;
       const g = mesh.geometry.clone();
       g.deleteAttribute("normal");
       g.deleteAttribute("uv");
-      mesh.geometry = toCreasedNormals(mergeVertices(g, 1e-4), 0.6);
+      mesh.geometry = snapNormals(toCreasedNormals(mergeVertices(g, 1e-4), 0.6));
     }
     const holder = new THREE.Group();
     mesh.parent!.add(holder);

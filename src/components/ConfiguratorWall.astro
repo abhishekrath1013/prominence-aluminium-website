@@ -12,13 +12,23 @@ import { FRAME_MIN, FRAME_MAX } from "../animations/frame-width";
 
 const view = { key: "high-floor", label: "30th floor", video: "/media/views/mumbai.mp4", poster: "/media/views/mumbai.jpg" };
 
+// the window styles (the systems Prominance lists), drawn by animations/configurator.ts
+const models = [
+  { key: "sliding", label: "Sliding", sub: "Graf" },
+  { key: "casement", label: "Casement", sub: "Livio" },
+  { key: "fold", label: "Fold & Slide", sub: "Robus 40" },
+  { key: "bay", label: "Bay", sub: "Livio" },
+  { key: "fixed", label: "Full View", sub: "Fixed" },
+  { key: "geo", label: "Geometrical", sub: "Hexagon" },
+];
+
 // the same curated colours as "Tailored to your taste"
 const pick = ["Noir", "Slate", "Urban Mist", "Frost", "Cedar", "Urban Dusk", "Caramel", "Duke", "Citrine", "Royal Chestnut"];
 const list = pick.map((n) => finishes.find((f) => f.name === n)!).filter(Boolean);
 const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swatch }));
 ---
 
-<section class="cw" data-cw data-finishes={JSON.stringify(data)} aria-label="The window in a wall: choose the colour and the frame width">
+<section class="cw" data-cw data-finishes={JSON.stringify(data)} aria-label="The window in a wall: choose the window type, the colour and the frame width">
   <div class="cw__panel">
     <div class="wn" data-wn data-time="day" data-light="off">
       <div class="wn__scene">
@@ -31,8 +41,14 @@ const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swa
     </div>
   </div>
 
-  <!-- the controls: the colour, and the frame width -->
+  <!-- the controls: the type of window, the colour, and the frame width -->
   <div class="cw__bar">
+    <div class="cw__group cw__types">
+      <p class="label-eyebrow cw__label">Type · <span data-cfg-model-name>Graf · Sliding</span></p>
+      <div class="cw-pills" role="group" aria-label="Window type">
+        {models.map((m, i) => <button type="button" data-cfg-model={m.key} aria-pressed={i === 0 ? "true" : "false"} class="cw-pill"><span>{m.label}</span><em>{m.sub}</em></button>)}
+      </div>
+    </div>
     <div class="cw__group cw__colour">
       <p class="label-eyebrow cw__label">Colour · <span data-cfg-finish-name>Noir</span></p>
       <div class="cw-swatches" role="group" aria-label="Frame colour">
@@ -82,17 +98,17 @@ const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swa
       radial-gradient(ellipse 80% 85% at 50% 44%, transparent 52%, rgb(0 0 0 / 0.26));
   }
 
-  /* the window panel: sized by the height (its window takes about 66% of the screen height, leaving the bottom for the
+  /* the window panel: sized by the height (its window takes about 62% of the screen height, leaving the bottom for the
      controls) and by the width on narrow screens; centred. 0.349 = where the window's centre sits in the panel (47.8% of
      its height) times the panel's height / width (2300 / 3150) */
   .cw__panel {
-    --ww: min(100cqw, 136cqh);
+    --ww: min(100cqw, 128cqh);
     position: absolute;
     z-index: 1;
     left: 50%;
     translate: -50% 0;
     width: var(--ww);
-    top: calc(44cqh - 0.349 * var(--ww));
+    top: calc(41cqh - 0.349 * var(--ww));
   }
   .cw .wn {
     box-shadow: none; /* no panel edge: it is the wall itself */
@@ -166,12 +182,13 @@ const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swa
     left: 50%;
     translate: -50% 0;
     bottom: clamp(14px, 3.4svh, 34px);
-    width: min(calc(100% - 2 * var(--gutter, 1.25rem)), 50rem);
+    width: min(calc(100% - 2 * var(--gutter, 1.25rem)), 60rem);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1.6rem 2.4rem;
-    padding: 0.85rem 1.3rem;
+    gap: 1rem 2.4rem;
+    padding: 0.9rem 1.3rem 1rem;
     background: rgb(22 22 24 / 0.78);
     -webkit-backdrop-filter: blur(14px) saturate(1.2);
     backdrop-filter: blur(14px) saturate(1.2);
@@ -190,6 +207,50 @@ const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swa
   }
   .cw__label span {
     color: var(--color-ivory);
+  }
+  .cw__types {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+  .cw-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .cw-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgb(241 236 226 / 0.28);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ivory);
+    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+  }
+  .cw-pill em {
+    font-style: normal;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: rgb(241 236 226 / 0.5);
+  }
+  .cw-pill:hover {
+    border-color: var(--color-ivory);
+  }
+  .cw-pill[aria-pressed="true"] {
+    background: var(--color-ivory);
+    border-color: var(--color-ivory);
+    color: var(--color-ink);
+  }
+  .cw-pill[aria-pressed="true"] em {
+    color: rgb(20 20 20 / 0.55);
+  }
+  .cw-pill:focus-visible {
+    outline: 2px solid var(--color-champagne);
+    outline-offset: 3px;
   }
   .cw__colour {
     flex-direction: column;
@@ -290,9 +351,20 @@ const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swa
   @media (max-width: 640px) {
     .cw__bar {
       flex-direction: column;
+      flex-wrap: nowrap;
       align-items: stretch;
       gap: 0.7rem;
       padding: 0.8rem 1rem;
+    }
+    .cw__types {
+      flex: none;
+    }
+    .cw-pill {
+      padding: 0.42rem 0.6rem;
+      font-size: 0.66rem;
+    }
+    .cw-pill em {
+      display: none;
     }
     .cw__frame {
       flex-basis: auto;

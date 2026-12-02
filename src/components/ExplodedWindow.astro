@@ -115,9 +115,11 @@ const STEPS = 5;
     min-height: 560px;
   }
 
-  /* ---------- atmosphere: black, with a pinch of grey where the window stands and a soft circle of the site's green ---------- */
+  /* ---------- atmosphere: a studio black, a shade lighter behind the product, like a product page. A soft spotlight falls from
+     above and the floor is a touch darker; there is no colour in it, so the product's own finish is what you see ---------- */
   .xw {
     --xw-ink: #f4f2ee;
+    background: #0f0f11;
   }
   .xw .text-champagne,
   .xw .xw-index button span {
@@ -128,10 +130,15 @@ const STEPS = 5;
     inset: 0;
     z-index: 0;
     background:
-      radial-gradient(ellipse 46% 62% at 54% 50%, rgba(66, 155, 70, 0.17), transparent 70%),
-      radial-gradient(ellipse 70% 24% at 50% 100%, rgba(66, 155, 70, 0.09), transparent 70%),
-      radial-gradient(ellipse 62% 78% at 50% 44%, rgba(120, 122, 128, 0.2), transparent 72%),
-      linear-gradient(180deg, #0a0a0b 0%, #121214 55%, #0a0a0b 100%);
+      radial-gradient(ellipse 30% 62% at 50% -6%, rgba(255, 255, 255, 0.075), transparent 72%),
+      radial-gradient(ellipse 58% 74% at 50% 46%, #2a2b2f 0%, #1d1e21 46%, #141416 78%, #0f0f11 100%),
+      #0f0f11;
+  }
+  .xw-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 62%, rgba(0, 0, 0, 0.32) 100%);
   }
 
   /* ---------- the window ---------- */
