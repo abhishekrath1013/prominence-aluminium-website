@@ -174,11 +174,15 @@ const STEPS = 5;
     width: auto;
     translate: -50% -50%;
     filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.6));
-    transition: opacity 0.9s ease;
-  }
-  .xw[data-three="ready"] .xw-poster {
+    /* The photo is only the fallback for a device that cannot run the 3D. While the 3D is still loading nothing is shown (the
+       background and the text are enough for a moment): the photo is an older render with a different finish, and flashing it
+       up before the real window faded in looked like a second, wrong window. */
     opacity: 0;
     pointer-events: none;
+    transition: opacity 0.9s ease;
+  }
+  .xw[data-three="off"] .xw-poster {
+    opacity: 1;
   }
 
   .xw-tip {

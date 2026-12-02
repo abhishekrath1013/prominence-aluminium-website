@@ -206,30 +206,36 @@ html.uf-custom-cursor a,
 html.uf-custom-cursor button {
   cursor: none;
 }
+/* The cursor is the Prominance "A" mark (public/media/cursor-a-mark.png), tilted 45 degrees so that its tip points up and to the
+   left like a pointer. The wrapper sits exactly on the pointer, with the tip as the hot spot; the mark itself is drawn by ::before,
+   turned about the tip, so it swings round the point you aim with. */
 .uf-cursor {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 250;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  border: 1px solid var(--color-champagne);
-  border-radius: 999px;
+  width: 28px;
+  height: 24px;
+  margin: 0 0 0 -14px; /* the tip (top middle) is the point */
   pointer-events: none;
-  mix-blend-mode: difference;
   opacity: 0;
-  transition: width 0.45s var(--ease-lux), height 0.45s var(--ease-lux), margin 0.45s var(--ease-lux),
-    background-color 0.3s ease, opacity 0.3s ease;
+  transition: opacity 0.3s ease;
+}
+.uf-cursor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/media/cursor-a-mark.png") center / 100% 100% no-repeat;
+  transform-origin: 50% 0;
+  transform: rotate(-45deg);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55));
+  transition: transform 0.45s var(--ease-lux);
 }
 .uf-cursor.is-visible {
   opacity: 1;
 }
-.uf-cursor.is-hover {
-  width: 64px;
-  height: 64px;
-  margin: -32px 0 0 -32px;
-  background: rgb(201 169 107 / 0.18);
+.uf-cursor.is-hover::before {
+  transform: rotate(-45deg) scale(1.4);
 }
 @media (hover: none), (pointer: coarse) {
   .uf-cursor {
