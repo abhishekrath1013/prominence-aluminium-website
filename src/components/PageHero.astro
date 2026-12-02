@@ -12,14 +12,16 @@ interface Props {
   compact?: boolean;
   /** "lg" for long titles (articles): a step smaller than the default "xl" */
   size?: "xl" | "lg";
+  /** where the photograph is anchored when it is cropped (CSS object-position) */
+  position?: string;
 }
-const { eyebrow, image, imageAlt, compact = false, size = "xl" } = Astro.props;
+const { eyebrow, image, imageAlt, compact = false, size = "xl", position = "50% 50%" } = Astro.props;
 const hasCta = Astro.slots.has("cta");
 ---
 
 <section class:list={["ph", compact && "ph--compact"]}>
   <div class="ph__media" aria-hidden={imageAlt ? undefined : "true"}>
-    <Image src={image} alt={imageAlt} class="ph__img" data-parallax="0.12" fetchpriority="high" widths={[640, 1200, 1920]} sizes="100vw" />
+    <Image src={image} alt={imageAlt} class="ph__img" style={`object-position:${position}`} data-parallax="0.12" fetchpriority="high" widths={[800, 1400, 1920, 2560]} sizes="100vw" quality={82} />
   </div>
   <div class="ph__shade" aria-hidden="true"></div>
 
@@ -77,6 +79,9 @@ const hasCta = Astro.slots.has("cta");
     right: clamp(1.25rem, 6vw, 7.5rem);
     bottom: clamp(3rem, 9svh, 6.5rem);
     max-width: 62rem;
+  }
+  .ph__copy .label-eyebrow {
+    color: var(--color-champagne-soft); /* the brighter green: legible over a photograph */
   }
   .ph__title {
     margin-top: 1.25rem;

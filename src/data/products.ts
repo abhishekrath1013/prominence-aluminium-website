@@ -37,8 +37,8 @@ export const products: Product[] = [
     headline: "Minimal design meeting modern functionality.",
     description:
       "Slender aluminium profiles and clean lines for contemporary architectural styles — built for smooth operation, superior thermal insulation and weather protection in residential and commercial settings.",
-    heroImage: images.lifestyleSlidingBrightGarden,
-    cardImage: images.lifestyleSlidingBrightGarden,
+    heroImage: images.aboutBambooCorner,
+    cardImage: images.cardGraf26,
     frame: [
       { label: "Frame face width", value: "44mm" },
       { label: "Frame depth", value: "48mm / 74mm / 84mm" },
@@ -71,8 +71,8 @@ export const products: Product[] = [
     headline: "The art of strength and grace.",
     description:
       "A concealed heavy sliding system engineered for oversized glass and effortless operation, with thermal insulation, weather resistance and noise reduction built into every profile.",
-    heroImage: images.villa2,
-    cardImage: images.villa2,
+    heroImage: images.homeHero,
+    cardImage: images.cardGraf32,
     frame: [
       { label: "Frame face width", value: "80mm (concealed)" },
       { label: "Frame depth", value: "188mm (2T)" },
@@ -106,8 +106,8 @@ export const products: Product[] = [
     headline: "The pinnacle of architectural ambition.",
     description:
       "Designed for expansive openings, Graf 45 pairs heavy-duty aluminium profiles with large glass panels and a precision sliding mechanism for effortless operation and a minimalist aesthetic.",
-    heroImage: images.heroDuskLivingroom,
-    cardImage: images.heroDuskLivingroom,
+    heroImage: images.interiorGlazing,
+    cardImage: images.cardGraf45,
     frame: [
       { label: "Frame face width", value: "44mm" },
       { label: "Frame depth", value: "48mm / 74mm / 84mm" },
@@ -139,8 +139,8 @@ export const products: Product[] = [
     headline: "All-around concealed, built for the panoramic view.",
     description:
       "Our largest-format sliding series — concealed on every side and rated for oversized glass, so the frame recedes entirely and the landscape takes over.",
-    heroImage: images.villa,
-    cardImage: images.villa,
+    heroImage: images.homeHero,
+    cardImage: images.cardGraf73,
     frame: [
       { label: "Frame face width", value: "80mm (concealed)" },
       { label: "Frame depth", value: "188mm (2T)" },
@@ -174,8 +174,8 @@ export const products: Product[] = [
     headline: "Only the frame face is visible externally.",
     description:
       "A concealed-frame casement system built for a seamless external aesthetic, with a flush handle, multi-point locking and sash heights up to 1.8 metres.",
-    heroImage: images.dew,
-    cardImage: images.dew,
+    heroImage: images.interiorGlazing,
+    cardImage: images.cardLivio,
     frame: [
       { label: "Frame face width", value: "44mm" },
       { label: "Frame depth", value: "48mm / 74mm / 84mm" },
@@ -207,8 +207,8 @@ export const products: Product[] = [
     headline: "A perfect union of minimalist design and robust performance.",
     description:
       "Slim sightlines that maximise natural light while holding structural integrity — suited to contemporary homes and commercial projects built around clean, linear aesthetics.",
-    heroImage: images.lifestyleCasementGardenWarm,
-    cardImage: images.lifestyleCasementGardenWarm,
+    heroImage: images.darkMetal,
+    cardImage: images.cardRobus30,
     frame: [
       { label: "Frame face width", value: "44mm" },
       { label: "Frame depth", value: "48mm / 74mm / 84mm" },
@@ -240,8 +240,8 @@ export const products: Product[] = [
     headline: "A solid design for windows and doors up to 2.4 metres.",
     description:
       "Visible-frame aesthetics with enhanced sturdiness — a 40mm frame depth, double glazing support up to 28mm, and injection-moulded corner and centre-seal gaskets for improved insulation. Offered as casement windows, casement doors and a fold & slide configuration.",
-    heroImage: images.feature,
-    cardImage: images.feature,
+    heroImage: images.materialExtrusionMacro,
+    cardImage: images.cardRobus40,
     frame: [
       { label: "Frame face width", value: "44mm (65mm on fold & slide)" },
       { label: "Frame depth", value: "48mm / 74mm / 84mm (40mm or 140mm low-threshold on fold & slide)" },

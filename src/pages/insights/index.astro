@@ -15,7 +15,7 @@ const [lead, ...rest] = insights;
   path="/insights/"
   ogImage="/media/hero-corner.jpg"
 >
-  <PageHero eyebrow="Blog" image={images.heroDuskLivingroom} imageAlt="" compact>
+  <PageHero eyebrow="Blog" image={images.darkMetal} imageAlt="" compact position="50% 60%">
     Notes on material, performance &amp; design.
     <Fragment slot="description">
       Straight answers on how aluminium windows are made, how long they last and how to choose them well.
@@ -48,6 +48,6 @@ const [lead, ...rest] = insights;
 <style is:global>
   .blog-sec {
     padding: clamp(4rem, 9vw, 8rem) 0 clamp(5rem, 10vw, 9rem);
-    background: #0a0a0b;
+    background: var(--pg-texture);
   }
 </style>

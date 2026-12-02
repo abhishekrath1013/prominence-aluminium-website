@@ -21,7 +21,7 @@ const values = [
   path="/about-us/"
   ogImage="/media/villa.jpeg"
 >
-  <PageHero eyebrow="About us" image={images.villa} imageAlt="A minimalist villa terrace framed by slim aluminium glazing over a tropical landscape.">
+  <PageHero eyebrow="About us" image={images.skyline} imageAlt="The Mumbai skyline seen across the water: the world a window frames." position="50% 55%">
     Precision, by design.
     <Fragment slot="description">
       Prominance engineers aluminium window, door and facade systems that combine durability, strength and a slim,
@@ -132,7 +132,7 @@ const values = [
     padding: clamp(4.5rem, 9vw, 8rem) 0;
   }
   .ab--dark {
-    background: #0a0a0b;
+    background: var(--pg-texture);
   }
   .ab__mission {
     margin-top: 1.6rem;

@@ -32,14 +32,14 @@ export const projects: Project[] = [
     title: "Urban Skyline Interior",
     system: "graf-45",
     systemName: "GRAF 45",
-    image: images.lifestyleSofaGlasswall,
+    image: images.projInterior,
   },
   {
     slug: "courtyard-fold-and-slide",
     title: "Courtyard Fold & Slide Pavilion",
     system: "robus-40",
     systemName: "ROBUS 40",
-    image: images.feature,
+    image: images.projCourtyard,
   },
   {
     slug: "multi-floor-facade",
@@ -53,6 +53,6 @@ export const projects: Project[] = [
     title: "Concrete Corner Suite",
     system: "graf-45",
     systemName: "GRAF 45",
-    image: images.heroCorner,
+    image: images.projCorner,
   },
 ];

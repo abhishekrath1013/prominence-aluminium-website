@@ -30,7 +30,7 @@ const more = [
   path="/products/"
   ogImage="/media/villa-2.png"
 >
-  <PageHero eyebrow="The Collection" image={images.villa2} imageAlt="A cliffside modern villa at dusk with expansive aluminium-framed glass walls.">
+  <PageHero eyebrow="The Collection" image={images.aboutBambooCorner} imageAlt="A glass-fronted concrete pavilion with full-width slim aluminium sliding doors opening onto a bamboo garden." position="50% 40%">
     Two platforms. One standard.
     <Fragment slot="description">
       Sliding and casement systems built to the same standard of precision — from residential windows to panoramic,
@@ -137,10 +137,10 @@ const more = [
     padding: clamp(4rem, 8vw, 7.5rem) 0;
   }
   .pp--dark {
-    background: #0a0a0b;
+    background: var(--pg-texture);
   }
   .pp--alt {
-    background: #141317;
+    background: var(--pg-texture);
   }
   .pp__title {
     margin-top: 1.2rem;

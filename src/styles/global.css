@@ -103,20 +103,21 @@
     text-wrap: balance;
   }
 
+  /* the homepage voice: light Poppins, tight, set large */
   .display-xl {
     font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(2.4rem, 6.4vw, 6rem);
-    line-height: 0.98;
-    letter-spacing: -0.035em;
+    font-weight: 300;
+    font-size: clamp(2.6rem, 6vw, 5.4rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
   }
 
   .display-lg {
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(2rem, 4.4vw, 4rem);
-    line-height: 1.04;
-    letter-spacing: -0.035em;
+    font-weight: 300;
+    font-size: clamp(2rem, 4.2vw, 3.8rem);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
   }
 
   .display-md {
@@ -244,32 +245,43 @@ html.uf-custom-cursor button {
 }
 
 /* ---------- Links & buttons ---------- */
-.btn-lux {
+/* One button, everywhere: the homepage's outlined square - white hairline, dark glass fill, bold upper-case label; on hover a dark
+   fill, a green outline and green text. (.btn-pg and .btn-lux are two names for it.) */
+.btn-lux,
+.btn-pg {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.9rem;
-  padding: 1.15rem 2.1rem;
-  border: 1px solid var(--color-champagne);
-  color: var(--color-ivory);
-  overflow: hidden;
-  isolation: isolate;
-  transition: color 0.5s var(--ease-lux);
+  min-width: 15rem;
+  padding: 1.2rem 2.2rem;
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 0;
+  background: rgb(20 20 20 / 0.5);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
 }
-.btn-lux::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--color-champagne);
-  transform: translateY(101%);
-  transition: transform 0.6s var(--ease-lux);
-  z-index: -1;
+.btn-lux:hover,
+.btn-lux:focus-visible,
+.btn-pg:hover,
+.btn-pg:focus-visible {
+  background: #181818;
+  border-color: #5db34f;
+  color: #5db34f;
 }
-.btn-lux:hover {
-  color: var(--color-ink);
-}
-.btn-lux:hover::before {
-  transform: translateY(0);
+/* the second button of a pair: the same button, a touch quieter */
+.btn-pg--ghost {
+  border-color: rgb(255 255 255 / 0.45);
+  background: transparent;
 }
 
 .link-underline {
@@ -368,55 +380,32 @@ em,
    Dark ground, Poppins headlines, glass cards, brand-blue numbers, green accent.
    ====================================================================== */
 
-/* the dark "texture" band the homepage uses behind the statement and the 21-day section */
+/* The new dark texture of the design (fine paper grain under large, soft triangles), shared by every dark section so the inner pages
+   sit on the same ground as the homepage. The image is mirrored top to bottom, so it repeats down any height without a seam. */
+:root {
+  --pg-texture: #131316 url("/media/pattern-dark.jpg") 50% 0 / 100% auto repeat-y;
+}
 .pg-pattern {
-  background-color: #141317;
-  background-image: linear-gradient(180deg, rgb(20 19 23 / 0.35), rgb(20 19 23 / 0.35)), url("/media/pattern-dark.jpg");
-  background-size: cover;
-  background-position: 50% 100%;
+  background: var(--pg-texture);
 }
 
-/* frosted glass card */
+/* a panel: dark, square, with a hairline - the homepage's rows and cards, not frosted glass */
 .pg-glass {
-  background: rgb(8 8 9 / 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgb(10 10 12 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 0;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
-/* big brand-blue index number (01, 02 …) */
+/* the small light index number (01, 02 ...) of the homepage's rows */
 .pg-num {
   font-family: var(--font-poppins);
-  font-weight: 800;
-  font-size: 2.2rem;
+  font-weight: 300;
+  font-size: 1rem;
   line-height: 1;
-  color: var(--color-brand-blue);
-}
-
-/* the homepage's primary button: deep-blue panel, bright green label */
-.btn-pg {
-  display: inline-grid;
-  place-items: center;
-  min-width: 15rem;
-  padding: 1.35rem 2.2rem;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 6px;
-  background: radial-gradient(ellipse 80% 120% at 50% 0%, #0c4d71 0%, #08334f 48%, #05192d 100%);
-  font-family: var(--font-poppins);
-  font-weight: 600;
-  font-size: 0.95rem;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #49e858;
-  transition: filter 0.3s ease, transform 0.3s var(--ease-lux);
-}
-.btn-pg:hover {
-  filter: brightness(1.25);
-  transform: translateY(-2px);
-}
-.btn-pg--ghost {
-  background: transparent;
-  border-color: rgb(255 255 255 / 0.28);
-  color: #fff;
+  color: rgb(255 255 255 / 0.55);
 }
 
 /* long-form article typography */
@@ -475,4 +464,12 @@ em,
   text-decoration: underline;
   text-decoration-color: rgb(66 155 70 / 0.5);
   text-underline-offset: 4px;
+}
+
+/* ---- inner pages: every dark section stands on the homepage's new texture; the alternate sections are a touch lighter ---- */
+main .bg-ink {
+  background: var(--pg-texture);
+}
+main .bg-ink-soft {
+  background: linear-gradient(rgb(255 255 255 / 0.028), rgb(255 255 255 / 0.028)), var(--pg-texture);
 }

@@ -11,6 +11,24 @@ import casementWindow from "./media/casement-window.png";
 import villa from "./media/villa.jpeg";
 import villa2 from "./media/villa-2.png";
 import logo from "./media/uniframe-logo.png";
+
+// HD hero photography for the inner pages (2200 px and up): the same family of images as the homepage
+import homeHero from "./home/hero-bg.jpg";
+import factoryAerial from "./home/factory.jpg";
+import interiorGlazing from "./inner/interior-glazing.jpg";
+import darkMetal from "./inner/dark-metal.jpg";
+import skyline from "./inner/skyline.jpg";
+// HD crops of the same photographs, one per product and residence card
+import cardGraf26 from "./inner/card-graf-26.jpg";
+import cardGraf32 from "./inner/card-graf-32.jpg";
+import cardGraf45 from "./inner/card-graf-45.jpg";
+import cardGraf73 from "./inner/card-graf-73.jpg";
+import cardLivio from "./inner/card-livio.jpg";
+import cardRobus30 from "./inner/card-robus-30.jpg";
+import cardRobus40 from "./inner/card-robus-40.jpg";
+import projInterior from "./inner/proj-interior.jpg";
+import projCourtyard from "./inner/proj-courtyard.jpg";
+import projCorner from "./inner/proj-corner.jpg";
 import prominanceLogo from "./media/prominance-logo.png";
 
 // Sourced from the Uniframe brand brochure (Prominance Uniframe, Nov 2025 edition).
@@ -29,6 +47,21 @@ import lifestyleCasementGardenWarm from "./media/brochure/lifestyle-casement-gar
 import lifestyleSlidingBrightGarden from "./media/brochure/lifestyle-sliding-bright-garden.jpg";
 
 export const images = {
+  homeHero,
+  factoryAerial,
+  interiorGlazing,
+  darkMetal,
+  skyline,
+  cardGraf26,
+  cardGraf32,
+  cardGraf45,
+  cardGraf73,
+  cardLivio,
+  cardRobus30,
+  cardRobus40,
+  projInterior,
+  projCourtyard,
+  projCorner,
   heroCorner,
   dew,
   feature,

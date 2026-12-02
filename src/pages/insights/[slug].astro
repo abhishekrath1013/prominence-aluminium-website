@@ -87,7 +87,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
 <style is:global>
   .art {
     padding: clamp(4rem, 8vw, 7rem) 0 clamp(4rem, 8vw, 7rem);
-    background: #0a0a0b;
+    background: var(--pg-texture);
   }
   .art__grid {
     display: grid;
@@ -151,7 +151,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
   }
   .art-more {
     padding: clamp(4rem, 8vw, 7rem) 0;
-    background: #141317;
+    background: var(--pg-texture);
   }
   @media (min-width: 1000px) {
     .art__grid {
