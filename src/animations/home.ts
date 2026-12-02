@@ -19,7 +19,7 @@ const hm = (name: string, ctx: ParentNode = document) => $$(`[data-hm="${name}"]
 const EASE_OUT = "expo.out";
 const EASE_SOFT = "power3.out";
 
-function reveal(trigger: HTMLElement | null, build: (tl: gsap.core.Timeline) => void, start = "top 68%", end = "bottom 12%") {
+function reveal(trigger: HTMLElement | null, build: (tl: gsap.core.Timeline) => void, start = "top 68%", end = "bottom 12%", stay = false) {
   if (!trigger) return;
   const tl = gsap.timeline({ paused: true, defaults: { ease: EASE_OUT } });
   build(tl);
@@ -29,7 +29,8 @@ function reveal(trigger: HTMLElement | null, build: (tl: gsap.core.Timeline) => 
     start,
     end,
     onEnter: () => tl.timeScale(1).play(),
-    onLeave: () => tl.timeScale(2.6).reverse(),
+    // `stay`: once shown it stays shown while the visitor scrolls on (the last section: its copy must not vanish at the footer)
+    onLeave: () => !stay && tl.timeScale(2.6).reverse(),
     onEnterBack: () => tl.timeScale(1).play(),
     onLeaveBack: () => tl.timeScale(2.6).reverse(),
   });
@@ -145,7 +146,7 @@ function init() {
   reveal($$<HTMLElement>(".cta")[0], (tl) => {
     tl.to(".cta__copy > *", { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: EASE_SOFT }, 0)
       .to(".cta-card", { opacity: 1, y: 0, duration: 1.5, ease: EASE_SOFT }, 0.25);
-  }, "top 72%");
+  }, "top 72%", "bottom 12%", true);
 
   // layout is fixed-height, but fonts/images can nudge things: re-measure once everything has loaded
   addEventListener("load", () => ScrollTrigger.refresh(), { once: true });

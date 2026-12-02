@@ -31,8 +31,8 @@ export type Family = (typeof SHOWCASE)[number];
 const LOOK = {
   frameOpacity: 0.6, // profiles while exploring ("a little bit" less than solid)
   frameOpacityFocus: 0.34, // ... and while one component is picked
-  glass: 0.25,
-  glassExplore: 0.12,
+  glass: 0.4, // a little more body than before: the soft light sheen across it needs something to sit on
+  glassExplore: 0.2,
   glow: 0.1, // a little emissive on the green (picked or hovered) fitting, so it stays lively
   lift: 0.3, // metres the fittings come toward the viewer
   spread: 0.18, // fittings move this fraction farther from the window's centre
@@ -98,7 +98,7 @@ const damp = (cur: number, target: number, rate: number, dt: number) => (Math.ab
  * (The profiles carry tiny bevel strips, whose normals are welded and smoothed at load - see below; with a glossier coat or
  * unsmoothed normals they catch the light as scratchy streaks.)
  */
-const FRAME_COAT = { color: "#2b2c31", metalness: 1, roughness: 0.32, clearcoat: 0, ccr: 0.5, env: 1.3, specular: 1 };
+const FRAME_COAT = { color: "#2e2f34", metalness: 0.4, roughness: 0.42, clearcoat: 0.3, ccr: 0.3, env: 0.6, specular: 1 };
 const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number; ccr?: number }>> = {
   profile: FRAME_COAT,
   powder: FRAME_COAT,
@@ -108,7 +108,7 @@ const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number;
   steel: { env: 1.8 },
   black: { env: 1.5 },
   /* clear glass seen on the dark page: nearly see-through, a dark green tint and a faint sheen */
-  glass: { color: "#0c0f12", roughness: 0.04, env: 0.7 },
+  glass: { color: "#0a0d10", roughness: 0.03, env: 2.0 },
 };
 
 /**
@@ -138,7 +138,7 @@ function addGlassStrips(room: THREE.Scene) {
  * (the axes and their 45-degree mixes) gets exactly that normal: flat faces come out perfectly flat, like machined metal. The
  * faces further off are the real fillets and keep their smooth normals.
  */
-function snapNormals(geo: THREE.BufferGeometry, maxDeg = 12) {
+function snapNormals(geo: THREE.BufferGeometry, maxDeg = 26) {
   const dirs: THREE.Vector3[] = [];
   for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const c of [-1, 0, 1]) if (a || b || c) dirs.push(new THREE.Vector3(a, b, c).normalize());
   const pos = geo.attributes.position;
@@ -256,7 +256,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
      the middle of the window. */
   RectAreaLightUniformsLib.init();
   const RIG = [
-    { name: "top", colour: 0xffffff, intensity: 33, size: [3.4, 0.8], at: [0, 2.9, 1.0] }, // long overhead diffuser: lights every top edge and face
+    { name: "top", colour: 0xffffff, intensity: 12, size: [3.8, 1.1], at: [0, 1.7, 1.3] }, // a big soft panel close above and in front: the light falls off down every bar, so each face carries a smooth gradient, as on a product page
     { name: "back-left", colour: 0xfff4e6, intensity: 30.6, size: [3, 2.6], at: [-2.4, 1.4, -2.2] }, // the former key: behind, large, diffused
     { name: "back-right", colour: 0xd8e6ff, intensity: 24.3, size: [2.4, 2.6], at: [2.4, 0.8, -2.2] }, // cool, behind
     { name: "kick-left", colour: 0xfff0dc, intensity: 1.1, size: [0.35, 3.2], at: [-2.8, 0.3, -1.6] }, // thin lines of light along the side edges

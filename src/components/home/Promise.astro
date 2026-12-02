@@ -141,17 +141,22 @@ import factory from "../../assets/home/factory.jpg";
   }
 
   /* ---------- 2. 21-day delivery ---------- */
+  /* this section is exactly the design's 1326 x 533 block, scaled to the screen width: the textured background shows whole, as in
+     the design, instead of being zoomed to fill a screen-tall box */
+  .hd {
+    container-type: inline-size;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 1326 / 533;
+  }
   .hd__bg {
-    object-position: 50% 100%;
+    object-position: 50% 50%;
   }
   .hd__stage {
-    --u: calc(min(100cqw, 100cqh * 1326 / 533) / 1326);
+    --u: calc(100cqw / 1326);
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    translate: 0 -50%;
-    height: calc(533 * var(--u));
+    inset: 0;
+    height: auto;
   }
   /* the "21-DAY DELIVERY" lockup is the designer's SVG (538 × 248); each letterform is its own path so it can animate */
   .hd__graphic {

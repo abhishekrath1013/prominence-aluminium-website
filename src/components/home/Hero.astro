@@ -19,9 +19,9 @@ import HomeNav from "./HomeNav.astro";
     <div class="hh__copy">
       <h1 id="hh-title" aria-label="Exquisite by design. Enduring by nature.">
         <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__l">Exquisite</span></span></span>
-        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__l">by</span> <span class="hh__b">design.</span></span></span>
+        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__by">by</span> <span class="hh__b">design.</span></span></span>
         <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__l">Enduring</span></span></span>
-        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__l">by</span> <span class="hh__b">nature.</span></span></span>
+        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__by">by</span> <span class="hh__b">nature.</span></span></span>
       </h1>
       <p data-hm="hero-fade">Classy aluminium window and door systems<br /> that stay gorgeous for generations.</p>
       <a href="/products/" class="hh__btn" data-hm="hero-fade">Explore Products</a>
@@ -102,6 +102,10 @@ import HomeNav from "./HomeNav.astro";
   .hh__l {
     font-weight: 300;
   }
+  /* the small "by" is the lightest weight (Poppins ExtraLight), set against the medium "design." / "nature." */
+  .hh__by {
+    font-weight: 200;
+  }
   .hh__b {
     font-weight: 500;
   }
@@ -176,7 +180,7 @@ import HomeNav from "./HomeNav.astro";
     .hh__srk {
       left: auto;
       top: auto;
-      right: -12vw;
+      right: 1vw;
       bottom: 0;
       width: auto;
       height: 54%;
@@ -206,13 +210,20 @@ import HomeNav from "./HomeNav.astro";
       white-space: normal;
     }
     .hh__copy p br {
-      display: none; /* let the sentence wrap naturally on narrow screens */
+      display: inline; /* two lines, as on the big screen; a very narrow screen wraps further by itself */
     }
     .hh__btn {
       margin-top: 1.5rem;
       width: min(100%, 14.5rem);
       height: 3.4rem;
       font-size: 0.85rem;
+    }
+  }
+
+  /* narrow phones: a little smaller, so his raised finger stays clear of the button */
+  @media (max-width: 520px) and (max-aspect-ratio: 1/1) {
+    .hh__srk {
+      height: 47%;
     }
   }
 </style>
