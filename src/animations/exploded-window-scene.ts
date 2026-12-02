@@ -1,0 +1,444 @@
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
+import { gsap } from "gsap";
+import { FINISH, studio, type Role } from "./part-viewer";
+
+/* ==========================================================================
+   The 3D of "Take the window apart" (the section is src/components/ExplodedWindow.astro, the scroll and the buttons are
+   exploded-window.ts; this file only draws).
+
+   The model is tools/export_exploded_window.py's window-exploded.glb: the artist's explode, exported as ONE animation
+   clip. We never play it; we set its clock from `progress` (0 = assembled, 1 = fully exploded), so scrolling back
+   re-assembles it exactly. Every part is its own mesh, named "<family>__<nnn>" (frame, handle, cleats ...).
+
+   Once exploded, "explore" (0 -> 1) does the last explode: the fittings lift off the frame and spread a little, glow, and
+   the frame parts (profiles, glass) turn translucent. The extra movement is added on top of the clip after it has been
+   evaluated, so it needs no keyframes. `focus` picks one component and pulls the camera toward it.
+
+   Smoothness: this file owns one draw call per frame, run from gsap's ticker (right after Lenis and the tweens, so scroll,
+   tweens and drawing always agree). Nothing is drawn when nothing changed.
+   ========================================================================== */
+
+/** the nine components of "Inside the frame", by the family name used in the model */
+export const SHOWCASE = ["stay", "valve", "handle", "receiver", "alignment", "raiser", "cleats", "safety", "gasket"] as const;
+export type Family = (typeof SHOWCASE)[number];
+
+/** how it looks once explored; tune here */
+const LOOK = {
+  frameOpacity: 0.6, // profiles while exploring ("a little bit" less than solid)
+  frameOpacityFocus: 0.34, // ... and while one component is picked
+  glass: 0.18,
+  glassExplore: 0.07,
+  glow: 0.1, // emissive strength of every fitting once explored (and they catch more of the studio light)
+  glowFocus: 0.42, // ... of the picked one (the others drop to a third of `glow`)
+  lift: 0.3, // metres the fittings come toward the viewer
+  spread: 0.18, // fittings move this fraction farther from the window's centre
+  recede: 0.15, // metres the frame parts move back
+  focusZoom: 0.24, // the picked component pulls the camera this fraction closer
+  yaw0: -0.17, // the window starts turned a little (head-on it would mirror the studio's bright wall) ...
+  pitch0: 0.04,
+  yaw: -0.3, // ... and ends turned the other way as it explodes, so its depth shows
+  pitch: 0.09,
+  sway: 0.045, // slow idle turn while exploring
+};
+const FOV = 24;
+const GLOW_COLOUR = 0x6fd674; // the site's green
+
+export interface ExplodedScene {
+  /** 0 assembled -> 1 exploded. Smoothed here, so it can be set from a jumpy scroll */
+  setProgress(p: number): void;
+  /** 0 -> 1: the last explode (fittings lift and glow, frame turns translucent). The caller tweens it */
+  setExplore(e: number): void;
+  /** one component, or null. Smoothed here */
+  setFocus(id: Family | null): void;
+  /** only draw while the section is on screen */
+  setActive(on: boolean): void;
+  /** turn the window by a drag, in radians */
+  rotateBy(dx: number, dy: number): void;
+  /** what is under the pointer (component hover / click), or null */
+  onHover(cb: (id: Family | null, x: number, y: number) => void): void;
+  onPick(cb: (id: Family | null) => void): void;
+  readonly canvas: HTMLCanvasElement;
+}
+
+interface Part {
+  mesh: THREE.Mesh;
+  /** carries the explore move, so it never fights the clip, which owns the mesh's own transform */
+  holder: THREE.Group;
+  fam: string;
+  role: Role;
+  mat: THREE.MeshPhysicalMaterial;
+  /** where the explore move takes it, in its parent's own units */
+  delta: THREE.Vector3;
+}
+
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+/** frame-rate independent approach of `cur` to `target` */
+const damp = (cur: number, target: number, rate: number, dt: number) => (Math.abs(target - cur) < 1e-4 ? target : cur + (target - cur) * (1 - Math.exp(-rate * dt)));
+
+/** the frame is black powder-coat; a little darker and flatter than the shared finish so it doesn't read as pale metal against the dark page */
+const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number }>> = {
+  profile: { color: "#23272c", metalness: 0.4, roughness: 0.4, clearcoat: 0.2, env: 0.85 },
+};
+
+function makeMaterial(role: Role, envMap: THREE.Texture) {
+  const f = { ...FINISH[role], ...OWN[role] };
+  const m = new THREE.MeshPhysicalMaterial({
+    color: f.color,
+    metalness: f.metalness,
+    roughness: f.roughness,
+    clearcoat: f.clearcoat ?? 0,
+    clearcoatRoughness: 0.35,
+    side: THREE.DoubleSide,
+    emissive: GLOW_COLOUR,
+    emissiveIntensity: 0,
+    envMap,
+    envMapIntensity: OWN[role]?.env ?? 1,
+  });
+  m.forceSinglePass = true; // double-sided parts that fade must not draw their back faces first
+  if (role === "glass") Object.assign(m, { transparent: true, opacity: LOOK.glass, depthWrite: false, emissiveIntensity: 0 });
+  return m;
+}
+
+export async function createExplodedScene(host: HTMLElement): Promise<ExplodedScene> {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 900 ? 1.75 : 2)); // phones draw fewer pixels: the part count, not the pixel count, is what we want smooth
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.35;
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const [hdr, gltf] = await Promise.all([
+    new EXRLoader().loadAsync("/media/robus40/studio.exr"),
+    new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath("/draco/")).loadAsync("/models/exploded/window-exploded.glb"),
+  ]);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  /* set on each material rather than on the scene: only a material's own envMap honours its envMapIntensity (three r163+) */
+  const envMap = pmrem.fromScene(studio(hdr), 0.02).texture;
+  pmrem.dispose();
+  hdr.dispose();
+
+  const key = new THREE.DirectionalLight(0xfff1de, 1.6);
+  key.position.set(-2, 3, 2.5);
+  const rim = new THREE.DirectionalLight(0xcddcff, 1.8);
+  rim.position.set(3, 1, -2.5);
+  scene.add(key, rim);
+
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60);
+
+  /* The file's camera looks from Blender's +Y, which is glTF's -Z: turn the model half a circle so a camera on +Z sees it
+     the way the artist framed it. `spin` turns the whole thing about the middle of the window. */
+  const spin = new THREE.Group();
+  const inner = new THREE.Group();
+  const root = new THREE.Group();
+  root.rotation.y = Math.PI;
+  root.add(gltf.scene);
+  inner.add(root);
+  spin.add(inner);
+  scene.add(spin);
+
+  /* ---------------- parts ---------------- */
+  const roleMats = new Map<Role, THREE.MeshPhysicalMaterial>();
+  const parts: Part[] = [];
+  const meshes: THREE.Mesh[] = [];
+  gltf.scene.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
+  });
+  for (const mesh of meshes) {
+    let name = mesh.name;
+    for (let n: THREE.Object3D | null = mesh; n && !/^[a-z]+__\d+/.test(name); n = n.parent) name = n.name;
+    const fam = /^([a-z]+)__\d+/.exec(name)?.[1] ?? "fitting";
+    const src = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const r = /^rx_([a-z]+)/.exec(src.name)?.[1] as Role | undefined;
+    const role: Role = r && r in FINISH ? r : "alu";
+    if (!roleMats.has(role)) roleMats.set(role, makeMaterial(role, envMap));
+    const mat = roleMats.get(role)!.clone(); // one each: opacity and glow differ per family
+    mat.forceSinglePass = true;
+    mesh.material = mat;
+    if (fam === "frame" && role !== "glass") {
+      // present from the start, so fading later needs no new shader
+      mat.transparent = true;
+    }
+    const holder = new THREE.Group();
+    mesh.parent!.add(holder);
+    holder.add(mesh);
+    parts.push({ mesh, holder, fam, role, mat, delta: new THREE.Vector3() });
+  }
+
+  /* ---------------- the clip: set by progress, never played ---------------- */
+  const clip = gltf.animations[0];
+  const mixer = new THREE.AnimationMixer(gltf.scene);
+  const action = mixer.clipAction(clip);
+  action.play();
+  const ends = clip.tracks.flatMap((t) => [t.times[0], t.times[t.times.length - 1]]);
+  const t0 = Math.min(...ends);
+  const t1 = Math.max(...ends);
+  function pose(u: number) {
+    action.time = clamp(t0 + u * (t1 - t0), t0, t1 - 1e-4);
+    mixer.update(0);
+  }
+
+  /** world bounds of everything (and of each part) at one point of the clip */
+  const box = new THREE.Box3();
+  const tmp = new THREE.Box3();
+  function measure(u: number) {
+    pose(u);
+    scene.updateMatrixWorld(true);
+    box.makeEmpty();
+    const each = parts.map((p) => {
+      tmp.setFromObject(p.mesh);
+      box.union(tmp);
+      return tmp.clone();
+    });
+    return { box: box.clone(), each };
+  }
+  const assembled = measure(0);
+  const exploded = measure(1);
+  const centreA = assembled.box.getCenter(new THREE.Vector3());
+  const centreB = exploded.box.getCenter(new THREE.Vector3());
+  const sizeA = assembled.box.getSize(new THREE.Vector3());
+  const sizeB = exploded.box.getSize(new THREE.Vector3());
+  inner.position.copy(centreB).negate();
+  spin.position.copy(centreB);
+
+  /* where each part goes in the last explode: fittings away from the window's middle and toward the viewer, frame back */
+  const lin = new THREE.Matrix3();
+  const inv = new THREE.Matrix4();
+  const famCentre = new Map<string, THREE.Vector3>();
+  const famCount = new Map<string, number>();
+  parts.forEach((p, i) => {
+    const c = exploded.each[i].getCenter(new THREE.Vector3());
+    const d = new THREE.Vector3();
+    if (p.fam === "frame") d.set(0, 0, -LOOK.recede);
+    else d.set((c.x - centreB.x) * LOOK.spread, (c.y - centreB.y) * LOOK.spread, LOOK.lift);
+    inv.copy(p.holder.parent!.matrixWorld).invert();
+    lin.setFromMatrix4(inv);
+    p.delta.copy(d).applyMatrix3(lin);
+    // where the family ends up, for the camera
+    const fc = famCentre.get(p.fam) ?? new THREE.Vector3();
+    famCentre.set(p.fam, fc.add(c.add(d)));
+    famCount.set(p.fam, (famCount.get(p.fam) ?? 0) + 1);
+  });
+  famCentre.forEach((v, k) => v.divideScalar(famCount.get(k)!));
+  pose(0);
+
+  const pickables = parts.filter((p) => (SHOWCASE as readonly string[]).includes(p.fam)).map((p) => p.mesh);
+  const famOf = new Map<THREE.Object3D, Family>(parts.map((p) => [p.mesh, p.fam as Family]));
+
+  /* ---------------- state ---------------- */
+  const S = { pTarget: 0, p: 0, e: 0, want: null as Family | null, focus: null as Family | null, fa: 0, yaw: 0, pitch: 0, clock: 0 };
+  /** where the camera looks while a component is picked; glides from one to the next */
+  const focusPos = new THREE.Vector3();
+  let active = false;
+  let dirty = true;
+  let W = 1;
+  let H = 1;
+  let distA = 4;
+  let distB = 6;
+
+  /** camera distance at which a box of this size fills this share of the view */
+  function fitDist(size: THREE.Vector3, fillW: number, fillH: number) {
+    const tanY = Math.tan(THREE.MathUtils.degToRad(FOV) / 2);
+    const tanX = tanY * camera.aspect;
+    const w = size.x * 1.05 + size.z * 0.35;
+    const h = size.y * 1.04;
+    return Math.max(h / 2 / (tanY * fillH), w / 2 / (tanX * fillW)) + size.z / 2;
+  }
+  const wide = () => W >= 900 && W / H > 1.05;
+
+  function resize() {
+    W = Math.max(1, host.clientWidth);
+    H = Math.max(1, host.clientHeight);
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+    // the window should fill the part of the screen the copy leaves free
+    distA = fitDist(sizeA, wide() ? 0.4 : 0.8, wide() ? 0.66 : 0.46);
+    distB = fitDist(sizeB, wide() ? 0.5 : 0.92, wide() ? 0.74 : 0.46);
+    dirty = true;
+  }
+
+  /* ---------------- looks ---------------- */
+  function look() {
+    const { e, fa } = S;
+    for (const p of parts) {
+      const m = p.mat;
+      if (p.fam === "frame") {
+        if (p.role === "glass") {
+          m.opacity = lerp(LOOK.glass, LOOK.glassExplore, e);
+        } else {
+          m.opacity = lerp(1, lerp(LOOK.frameOpacity, LOOK.frameOpacityFocus, fa), e);
+          m.depthWrite = m.opacity > 0.995; // translucent parts must not hide what is behind them
+        }
+      } else if (p.role !== "glass") {
+        const own = p.fam === S.focus;
+        m.emissiveIntensity = e * (own ? lerp(LOOK.glow, LOOK.glowFocus, fa) : lerp(LOOK.glow, LOOK.glow / 3, fa));
+        m.envMapIntensity = 1 + e * (own ? lerp(0.6, 1.1, fa) : 0.6);
+      }
+    }
+  }
+
+  const aim = new THREE.Vector3();
+  function frame() {
+    const u = smooth(S.p);
+    // turn, dolly, aim
+    spin.rotation.y = lerp(LOOK.yaw0, LOOK.yaw, u) + S.yaw + Math.sin(S.clock * 0.55) * LOOK.sway * S.e;
+    spin.rotation.x = lerp(LOOK.pitch0, LOOK.pitch, u) + S.pitch;
+    aim.lerpVectors(centreA, centreB, u);
+    let dist = lerp(distA, distB, u) * lerp(1, 1.07, smooth(S.e)); // a little farther once exploring, so the card and the list stay clear
+    if (S.fa > 0 && S.focus) {
+      aim.lerp(focusPos, 0.6 * smooth(S.fa));
+      dist *= 1 - LOOK.focusZoom * smooth(S.fa);
+    }
+    camera.position.set(aim.x, aim.y, aim.z + dist);
+    camera.lookAt(aim);
+    // slide the whole picture sideways (wide screens: out of the way of the copy, then of the list) or up (phones)
+    const e = smooth(S.e);
+    const sx = wide() ? lerp(0.05, 0.015, e) * W : 0;
+    // phones: below the intro text while scrolling, then up and clear of the card and the chips
+    const sy = wide() ? 0.015 * H : lerp(-0.1, 0.13, e) * H;
+    if (sx || sy) camera.setViewOffset(W, H, -sx, sy, W, H);
+    else camera.clearViewOffset();
+  }
+
+  let last = { p: -1, e: -1, fa: -1 };
+  function tick(_time: number, ms: number) {
+    if (!active) return;
+    const dt = Math.min(0.05, ms / 1000);
+    S.p = damp(S.p, S.pTarget, 9, dt);
+    S.fa = damp(S.fa, S.want ? 1 : 0, 6, dt);
+    if (!S.want && S.fa === 0) S.focus = null;
+    if (S.focus) {
+      const to = famCentre.get(S.focus) ?? centreB;
+      const k = 1 - Math.exp(-6 * dt);
+      if (focusPos.distanceToSquared(to) > 1e-8) {
+        focusPos.lerp(to, k);
+        dirty = true;
+      }
+    }
+    S.yaw = damp(S.yaw, drag.yaw, 14, dt);
+    S.pitch = damp(S.pitch, drag.pitch, 14, dt);
+    if (S.e > 0) S.clock += dt;
+    const moved = S.p !== last.p || S.e !== last.e || S.fa !== last.fa || S.e > 0 || S.yaw !== drag.yaw || S.pitch !== drag.pitch;
+    if (!moved && !dirty) return;
+    dirty = false;
+
+    pose(smooth(S.p));
+    if (S.e > 0.0005) {
+      const k = smooth(S.e);
+      for (const p of parts) p.holder.position.copy(p.delta).multiplyScalar(k);
+    } else if (last.e > 0.0005) {
+      for (const p of parts) p.holder.position.set(0, 0, 0);
+    }
+    if (S.e !== last.e || S.fa !== last.fa) look();
+    frame();
+    last = { p: S.p, e: S.e, fa: S.fa };
+    renderer.render(scene, camera);
+  }
+  gsap.ticker.add(tick);
+
+  /* ---------------- pointer: drag to turn, hover and click a component ---------------- */
+  const drag = { yaw: 0, pitch: 0 };
+  const canvas = renderer.domElement;
+  canvas.setAttribute("aria-hidden", "true");
+  host.appendChild(canvas);
+  new ResizeObserver(resize).observe(host);
+
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let hoverCb: (id: Family | null, x: number, y: number) => void = () => {};
+  let pickCb: (id: Family | null) => void = () => {};
+  function under(ev: PointerEvent): Family | null {
+    if (S.e < 0.9) return null; // only once the fittings have lifted away
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(pickables, false)[0];
+    return hit ? famOf.get(hit.object) ?? null : null;
+  }
+
+  let pointer = -1;
+  let moved = 0;
+  let lx = 0;
+  let ly = 0;
+  canvas.addEventListener("pointerdown", (ev) => {
+    pointer = ev.pointerId;
+    moved = 0;
+    lx = ev.clientX;
+    ly = ev.clientY;
+  });
+  canvas.addEventListener("pointermove", (ev) => {
+    if (ev.pointerId === pointer && ev.buttons) {
+      const dx = ev.clientX - lx;
+      const dy = ev.clientY - ly;
+      moved += Math.abs(dx) + Math.abs(dy);
+      lx = ev.clientX;
+      ly = ev.clientY;
+      if (moved > 6 && S.e > 0.5) {
+        canvas.classList.add("is-drag");
+        drag.yaw = clamp(drag.yaw + dx * 0.006, -0.9, 0.9);
+        drag.pitch = clamp(drag.pitch + dy * 0.004, -0.35, 0.35);
+        dirty = true;
+      }
+      return;
+    }
+    if (ev.pointerType === "mouse") hoverCb(under(ev), ev.clientX, ev.clientY);
+  });
+  const end = (ev: PointerEvent) => {
+    if (ev.pointerId !== pointer) return;
+    pointer = -1;
+    canvas.classList.remove("is-drag");
+    if (moved <= 6 && S.e > 0.9) pickCb(under(ev));
+  };
+  canvas.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", () => {
+    pointer = -1;
+    canvas.classList.remove("is-drag");
+  });
+  canvas.addEventListener("pointerleave", () => hoverCb(null, 0, 0));
+
+  if (import.meta.env.DEV) (window as any).__xw = { scene, parts, renderer, camera, spin, S };
+
+  resize();
+  pose(0);
+  // build every shader now, not on the first scroll
+  await renderer.compileAsync(scene, camera).catch(() => {});
+
+  return {
+    canvas,
+    setProgress(p) {
+      S.pTarget = clamp(p, 0, 1);
+    },
+    setExplore(e) {
+      S.e = clamp(e, 0, 1);
+      dirty = true;
+    },
+    setFocus(id) {
+      if (id && !S.focus) focusPos.copy(famCentre.get(id) ?? centreB); // first pick: look straight there
+      S.want = id;
+      if (id) S.focus = id;
+      look();
+      dirty = true;
+    },
+    setActive(on) {
+      active = on;
+      if (on) dirty = true;
+    },
+    rotateBy(dx, dy) {
+      drag.yaw = clamp(drag.yaw + dx, -0.9, 0.9);
+      drag.pitch = clamp(drag.pitch + dy, -0.35, 0.35);
+      dirty = true;
+    },
+    onHover(cb) {
+      hoverCb = cb;
+    },
+    onPick(cb) {
+      pickCb = cb;
+    },
+  };
+}

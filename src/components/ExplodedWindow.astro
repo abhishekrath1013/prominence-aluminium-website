@@ -1,0 +1,489 @@
+---
+// "Take the window apart" — the exploded view of the window, pinned on the homepage.
+// While the visitor scrolls the section stays on screen and the window comes apart (five wheel clicks' worth of scroll).
+// Once it is fully apart an "Explore the components" button appears; it does the last explode: the fittings lift off and
+// glow, the frame turns translucent, and a component can be picked (on the window or from the list).
+// Behaviour: src/animations/exploded-window.ts (scroll + buttons) and exploded-window-scene.ts (the 3D).
+// Model: public/models/exploded/window-exploded.glb, exported from Aluminum_Window_Exploded_View.blend by
+// tools/export_exploded_window.py.
+import { robusComponents as comps } from "../data/robus-components";
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const STEPS = 5;
+---
+
+<section class="xw" id="explode" data-xw data-state="scroll" data-three="" aria-labelledby="xw-title" data-comps={JSON.stringify(comps)}>
+  <div class="xw-pin" data-xw-pin>
+    <div class="xw-bg" aria-hidden="true"></div>
+
+    <!-- shown while the 3D loads, and if it cannot start -->
+    <img class="xw-poster" src="/media/robus40/window.webp" width="760" height="1100" loading="lazy" decoding="async" alt="Robus 40 casement window with a black powder-coated aluminium frame and clear glass" />
+
+    <div class="xw-3d" data-xw-3d role="img" aria-label="3D view of the window coming apart into its frame, glass, seals and fittings"></div>
+    <p class="xw-tip label-eyebrow" data-xw-tip hidden></p>
+    <!-- darkens the edges while exploring, so the card and the list read clearly over parts that drift behind them -->
+    <div class="xw-shade" aria-hidden="true"></div>
+
+    <!-- ===== scroll + ready: the introduction ===== -->
+    <div class="xw-copy">
+      <p class="label-eyebrow text-champagne">Anatomy of a window</p>
+      <h2 id="xw-title" class="display-md mt-4 text-balance">Take the window apart.</h2>
+      <p class="mt-5 max-w-sm text-sm leading-relaxed text-ivory/60">
+        Keep scrolling. The frame, glass, seals and fittings come apart, so you can see everything that goes into one window.
+      </p>
+    </div>
+
+    <!-- scroll: five steps to the full explode -->
+    <div class="xw-steps" data-xw-steps aria-hidden="true">
+      <p class="label-eyebrow text-ivory/55">Scroll to explode</p>
+      <ol>
+        {Array.from({ length: STEPS }, () => <li><i data-xw-pip></i></li>)}
+      </ol>
+    </div>
+
+    <!-- ready: the button -->
+    <div class="xw-cta">
+      <button type="button" class="btn-lux label-eyebrow" data-xw-explore>
+        <span>Explore the components</span>
+        <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" stroke-width="1"></path></svg>
+      </button>
+    </div>
+
+    <!-- ===== explore ===== -->
+    <article class="xw-card" aria-live="polite">
+      <div data-xw-intro>
+        <p class="label-eyebrow text-champagne">Explore the components</p>
+        <h3 class="xw-name">Select a part.</h3>
+        <p class="xw-desc">Pick a component on the window or from the list to see what it does. Drag to turn the window.</p>
+      </div>
+      {
+        comps.map((c) => (
+          <div data-xw-item={c.id} hidden>
+            <p class="label-eyebrow text-champagne">{c.kicker}</p>
+            <h3 class="xw-name">{c.name}</h3>
+            <p class="xw-desc">{c.description}</p>
+            <ul class="xw-usps">
+              {c.features.map((f) => (
+                <li>
+                  <h4>{f.title}</h4>
+                  <p>{f.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </article>
+
+    <ol class="xw-index" aria-label="Components">
+      {
+        comps.map((c, i) => (
+          <li>
+            <button type="button" data-xw-pick={c.id} aria-pressed="false">
+              <span>{pad(i + 1)}</span>
+              {c.name}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+
+    <button type="button" class="xw-back label-eyebrow" data-xw-back>
+      <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M18 5H2M6 1L2 5l4 4" stroke="currentColor" stroke-width="1"></path></svg>
+      <span>Back to the window</span>
+    </button>
+  </div>
+</section>
+
+<style is:global>
+  .xw {
+    --xw-ease: var(--ease-lux);
+    position: relative;
+    background: var(--color-ink);
+  }
+  .xw-pin {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: 100svh;
+    min-height: 560px;
+  }
+
+  /* ---------- atmosphere (the same green glow as "Inside the frame") ---------- */
+  .xw-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 46% 62% at 54% 50%, rgba(66, 155, 70, 0.17), transparent 70%),
+      radial-gradient(ellipse 70% 24% at 50% 100%, rgba(66, 155, 70, 0.09), transparent 70%),
+      linear-gradient(180deg, #0a0a0b 0%, #101012 55%, #0a0a0b 100%);
+  }
+
+  /* ---------- the window ---------- */
+  .xw-3d {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .xw-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y; /* a vertical swipe still scrolls the page; a sideways drag turns the window */
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .xw[data-state="explore"] .xw-3d canvas {
+    cursor: grab;
+  }
+  .xw[data-state="explore"] .xw-3d canvas.is-drag {
+    cursor: grabbing;
+  }
+  .xw-3d.is-over canvas {
+    cursor: pointer;
+  }
+  .xw-poster {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    top: 50%;
+    height: min(74%, 640px);
+    width: auto;
+    translate: -50% -50%;
+    filter: drop-shadow(0 40px 60px rgb(0 0 0 / 0.6));
+    transition: opacity 0.9s ease;
+  }
+  .xw[data-three="ready"] .xw-poster {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .xw-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s var(--xw-ease);
+    background: linear-gradient(90deg, rgb(10 10 11 / 0.92) 0%, rgb(10 10 11 / 0.78) 20%, transparent 36%, transparent 70%, rgb(10 10 11 / 0.7) 82%, rgb(10 10 11 / 0.9) 100%);
+  }
+  .xw[data-state="explore"] .xw-shade {
+    opacity: 1;
+  }
+
+  .xw-tip {
+    position: absolute;
+    z-index: 4;
+    pointer-events: none;
+    translate: 18px -50%;
+    padding: 0.55rem 0.8rem;
+    background: rgb(10 10 11 / 0.86);
+    border: 1px solid rgb(66 155 70 / 0.7);
+    color: var(--color-ivory);
+    font-size: 0.625rem;
+    white-space: nowrap;
+  }
+
+  /* ---------- text and buttons ---------- */
+  .xw-copy,
+  .xw-card,
+  .xw-index,
+  .xw-steps,
+  .xw-cta,
+  .xw-back {
+    position: absolute;
+    z-index: 3;
+    transition: opacity 0.7s var(--xw-ease), translate 0.9s var(--xw-ease), visibility 0.7s;
+  }
+  .xw-copy {
+    left: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+    width: min(22rem, 34vw);
+    pointer-events: none;
+  }
+  .xw-steps {
+    left: 50%;
+    bottom: clamp(1.4rem, 4.5svh, 3rem);
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .xw-steps ol {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .xw-steps li {
+    width: 3rem;
+    height: 2px;
+    background: rgb(241 236 226 / 0.16);
+    overflow: hidden;
+  }
+  .xw-steps i {
+    display: block;
+    height: 100%;
+    background: var(--color-champagne);
+    transform-origin: left;
+    transform: scaleX(var(--k, 0));
+  }
+  .xw-cta {
+    left: 50%;
+    bottom: clamp(1.4rem, 4.5svh, 3rem);
+    translate: -50% 12px;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .xw-card {
+    left: var(--gutter);
+    top: 50%;
+    translate: -16px -50%;
+    width: min(23rem, 34vw);
+    opacity: 0;
+    visibility: hidden;
+  }
+  .xw-index {
+    right: var(--gutter);
+    top: 50%;
+    translate: 16px -50%;
+    width: min(19rem, 26vw);
+    opacity: 0;
+    visibility: hidden;
+  }
+  .xw-back {
+    left: var(--gutter);
+    bottom: clamp(1.4rem, 4.5svh, 3rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    color: var(--color-ivory);
+    opacity: 0;
+    visibility: hidden;
+    padding: 0.5rem 0;
+    transition: opacity 0.7s var(--xw-ease), visibility 0.7s, color 0.3s;
+  }
+  .xw-back:hover {
+    color: var(--color-champagne-soft);
+  }
+
+  /* what shows in each state */
+  .xw[data-state="ready"][data-three="ready"] .xw-cta {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+  }
+  .xw[data-state="ready"] .xw-steps,
+  .xw[data-state="explore"] .xw-steps,
+  .xw[data-state="explore"] .xw-copy {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .xw[data-state="explore"] .xw-copy {
+    translate: -16px -50%;
+  }
+  .xw[data-state="explore"] .xw-card,
+  .xw[data-state="explore"] .xw-index,
+  .xw[data-state="explore"] .xw-back {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 -50%;
+    transition-delay: 0.5s;
+  }
+  .xw[data-state="explore"] .xw-back {
+    translate: 0 0;
+  }
+  .xw[data-state="explore"] .xw-card {
+    transition-delay: 0.55s;
+  }
+  .xw[data-state="explore"] .xw-index {
+    transition-delay: 0.7s;
+  }
+  /* without 3D there is nothing to explode: just the photo and the introduction */
+  .xw[data-three="off"] .xw-steps,
+  .xw[data-three="off"] .xw-cta {
+    display: none;
+  }
+
+  /* the picked component's card */
+  .xw-name {
+    margin-top: 0.9rem;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(1.5rem, 2.3vw, 2.2rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--color-ivory);
+  }
+  .xw-desc {
+    margin-top: 1rem;
+    max-width: 24rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: rgb(241 236 226 / 0.66);
+  }
+  .xw-usps {
+    margin-top: 1.4rem;
+    display: grid;
+    gap: 0.95rem;
+    border-top: 1px solid rgb(241 236 226 / 0.12);
+    padding-top: 1.2rem;
+  }
+  .xw-usps h4 {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--color-ivory);
+  }
+  .xw-usps li p {
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: rgb(241 236 226 / 0.55);
+  }
+
+  /* the list of components (same look as the one in "Inside the frame") */
+  .xw-index li {
+    border-bottom: 1px solid rgb(241 236 226 / 0.12);
+  }
+  .xw-index button {
+    display: flex;
+    align-items: baseline;
+    gap: 1.1rem;
+    width: 100%;
+    padding: 0.85rem 0.2rem;
+    text-align: left;
+    font-size: 0.82rem;
+    color: rgb(241 236 226 / 0.6);
+    transition: color 0.35s ease, padding 0.5s var(--xw-ease);
+  }
+  .xw-index button span {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    color: var(--color-champagne);
+  }
+  .xw-index button:hover,
+  .xw-index button:focus-visible,
+  .xw-index button[aria-pressed="true"] {
+    color: var(--color-ivory);
+    padding-left: 0.7rem;
+  }
+  .xw-index button[aria-pressed="true"] span {
+    color: var(--color-champagne-soft);
+  }
+
+  /* ---------- phones and narrow windows ---------- */
+  @media (max-width: 899px) {
+    .xw-copy {
+      top: clamp(5.5rem, 12svh, 7rem);
+      translate: 0 0;
+      width: auto;
+      right: var(--gutter);
+    }
+    .xw-copy h2 {
+      font-size: clamp(1.5rem, 6.4vw, 2rem);
+    }
+    .xw-copy p:last-child {
+      font-size: 0.82rem;
+      max-width: 22rem;
+    }
+    .xw[data-state="explore"] .xw-copy {
+      translate: 0 -16px;
+    }
+    .xw-shade {
+      background: linear-gradient(0deg, rgb(10 10 11 / 0.95) 0%, rgb(10 10 11 / 0.8) 30%, transparent 52%);
+    }
+    .xw-card {
+      left: var(--gutter);
+      right: var(--gutter);
+      top: auto;
+      bottom: 6.2rem;
+      width: auto;
+      translate: 0 16px;
+      max-height: 34svh;
+      overflow: auto;
+    }
+    .xw[data-state="explore"] .xw-card {
+      translate: 0 0;
+    }
+    .xw-name {
+      margin-top: 0.5rem;
+      font-size: 1.35rem;
+    }
+    .xw-desc {
+      margin-top: 0.6rem;
+      font-size: 0.82rem;
+    }
+    .xw-usps {
+      display: none;
+    }
+    /* the list becomes a row of numbered chips */
+    .xw-index {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 3.3rem;
+      width: auto;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding: 0 var(--gutter);
+      translate: 0 16px;
+      scrollbar-width: none;
+    }
+    .xw[data-state="explore"] .xw-index {
+      translate: 0 0;
+    }
+    .xw-index li {
+      flex: none;
+      border: 1px solid rgb(241 236 226 / 0.2);
+    }
+    .xw-index button {
+      padding: 0.5rem 0.8rem;
+      white-space: nowrap;
+      font-size: 0.74rem;
+    }
+    .xw-index button:hover,
+    .xw-index button:focus-visible,
+    .xw-index button[aria-pressed="true"] {
+      padding-left: 0.8rem;
+    }
+    .xw-index li:has(button[aria-pressed="true"]) {
+      border-color: var(--color-champagne);
+    }
+    .xw-back {
+      bottom: 1rem;
+      translate: 0 0;
+    }
+    .xw[data-state="explore"] .xw-back {
+      translate: 0 0;
+    }
+    .xw-poster {
+      height: min(52%, 420px);
+      top: 60%;
+    }
+    .xw-cta .btn-lux {
+      padding: 1.05rem 1.4rem;
+      white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xw-copy,
+    .xw-card,
+    .xw-index,
+    .xw-steps,
+    .xw-cta,
+    .xw-back {
+      transition-duration: 0.01s;
+      transition-delay: 0s !important;
+    }
+  }
+</style>
+
+<script>
+  import { mountExplodedWindow } from "../animations/exploded-window";
+  const root = document.querySelector<HTMLElement>("[data-xw]");
+  if (root) mountExplodedWindow(root);
+</script>

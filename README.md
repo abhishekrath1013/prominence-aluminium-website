@@ -14,20 +14,30 @@ Marketing site for Prominance / Uniframe aluminium window, door and facade syste
 src/
   pages/            index (homepage), products, product pages, about-us, contact-us, insights (blog + articles), projects, ...
   components/home/  homepage sections: Hero, Unique, Promise (statement/factory/21-day), Vault, HomeNav
-  components/       InnerNav, PageHero, ProductCard/List/Detail, ArticleCard, Configurator (window wall), RobusComponents (window photo + 3D parts), ContactCta, Footer
-  animations/       site.ts (smooth scroll, reveals, stacked panels), home.ts (homepage entrances), configurator.ts, open-leaves.ts (solid drawing of opening window leaves), robus-components.ts, part-viewer.ts (the 3D component)
+  components/       InnerNav, PageHero, ProductCard/List/Detail, ArticleCard, Configurator (window wall), ExplodedWindow (pinned exploded view), RobusComponents (window photo + 3D parts), ContactCta, Footer
+  animations/       site.ts (smooth scroll, reveals, stacked panels), home.ts (homepage entrances), configurator.ts, open-leaves.ts (solid drawing of opening window leaves), robus-components.ts, part-viewer.ts (the 3D component), exploded-window.ts (scroll + buttons) and exploded-window-scene.ts (its 3D)
   data/             products, finishes, projects, insights + articles (blog text), company, robus-components
   assets/home/      homepage photography and cut-outs (optimised at build time)
 public/
   media/robus40/    window images, fallback part photos and studio.exr (3D lighting, CC0 from Poly Haven) for "Inside the frame"
   models/robus40/   c1-c9 GLB: the 3D components (decoded by public/draco); frame.glb and manifest.json are no longer used
+  models/exploded/  window-exploded.glb: the whole window as 107 named parts plus the artist's explode as one animation clip
 tools/              render_robus40.py (renders the window and part stills from the Blender source) + compose_robus40.mjs (web images);
-                    export_robus40.py exports the GLB models
+                    export_robus40.py exports the GLB models; export_exploded_window.py exports window-exploded.glb
+                    from Aluminum_Window_Exploded_View.blend
 ```
 
 ## Homepage scroll behaviour
 
 Each section is one screen tall; its 1326-px design stage is scaled to fit the screen height and pinned to the left/right edges. Only the hero and "Unique solutions" stack (`.uf-stack` / `data-panel`); entrances in `src/animations/home.ts` replay every time a section scrolls into view.
+
+## "Take the window apart" (homepage, just above "Inside the frame")
+
+`src/components/ExplodedWindow.astro`. The section is pinned. Five wheel clicks of scroll (`STEPS` x `STEP_PX` in `exploded-window.ts`) take the window from assembled to exploded, and scrolling back puts it together again. When it is fully apart an **Explore the components** button appears. It does the last explode: the fittings lift off the frame and spread, glow green, and the frame and glass turn translucent. A component can then be picked on the window (hover shows its name) or from the list; the card under it reuses the text in `src/data/robus-components.ts`. Back to the window / Escape / scrolling back up return to the scroll state.
+
+- The 3D is loaded only when the visitor is within 1.5 screens of the section, in its own chunk, and nothing is drawn while nothing moves. Without WebGL the section shows the window photo and its text, unpinned; with reduced motion there is no pinning and it opens exploded.
+- Tunables are the `LOOK` block at the top of `exploded-window-scene.ts` (opacity of the frame, glow, how far fittings lift and spread, the turn) and `STEPS` / `STEP_PX` / `HOLD_PX` in `exploded-window.ts`.
+- To change the model: edit the .blend, then `blender -b Aluminum_Window_Exploded_View.blend --python tools/export_exploded_window.py -- public/models/exploded`. Parts are grouped by the name before `__` (family names in `PREFIX_FAMILY` / `LOOSE_FAMILY` in that script); the nine components must keep the ids of `robus-components.ts`. The `fitting` family (hinge-side black metal parts, screws and caps) has no name in the file, so it glows but cannot be picked. The `safety` and `valve` groups are marked VERIFY in the .blend.
 
 ## Commands
 

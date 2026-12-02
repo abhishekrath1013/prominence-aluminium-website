@@ -1,0 +1,178 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { robusComponents as comps } from "../data/robus-components";
+import type { ExplodedScene, Family } from "./exploded-window-scene";
+
+gsap.registerPlugin(ScrollTrigger);
+
+/* ==========================================================================
+   "Take the window apart" (src/components/ExplodedWindow.astro).
+
+     scroll   the section is pinned. Five wheel clicks' worth of scroll (STEPS x STEP_PX) take the window from assembled
+              to exploded; scrolling back puts it together again. Then a little more scroll is held (HOLD_PX) so the
+              "Explore the components" button isn't scrolled past the moment it appears.
+     ready    fully exploded; the button shows.
+     explore  the last explode (the tween E, 0 -> 1): fittings lift and glow, frame turns translucent; pick a component
+              on the window or in the list. "Back to the window" (or Escape, or scrolling back up) returns.
+
+   The 3D (three.js, the model, the shaders) is a separate chunk, fetched only when the visitor is nearly there, so it
+   costs the rest of the page nothing. This file is just scroll, state and buttons.
+   ========================================================================== */
+
+const STEPS = 5;
+const STEP_PX = 100; // one notch of a mouse wheel: five clicks explode it
+const HOLD_PX = 300;
+/** the button shows from here (the last sliver of the explode isn't worth waiting for) */
+const READY_AT = 0.985;
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+export function mountExplodedWindow(root: HTMLElement) {
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const $$ = <T extends HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const pin = $("[data-xw-pin]");
+  const host = $("[data-xw-3d]");
+  const tip = $("[data-xw-tip]");
+  const pips = $$("[data-xw-pip]");
+  const items = $$("[data-xw-item]");
+  const intro = $("[data-xw-intro]");
+  const picks = $$<HTMLButtonElement>("[data-xw-pick]");
+
+  const S = { p: 0, explore: false, pick: null as Family | null };
+  const E = { v: 0 }; // 0 -> 1, the last explode
+  let scene: ExplodedScene | null = null;
+  let loading: Promise<ExplodedScene | null> | null = null;
+  let visible = false;
+  let st: ScrollTrigger | null = null;
+
+  const state = (v: "scroll" | "ready" | "explore") => (root.dataset.state = v);
+
+  /* ---------------- the 3D, fetched when the visitor is close ---------------- */
+  function load() {
+    loading ??= import("./exploded-window-scene")
+      .then((m) => m.createExplodedScene(host))
+      .then((sc) => {
+        scene = sc;
+        sc.setProgress(S.p);
+        sc.setExplore(E.v);
+        sc.setFocus(S.pick);
+        sc.setActive(visible && !document.hidden);
+        sc.onHover(hover);
+        sc.onPick((id) => pick(id === S.pick ? null : id));
+        root.dataset.three = "ready";
+        return sc;
+      })
+      .catch((e) => {
+        // no WebGL, or the model failed: keep the photo and the introduction, and give the scroll back
+        console.warn("3D explode unavailable, showing the photo instead:", e);
+        root.dataset.three = "off";
+        st?.kill(true);
+        st = null;
+        return null;
+      });
+    return loading;
+  }
+  new IntersectionObserver(
+    (en) => {
+      if (en.some((e) => e.isIntersecting)) load();
+    },
+    { rootMargin: "150% 0px 150% 0px" }
+  ).observe(root);
+
+  const run = () => scene?.setActive(visible && !document.hidden);
+  new IntersectionObserver((en) => {
+    visible = en.some((e) => e.isIntersecting);
+    run();
+  }).observe(root);
+  document.addEventListener("visibilitychange", run);
+
+  /* ---------------- scroll -> explode ---------------- */
+  function setProgress(p: number) {
+    S.p = clamp01(p);
+    pips.forEach((el, i) => el.style.setProperty("--k", String(clamp01(S.p * STEPS - i))));
+    const ready = S.p >= READY_AT;
+    if (S.explore && !ready) endExplore();
+    else if (!S.explore) state(ready ? "ready" : "scroll");
+    scene?.setProgress(S.p);
+  }
+
+  const span = STEPS * STEP_PX;
+  if (reduce) {
+    // no pinning, no scrubbing: the window is already apart
+    setProgress(1);
+  } else {
+    st = ScrollTrigger.create({
+      trigger: root,
+      start: "top top",
+      end: `+=${span + HOLD_PX}`,
+      pin,
+      pinSpacing: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => setProgress((self.progress * (span + HOLD_PX)) / span),
+    });
+    // a pin added after other triggers were made moves everything below it: let them all measure again
+    requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
+  }
+
+  /* ---------------- explore ---------------- */
+  const dur = (s: number) => (reduce ? 0.01 : s);
+  function tweenExplore(to: number, seconds: number) {
+    gsap.to(E, { v: to, duration: dur(seconds), ease: "power3.inOut", overwrite: true, onUpdate: () => scene?.setExplore(E.v) });
+  }
+  function startExplore() {
+    if (S.explore || !scene || S.p < READY_AT) return;
+    S.explore = true;
+    state("explore");
+    tweenExplore(1, 1.7);
+  }
+  function endExplore() {
+    if (!S.explore) return;
+    S.explore = false;
+    pick(null);
+    hover(null, 0, 0);
+    tweenExplore(0, 1.2);
+    state(S.p >= READY_AT ? "ready" : "scroll");
+  }
+  $("[data-xw-explore]").addEventListener("click", startExplore);
+  $("[data-xw-back]").addEventListener("click", endExplore);
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !S.explore) return;
+    if (S.pick) pick(null);
+    else endExplore();
+  });
+
+  /* ---------------- picking a component ---------------- */
+  function pick(id: Family | null) {
+    S.pick = id;
+    scene?.setFocus(id);
+    intro.hidden = id !== null;
+    items.forEach((el) => (el.hidden = el.dataset.xwItem !== id));
+    picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.xwPick === id)));
+  }
+  picks.forEach((b) =>
+    b.addEventListener("click", () => {
+      const id = b.dataset.xwPick as Family;
+      if (S.explore) pick(id === S.pick ? null : id);
+    })
+  );
+
+  function hover(id: Family | null, x: number, y: number) {
+    host.classList.toggle("is-over", id !== null);
+    const c = id && comps.find((k) => k.id === id);
+    if (!c) {
+      tip.hidden = true;
+      return;
+    }
+    const r = pin.getBoundingClientRect(); // the tip sits inside the pinned stage
+    tip.textContent = c.name;
+    tip.style.left = `${x - r.left}px`;
+    tip.style.top = `${y - r.top}px`;
+    tip.hidden = false;
+  }
+}

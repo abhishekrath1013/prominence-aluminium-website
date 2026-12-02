@@ -14,9 +14,9 @@ import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
    brushed metal) so no face is perfectly flat.
    ========================================================================== */
 
-type Role = "profile" | "powder" | "rubber" | "plastic" | "black" | "steel" | "alu" | "glass";
+export type Role = "profile" | "powder" | "rubber" | "plastic" | "black" | "steel" | "alu" | "glass";
 
-interface Finish {
+export interface Finish {
   color: string;
   metalness: number;
   roughness: number;
@@ -28,7 +28,7 @@ interface Finish {
   clearcoat?: number;
 }
 
-const FINISH: Record<Role, Finish> = {
+export const FINISH: Record<Role, Finish> = {
   profile: { color: "#26292e", metalness: 0.25, roughness: 0.42, grain: [0.0007, 0.000018], clearcoat: 0.25 },
   powder: { color: "#34373d", metalness: 0.3, roughness: 0.4, grain: [0.0005, 0.000012], clearcoat: 0.25 },
   rubber: { color: "#1a1a1c", metalness: 0, roughness: 0.7, grain: [0.0005, 0.000018] },
@@ -126,7 +126,7 @@ function makeMaterial(role: Role, brushAxis: { value: THREE.Vector3 }) {
 }
 
 /** the photographed studio plus a few soft boxes, which give metal its long clean highlights */
-function studio(hdr: THREE.Texture) {
+export function studio(hdr: THREE.Texture) {
   const sc = new THREE.Scene();
   hdr.mapping = THREE.EquirectangularReflectionMapping;
   sc.background = hdr;
