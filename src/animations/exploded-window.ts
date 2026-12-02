@@ -10,12 +10,12 @@ gsap.registerPlugin(ScrollTrigger);
 
      scroll   the section is pinned. Five wheel clicks' worth of scroll (STEPS x STEP_PX) take the window from assembled
               to exploded; scrolling back puts it together again. Then a little more scroll is held (HOLD_PX) so the
-              "Explore the components" button isn't scrolled past the moment it appears.
-     ready    fully exploded; the list of components animates in on the right and the button shows. The window can
+              list isn't scrolled past the moment it appears.
+     ready    fully exploded; the list of components animates in on the right (a row of chips on phones). The window can
               already be dragged round, all the way.
      explore  the last explode (the tween E, 0 -> 1): fittings lift, turn green and the frame turns translucent; pick a
-              component on the window or in the list (hovering one turns it dark green). Pressing a list item from
-              "ready" explores and picks it. "Back to the window" (or Escape, or scrolling back up) returns.
+              component on the window or in the list (hovering one turns it dark green). There is no separate
+              button: pressing a list item from "ready" is what explores, and picks it. "Back to the window" (or Escape, or scrolling back up) returns.
 
    The 3D (three.js, the model, the shaders) is a separate chunk, fetched only when the visitor is nearly there, so it
    costs the rest of the page nothing. This file is just scroll, state and buttons.
@@ -24,7 +24,7 @@ gsap.registerPlugin(ScrollTrigger);
 const STEPS = 5;
 const STEP_PX = 100; // one notch of a mouse wheel: five clicks explode it
 const HOLD_PX = 300;
-/** the button shows from here (the last sliver of the explode isn't worth waiting for) */
+/** counts as fully exploded from here (the last sliver of the explode isn't worth waiting for) */
 const READY_AT = 0.985;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -142,7 +142,6 @@ export function mountExplodedWindow(root: HTMLElement) {
     tweenExplore(0, 1.2);
     state(S.p >= READY_AT ? "ready" : "scroll");
   }
-  $("[data-xw-explore]").addEventListener("click", startExplore);
   $("[data-xw-back]").addEventListener("click", endExplore);
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !S.explore) return;

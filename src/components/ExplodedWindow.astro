@@ -1,8 +1,8 @@
 ---
 // "Take the window apart" — the exploded view of the window, pinned on the homepage.
 // While the visitor scrolls the section stays on screen and the window comes apart (five wheel clicks' worth of scroll).
-// Once it is fully apart an "Explore the components" button appears; it does the last explode: the fittings lift off and
-// glow, the frame turns translucent, and a component can be picked (on the window or from the list).
+// Once it is fully apart the list of components animates in; picking one does the last explode: the fittings lift off
+// and turn green, the frame turns translucent, and a component can be picked (on the window or from the list).
 // Behaviour: src/animations/exploded-window.ts (scroll + buttons) and exploded-window-scene.ts (the 3D).
 // Model: public/models/exploded/window-exploded.glb, exported from Aluminum_Window_Exploded_View.blend by
 // tools/export_exploded_window.py.
@@ -37,14 +37,6 @@ const STEPS = 5;
       <ol>
         {Array.from({ length: STEPS }, () => <li><i data-xw-pip></i></li>)}
       </ol>
-    </div>
-
-    <!-- ready: the button -->
-    <div class="xw-cta">
-      <button type="button" class="btn-lux label-eyebrow" data-xw-explore>
-        <span>Explore the components</span>
-        <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4" stroke="currentColor" stroke-width="1"></path></svg>
-      </button>
     </div>
 
     <!-- ===== explore ===== -->
@@ -181,7 +173,6 @@ const STEPS = 5;
   .xw-card,
   .xw-index,
   .xw-steps,
-  .xw-cta,
   .xw-back,
   .xw-hint {
     position: absolute;
@@ -190,7 +181,6 @@ const STEPS = 5;
   }
   .xw-index,
   .xw-steps,
-  .xw-cta,
   .xw-back,
   .xw-hint {
     z-index: 5;
@@ -227,13 +217,6 @@ const STEPS = 5;
     background: var(--color-champagne);
     transform-origin: left;
     transform: scaleX(var(--k, 0));
-  }
-  .xw-cta {
-    left: 50%;
-    bottom: clamp(1.4rem, 4.5svh, 3rem);
-    translate: -50% 12px;
-    opacity: 0;
-    visibility: hidden;
   }
   .xw-card {
     left: var(--gutter);
@@ -293,11 +276,6 @@ const STEPS = 5;
   }
 
   /* what shows in each state */
-  .xw[data-state="ready"][data-three="ready"] .xw-cta {
-    opacity: 1;
-    visibility: visible;
-    translate: -50% 0;
-  }
   .xw[data-state="ready"] .xw-steps,
   .xw[data-state="explore"] .xw-steps,
   .xw[data-state="explore"] .xw-copy {
@@ -338,8 +316,7 @@ const STEPS = 5;
     }
   }
   /* without 3D there is nothing to explode: just the photo and the introduction */
-  .xw[data-three="off"] .xw-steps,
-  .xw[data-three="off"] .xw-cta {
+  .xw[data-three="off"] .xw-steps {
     display: none;
   }
 
@@ -466,14 +443,14 @@ const STEPS = 5;
       padding: 0 var(--gutter);
       scrollbar-width: none;
     }
-    .xw[data-three="ready"][data-state="explore"] .xw-index {
+    .xw[data-three="ready"]:is([data-state="ready"], [data-state="explore"]) .xw-index {
       visibility: visible;
       transition-delay: 0s;
     }
-    .xw[data-three="ready"][data-state="explore"] .xw-index li {
+    .xw[data-three="ready"]:is([data-state="ready"], [data-state="explore"]) .xw-index li {
       opacity: 1;
       translate: 0 0;
-      transition: opacity 0.7s ease calc(var(--i) * 60ms + 500ms), translate 0.9s var(--xw-ease) calc(var(--i) * 60ms + 500ms);
+      transition: opacity 0.7s ease calc(var(--i) * 60ms + 150ms), translate 0.9s var(--xw-ease) calc(var(--i) * 60ms + 150ms);
     }
     .xw-index::before {
       display: none;
@@ -508,10 +485,6 @@ const STEPS = 5;
       height: min(52%, 420px);
       top: 60%;
     }
-    .xw-cta .btn-lux {
-      padding: 1.05rem 1.4rem;
-      white-space: nowrap;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -520,7 +493,6 @@ const STEPS = 5;
     .xw-index,
     .xw-index li,
     .xw-steps,
-    .xw-cta,
     .xw-back,
     .xw-hint {
       transition-duration: 0.01s !important;

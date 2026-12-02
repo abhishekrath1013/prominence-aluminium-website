@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
+import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 import { gsap } from "gsap";
 import { FINISH, studio, type Role } from "./part-viewer";
 
@@ -29,8 +30,8 @@ export type Family = (typeof SHOWCASE)[number];
 const LOOK = {
   frameOpacity: 0.6, // profiles while exploring ("a little bit" less than solid)
   frameOpacityFocus: 0.34, // ... and while one component is picked
-  glass: 0.18,
-  glassExplore: 0.07,
+  glass: 0.45,
+  glassExplore: 0.2,
   glow: 0.07, // a little emissive on every fitting once explored, so the green stays lively
   glowFocus: 0.24, // ... on the picked one
   lift: 0.3, // metres the fittings come toward the viewer
@@ -92,16 +93,40 @@ const damp = (cur: number, target: number, rate: number, dt: number) => (Math.ab
 /**
  * The frame (and the handle, which is the same coat) is the satin charcoal powder-coat of the window photo in "Inside the
  * frame". These numbers were fitted so that, seen straight on, the four sides come out within a few RGB levels of the
- * photo's: left 76,78,83 / right 70,71,75 / top 97,97,101 / bottom 62,64,68 (it lands on 78,76,82 / 71,69,75 / 92,90,96 /
- * 61,59,64). The top-to-bottom fall-off of the photo is made by the overhead light below. Smooth and satin: very rough,
+ * photo as it shows on the page: left 68,71,75 / right 71,72,76 / top 97,97,101 / bottom 62,63,68 (it lands on 75,76,82 /
+ * 72,74,80 / 96,97,103 / 58,59,65). The top-to-bottom fall-off comes from the studio rig below. Smooth and satin: very rough,
  * little specular, no clearcoat, no metal. (The profiles carry tiny bevel strips; with a glossier coat they catch the
  * lights as thin streaks, which looked like wood grain.)
  */
-const CHARCOAL = { color: "#312f35", metalness: 0, roughness: 0.8, clearcoat: 0, env: 0.1, specular: 0.35 };
+const CHARCOAL = { color: "#2f3036", metalness: 0, roughness: 0.8, clearcoat: 0, env: 0.1, specular: 0.35 };
 const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number }>> = {
   profile: CHARCOAL,
   powder: CHARCOAL,
+  plastic: { ...CHARCOAL, roughness: 0.55, env: 0.15, specular: 0.5 }, // the handle's grip is black plastic: matte charcoal in the photo
+  /* clear glass seen on the dark page, as in the photo: a dark green tint and a soft sheen */
+  glass: { color: "#1a241f", roughness: 0.06 },
 };
+
+/**
+ * Soft diagonal strips in the studio's reflection map, in the direction of the camera. Flat glass shows only a narrow patch
+ * of what is behind the viewer, so these are what give it the soft slanting bands of light of the photo. They are
+ * reflections only; they light nothing.
+ */
+function addGlassStrips(room: THREE.Scene) {
+  const strip = (w: number, h: number, at: [number, number, number], roll: number, strength: number, colour: string) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(colour).multiplyScalar(strength), side: THREE.DoubleSide }));
+    m.position.set(...at);
+    m.lookAt(0, 0, 0);
+    m.rotateZ(roll);
+    room.add(m);
+  };
+  // the pane sees about +-0.7 sideways and +-0.9 up and down of this plane. Narrow strips with dark gaps between them:
+  // wide ones overlap and flatten into a grey wash instead of reading as bands
+  strip(0.16, 10, [-0.62, -0.34, 6], 0.5, 1.1, "#f4f7ff");
+  strip(0.1, 10, [-0.22, -0.12, 6], 0.5, 0.8, "#ffffff");
+  strip(0.22, 10, [0.18, 0.1, 6], 0.5, 1.0, "#e6f0ff");
+  strip(0.12, 10, [0.57, 0.31, 6], 0.5, 0.75, "#ffffff");
+}
 
 function makeMaterial(role: Role, envMap: THREE.Texture) {
   const f = { ...FINISH[role], ...OWN[role] };
@@ -138,18 +163,36 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   ]);
   const pmrem = new THREE.PMREMGenerator(renderer);
   /* set on each material rather than on the scene: only a material's own envMap honours its envMapIntensity (three r163+) */
-  const envMap = pmrem.fromScene(studio(hdr), 0.02).texture;
+  const room = studio(hdr);
+  addGlassStrips(room);
+  room.backgroundIntensity = 0.3; // the backdrop's own glow would flatten the glass into a grey wash; the soft boxes do the work
+  const envMap = pmrem.fromScene(room, 0.02).texture;
   pmrem.dispose();
   hdr.dispose();
 
-  const key = new THREE.DirectionalLight(0xfff1de, 1.6);
-  key.position.set(-2, 3, 2.5);
-  const rim = new THREE.DirectionalLight(0xcddcff, 1.8);
-  rim.position.set(3, 1, -2.5);
-  scene.add(key, rim);
-  /* soft light from above the window: makes the photo's fall-off (lighter at the top edge, darker at the bottom) */
-  const over = [new THREE.PointLight(0xffffff, 6.5, 0, 2), new THREE.PointLight(0xffffff, 8, 0, 2)]; // a wide one and a closer one
-  scene.add(...over);
+  /* A product studio: big soft boxes, each a rectangular area light, around a dark room. They stay where they are while the
+     window turns, so highlights slide across it like on a turntable. Position is relative to the middle of the window, in
+     metres; size is the soft box's width x height. Every light looks at the middle of the window. */
+  RectAreaLightUniformsLib.init();
+  const RIG = [
+    { name: "key", colour: 0xfff4e6, intensity: 7.8, size: [2.6, 1.8], at: [-2.2, 2.0, 2.6] }, // large, high, left: the main fall-off
+    { name: "top", colour: 0xffffff, intensity: 22.4, size: [3.2, 0.7], at: [0.2, 2.9, 1.0] }, // long strip overhead: lights the upper edges
+    { name: "fill", colour: 0xdde8ff, intensity: 2.5, size: [1.2, 2.6], at: [2.6, 0.2, 2.2] }, // cool, low, right: lifts the shadow side
+    { name: "kick-left", colour: 0xfff0dc, intensity: 16, size: [0.35, 3.2], at: [-2.8, 0.3, -1.6] }, // behind: a thin line of light along the edges
+    { name: "kick-right", colour: 0xcfe0ff, intensity: 16, size: [0.35, 3.2], at: [2.8, 0.3, -1.6] },
+    { name: "kick-top", colour: 0xffffff, intensity: 12, size: [3.4, 0.3], at: [0, 2.8, -1.8] }, // behind and above: a bright line along every top edge
+    { name: "bounce", colour: 0xffffff, intensity: 0.36, size: [3, 1], at: [0, -2.4, 2.0] }, // from below: keeps the bottom edge from going flat
+  ];
+  /* area lights are the costly part of the drawing: phones get the three that make the look (key, top, fill) */
+  const LITE = new Set(['key', 'top', 'fill']);
+  const rig = RIG.filter((r) => innerWidth >= 900 || LITE.has(r.name)).map((r) => {
+    const l = new THREE.RectAreaLight(r.colour, r.intensity, r.size[0], r.size[1]);
+    l.name = r.name;
+    l.userData.at = new THREE.Vector3(...r.at);
+    l.userData.i0 = r.intensity;
+    scene.add(l);
+    return l;
+  });
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60);
 
@@ -227,8 +270,10 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const sizeB = exploded.box.getSize(new THREE.Vector3());
   inner.position.copy(centreB).negate();
   spin.position.copy(centreB);
-  over[0].position.copy(centreB).add(new THREE.Vector3(-0.3, 1.6, 2.5));
-  over[1].position.copy(centreB).add(new THREE.Vector3(-0.3, 1.0, 1.6));
+  for (const l of rig) {
+    l.position.copy(centreB).add(l.userData.at);
+    l.lookAt(centreB);
+  }
 
   /* where each part goes in the last explode: fittings away from the window's middle and toward the viewer, frame back */
   const lin = new THREE.Matrix3();
@@ -492,7 +537,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     hoverCb(null, 0, 0);
   });
 
-  if (import.meta.env.DEV) (window as any).__xw = { THREE, scene, parts, renderer, camera, spin, S, LOOK, look, redraw: () => (dirty = true) };
+  if (import.meta.env.DEV) (window as any).__xw = { THREE, rig, scene, parts, renderer, camera, spin, S, LOOK, look, redraw: () => (dirty = true) };
 
   resize();
   pose(0);

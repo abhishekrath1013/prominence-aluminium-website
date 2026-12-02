@@ -19,6 +19,7 @@ export default defineConfig({
         'three/examples/jsm/loaders/GLTFLoader.js',
         'three/examples/jsm/loaders/DRACOLoader.js',
         'three/examples/jsm/loaders/EXRLoader.js',
+        'three/examples/jsm/lights/RectAreaLightUniformsLib.js',
         'gsap',
         'gsap/ScrollTrigger',
         'lenis',
