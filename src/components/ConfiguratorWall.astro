@@ -10,6 +10,9 @@ import { finishes } from "../data/finishes";
 import "./window-scene.css";
 import { FRAME_MIN, FRAME_MAX } from "../animations/frame-width";
 
+/** the frame width the window starts at (mm) */
+const START = 60;
+
 const view = { key: "high-floor", label: "30th floor", video: "/media/views/mumbai.mp4", poster: "/media/views/mumbai.jpg" };
 
 // the window styles (the systems Prominance lists), drawn by animations/configurator.ts
@@ -58,9 +61,9 @@ const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swa
     <div class="cw__group cw__frame">
       <div class="cw__frame-head">
         <label class="label-eyebrow cw__label" for="cw-frame">Frame width</label>
-        <span class="cw__figure" data-cfg-out="width">{FRAME_MIN} mm</span>
+        <span class="cw__figure" data-cfg-out="width">{START} mm</span>
       </div>
-      <input id="cw-frame" class="cw-range" type="range" min={FRAME_MIN} max={FRAME_MAX} step="1" value={FRAME_MIN} autocomplete="off" data-cfg-frame />
+      <input id="cw-frame" class="cw-range" type="range" min={FRAME_MIN} max={FRAME_MAX} step="1" value={START} autocomplete="off" data-cfg-frame />
     </div>
   </div>
 </section>
