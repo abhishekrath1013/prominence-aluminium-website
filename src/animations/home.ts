@@ -52,7 +52,8 @@ function init() {
   gsap.set(hm("uq-row"), { opacity: 0, y: 40 });
   gsap.set(hm("uq-bg"), { scale: 1.18 });
 
-  gsap.set(".cf__stage", { opacity: 0, x: 70, scale: 0.94 });
+  const cfSection = $$<HTMLElement>(".cf")[0]; // "Tailored to your taste" is hidden on the homepage for now
+  if (cfSection) gsap.set(".cf__stage", { opacity: 0, x: 70, scale: 0.94 });
 
   gsap.set(hm("hp-eyebrow"), { opacity: 0, y: 18 });
   gsap.set(hm("hp-fcopy"), { opacity: 0, y: 28 });
@@ -110,9 +111,11 @@ function init() {
   });
 
   /* ---------------- typologies: the 3D window glides in (the panel copy uses site.ts data-reveal) ---------------- */
-  reveal($$<HTMLElement>(".cf")[0], (tl) => {
-    tl.to(".cf__stage", { opacity: 1, x: 0, scale: 1, duration: 1.8, ease: EASE_SOFT }, 0.2);
-  }, "top 62%");
+  if (cfSection) {
+    reveal(cfSection, (tl) => {
+      tl.to(".cf__stage", { opacity: 1, x: 0, scale: 1, duration: 1.8, ease: EASE_SOFT }, 0.2);
+    }, "top 62%");
+  }
 
   /* ---------------- built with precision + factory ---------------- */
   reveal($$<HTMLElement>(".hp")[0], (tl) => {

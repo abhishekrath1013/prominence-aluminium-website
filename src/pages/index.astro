@@ -1,14 +1,15 @@
 ---
 // Aluminium homepage — rebuilt from the design "UNIFRAME · Aluminium homepage".
 // Order, top to bottom:
-//   hero → unique solutions (4 rows) → 3D configurator (existing) → the same window on a full wall, with video views → built with precision / factory / 21-day delivery
+//   hero → unique solutions (4 rows) → the window on a full wall (colour, frame width, 30th-floor view) → built with precision / factory / 21-day delivery
 //   → take the window apart (pinned exploded view) → inside the frame (existing) → built like a vault → contact (CTA) → footer (BaseLayout)
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/home/Hero.astro";
 import Unique from "../components/home/Unique.astro";
 import PromiseBand from "../components/home/Promise.astro";
 import Vault from "../components/home/Vault.astro";
-import Configurator from "../components/Configurator.astro";
+// "Tailored to your taste" (Configurator) is hidden for now; the section is kept in src/components/Configurator.astro.
+// import Configurator from "../components/Configurator.astro";
 import ConfiguratorWall from "../components/ConfiguratorWall.astro";
 // "Inside the frame" (RobusComponents) is hidden for now; the section is kept in src/components/RobusComponents.astro.
 // import RobusComponents from "../components/RobusComponents.astro";
@@ -29,7 +30,7 @@ import StudioInvite from "../components/StudioInvite.astro";
     <Hero />
     <Unique />
   </div>
-  <Configurator />
+  <!-- <Configurator /> -->
   <ConfiguratorWall />
   <PromiseBand />
   <ExplodedWindow />

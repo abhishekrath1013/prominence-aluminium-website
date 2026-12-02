@@ -24,8 +24,8 @@ type ModelKey = "sliding" | "casement" | "fold" | "bay" | "fixed" | "geo";
 const WALL_W = 3150;
 const CX = WALL_W / 2;
 const CY = 1100;
-/** Visible depth of the plastered recess around the frame. */
-const REVEAL = 70;
+/** Visible depth of the plastered recess around the frame: just the thin return of a window fitted tight in the wall. */
+const REVEAL = 16;
 /** Viewer distance used for the perspective of opening leaves. */
 const PERSP = 3600;
 
@@ -128,7 +128,7 @@ interface Built {
   solid?: SolidSpec;
 }
 
-/** Plaster recess, stone sill and an origin at the frame's top-left corner. */
+/** Plaster recess and an origin at the frame's top-left corner. */
 function rectOpening(group: HTMLElement, W: number, H: number) {
   const x = CX - W / 2;
   const y = CY - H / 2;
@@ -138,8 +138,6 @@ function rectOpening(group: HTMLElement, W: number, H: number) {
   box(group, "wn-recess", opening.x, opening.y, ow, oh);
   ring(group, "reveal", opening.x, opening.y, ow, oh, even(REVEAL));
   const win = box(group, "wn-window", x, y, W, H);
-  // the sill board sits on the bottom reveal and oversails the wall
-  box(group, "wn-sill", opening.x - 55, opening.y + oh - 34, ow + 110, 86);
   return { opening, win };
 }
 
@@ -462,7 +460,9 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
       if (x !== b && x.solid) leaves?.release(x.solid);
     });
     const o = b.opening;
-    Object.assign(view.style, { left: mm(o.x), top: mm(o.y), width: mm(o.w), height: mm(o.h), clipPath: o.clip });
+    /* the view stops a little inside the plaster return, so no sliver of it shows past the return's anti-aliased outer edge */
+    const k = o.clip === "none" ? REVEAL * 0.6 : 0;
+    Object.assign(view.style, { left: mm(o.x + k), top: mm(o.y + k), width: mm(o.w - 2 * k), height: mm(o.h - 2 * k), clipPath: o.clip });
     view.style.setProperty("--focus", o.focus ?? "50%");
     current = key;
     paint();

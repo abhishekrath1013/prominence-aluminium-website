@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
-import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeVertices, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { gsap } from "gsap";
 import { FINISH, studio, type Role } from "./part-viewer";
 
@@ -92,17 +92,17 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const damp = (cur: number, target: number, rate: number, dt: number) => (Math.abs(target - cur) < 1e-4 ? target : cur + (target - cur) * (1 - Math.exp(-rate * dt)));
 
 /**
- * The frame (and the handle, which is the same coat) is an elephant-grey satin powder-coat, a little darker than the grey
- * backdrop (not black). The shine comes from the lights BEHIND it: they run a crisp line of light along every edge and the
- * mitred corners. Smooth: fairly rough, a little specular, a faint clearcoat, no metal. (The profiles carry tiny bevel
- * strips, which are smoothed at load - see toCreasedNormals below; with a glossier coat they would catch the light as
- * speckles and streaks.)
+ * The frame (and the handle, which is the same coat) is a real powder-coated aluminium extrusion in a deep charcoal-black,
+ * as on the site's Noir finish: a satin coat with a thin clearcoat. Faces that look at the camera stay dark; what makes it read
+ * as a physical object is the soft sheen along every edge, bevel and top face, from the diffusers above and behind it.
+ * (The profiles carry tiny bevel strips, whose normals are welded and smoothed at load - see below; with a glossier coat or
+ * unsmoothed normals they catch the light as scratchy streaks.)
  */
-const FRAME_GREY = { color: "#3d3e43", metalness: 0, roughness: 0.85, clearcoat: 0, ccr: 0.7, env: 0.25, specular: 0.15 };
+const FRAME_COAT = { color: "#0e0f12", metalness: 0, roughness: 0.55, clearcoat: 0.12, ccr: 0.5, env: 0.5, specular: 0.4 };
 const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number; ccr?: number }>> = {
-  profile: FRAME_GREY,
-  powder: FRAME_GREY,
-  plastic: { ...FRAME_GREY, roughness: 0.6, specular: 0.5 }, // the handle's grip is dark plastic
+  profile: FRAME_COAT,
+  powder: FRAME_COAT,
+  plastic: { ...FRAME_COAT, roughness: 0.6, clearcoat: 0, specular: 0.5 }, // the handle's grip is dark plastic
   /* the bare metal fittings: bright and crisp against the black, as in the reference */
   alu: { env: 1.8 },
   steel: { env: 1.8 },
@@ -237,8 +237,14 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       mat.transparent = true;
     }
     /* the profiles' tiny bevel strips have normals that differ a little from strip to strip, which shows as scratchy lines:
-       smooth the normals across small angles (under ~35 degrees) and keep every real corner crisp */
-    if (fam === "frame" && role !== "glass") mesh.geometry = toCreasedNormals(mesh.geometry, 0.6);
+       weld the points that coincide (so neighbouring strips really are neighbours), then smooth the normals across small
+       angles (under ~35 degrees) and keep every real corner crisp */
+    if (fam === "frame" && role !== "glass") {
+      const g = mesh.geometry.clone();
+      g.deleteAttribute("normal");
+      g.deleteAttribute("uv");
+      mesh.geometry = toCreasedNormals(mergeVertices(g, 1e-4), 0.6);
+    }
     const holder = new THREE.Group();
     mesh.parent!.add(holder);
     holder.add(mesh);

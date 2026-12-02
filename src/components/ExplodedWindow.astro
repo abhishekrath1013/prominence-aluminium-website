@@ -115,7 +115,7 @@ const STEPS = 5;
     min-height: 560px;
   }
 
-  /* ---------- atmosphere: elephant grey, lighter in the middle where the window is, so the product stands out ---------- */
+  /* ---------- atmosphere: black, with a pinch of grey where the window stands and a soft circle of the site's green ---------- */
   .xw {
     --xw-ink: #f4f2ee;
   }
@@ -128,8 +128,10 @@ const STEPS = 5;
     inset: 0;
     z-index: 0;
     background:
-      radial-gradient(ellipse 52% 66% at 52% 48%, #8a8b8f 0%, #75767a 38%, #5e5f63 72%, #4b4c4f 100%),
-      #5e5f63;
+      radial-gradient(ellipse 46% 62% at 54% 50%, rgba(66, 155, 70, 0.17), transparent 70%),
+      radial-gradient(ellipse 70% 24% at 50% 100%, rgba(66, 155, 70, 0.09), transparent 70%),
+      radial-gradient(ellipse 62% 78% at 50% 44%, rgba(120, 122, 128, 0.2), transparent 72%),
+      linear-gradient(180deg, #0a0a0b 0%, #121214 55%, #0a0a0b 100%);
   }
 
   /* ---------- the window ---------- */
