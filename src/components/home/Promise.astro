@@ -1,6 +1,6 @@
 ---
-// Two one-screen sections from the design's "21-Day-BG" block:
-//   1. "Built with precision…" + the factory aerial   (design stage 1326 × 968)
+// Two one-screen sections from the design's "Frame 238" block:
+//   1. "Built with precision. Delivered with promise. Crafted to endure." + the factory aerial   (design stage 1326 × 968)
 //   2. "21-DAY DELIVERY"                              (design stage 1326 × 533)
 // Each section is exactly one screen tall, its stage scaled to fit, every length calc(N * var(--u)).
 import { Image } from "astro:assets";
@@ -13,17 +13,16 @@ import factory from "../../assets/home/factory.jpg";
   <Image src={bgA} alt="" class="hp__bg" data-hm="hp-bg" widths={[1326, 1800]} sizes="100vw" loading="lazy" />
 
   <div class="hp__stage">
-    <p class="hp__eyebrow" data-hm="hp-eyebrow">In-House Manufacturing</p>
-    <h2 id="hp-title" class="hp__statement" aria-label="Delivered right on time. Built to last a lifetime.">
-      <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hp-line">Delivered right on time.</span></span>
-      <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hp-line">Built to last a lifetime.</span></span>
+    <h2 id="hp-title" class="hp__statement" aria-label="Built with precision. Delivered with promise. Crafted to endure.">
+      <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hp-line">Built with precision.</span></span>
+      <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hp-line">Delivered with promise.</span></span>
+      <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hp-line">Crafted to endure.</span></span>
     </h2>
   </div>
 
   <!-- full-bleed band, vertically placed by the stage's scale -->
   <div class="hp__factory" data-hm="hp-factory">
     <Image src={factory} alt="Aerial view of the Prominance manufacturing campus" widths={[1200, 1800, 2400]} sizes="100vw" loading="lazy" />
-    <p class="hp__fcopy" data-hm="hp-fcopy">Our world-class manufacturing facility brings together cutting-edge robotics, sophisticated automation and an unwavering pursuit of excellence.</p>
   </div>
 </section>
 
@@ -57,7 +56,7 @@ import factory from "../../assets/home/factory.jpg";
     </div>
 
     <div class="hd__copy">
-      <p><span data-hm="hd-copy">Delivered promptly right to your doorstep, </span><span data-hm="hd-copy">and backed by a 25-year guarantee. From </span><span data-hm="hd-copy">blueprint to the final bolt, we design and </span><span data-hm="hd-copy">build every single detail under one roof.</span></p>
+      <p><span data-hm="hd-copy">Delivered in just 21 days. Guaranteed for over </span><span data-hm="hd-copy">25 years. From blueprint to bolt, every detail is </span><span data-hm="hd-copy">designed, engineered and built under one roof.</span></p>
       <p class="hd__way" data-hm="hd-copy">The Prominance way.</p>
     </div>
   </div>
@@ -94,40 +93,42 @@ import factory from "../../assets/home/factory.jpg";
     translate: 0 -50%;
     height: calc(968 * var(--u));
   }
-  /* small green tag above the statement */
-  .hp__eyebrow {
-    position: absolute;
-    left: calc(113 * var(--u));
-    top: calc(84 * var(--u));
-    font-family: var(--font-sans);
-    font-size: calc(14 * var(--u));
-    line-height: 1;
-    font-weight: 500;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    color: var(--color-champagne);
-  }
-  /* same voice as the "Tailored to your taste." heading: light Poppins, sentence case, ivory */
+  /* three upper-case lines in light Poppins, in brushed silver: the light runs diagonally across the block, so each line is
+     painted with its own slice of one gradient (the lines are animated separately, so the gradient cannot sit on the heading) */
   .hp__statement {
     position: absolute;
-    left: calc(111 * var(--u));
-    top: calc(119 * var(--u));
+    left: calc(101 * var(--u));
+    top: calc(120 * var(--u));
     white-space: nowrap;
     font-family: var(--font-display);
     font-weight: 300;
-    font-size: calc(71.9 * var(--u));
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-    color: var(--color-ivory);
+    font-size: calc(70.1 * var(--u));
+    line-height: calc(84 * var(--u));
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .hp__statement .ln__t {
+    display: inline-block;
+    color: transparent;
+    background-image: linear-gradient(146deg, #f1f1f1 0%, #b3b3b5 36%, #e4e4e5 100%);
+    background-size: calc(880 * var(--u)) calc(252 * var(--u));
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .hp__statement .ln:nth-child(2) .ln__t {
+    background-position: 0 calc(-84 * var(--u));
+  }
+  .hp__statement .ln:nth-child(3) .ln__t {
+    background-position: 0 calc(-168 * var(--u));
   }
   .hp__factory {
     --u: calc(min(100cqw, 100cqh * 1326 / 968) / 1326);
     position: absolute;
     left: 0;
     width: 100%;
-    top: calc(50% + (380 - 484) * var(--u)); /* design: 454u / 515u tall. The statement is two lines now, so the band can start higher and show more of the photo */
-    height: calc(588 * var(--u));
+    top: calc(50% + (454 - 484) * var(--u)); /* the design: the photo band runs from 454 to 969 of the 968-tall stage */
+    height: calc(515 * var(--u));
     overflow: hidden;
     background: #26332a;
   }
@@ -136,31 +137,7 @@ import factory from "../../assets/home/factory.jpg";
     height: 100%;
     max-width: none;
     object-fit: cover;
-    object-position: 50% 52%; /* frames the buildings' glazed fronts and the car park, not just the roofs */
-  }
-  /* the facility paragraph sits on the bottom of the photo, over a soft dark gradient so it stays readable */
-  .hp__factory::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(300 * var(--u));
-    background: linear-gradient(180deg, rgb(10 11 12 / 0) 0%, rgb(10 11 12 / 0.55) 45%, rgb(10 11 12 / 0.88) 100%);
-    pointer-events: none;
-  }
-  .hp__fcopy {
-    position: absolute;
-    z-index: 1;
-    left: calc(111 * var(--u));
-    bottom: calc(46 * var(--u));
-    width: calc(800 * var(--u));
-    max-width: calc(100% - 222 * var(--u));
-    text-wrap: balance; /* no single orphaned word on the last line */
-    font-size: calc(23 * var(--u));
-    line-height: calc(35 * var(--u));
-    font-weight: 500;
-    color: rgb(255 255 255 / 0.92);
+    object-position: 50% 22%; /* as cropped in the design */
   }
 
   /* ---------- 2. 21-day delivery ---------- */
@@ -193,7 +170,7 @@ import factory from "../../assets/home/factory.jpg";
   .hd__copy {
     position: absolute;
     right: calc(57 * var(--u)); /* pinned to the right margin: the text block starts 749u from the left at design width */
-    top: calc(206 * var(--u));
+    top: calc(203 * var(--u));
     width: calc(520 * var(--u));
     white-space: nowrap;
   }
@@ -207,7 +184,7 @@ import factory from "../../assets/home/factory.jpg";
     display: block; /* the design breaks the paragraph into these three lines */
   }
   .hd__copy .hd__way {
-    margin-top: calc(6 * var(--u));
+    margin-top: calc(8 * var(--u));
     font-weight: 700;
     font-size: calc(33 * var(--u));
     line-height: calc(40 * var(--u));
@@ -233,21 +210,23 @@ import factory from "../../assets/home/factory.jpg";
       translate: none;
       height: auto;
     }
-    .hp__eyebrow {
-      position: relative;
-      left: auto;
-      top: auto;
-      padding: 3.5rem 1.25rem 0;
-      font-size: 0.75rem;
-    }
     .hp__statement {
       position: relative;
       left: auto;
       top: auto;
-      padding: 0.9rem 1.25rem 3rem;
-      font-size: clamp(1.7rem, 7.4vw, 3rem);
-      line-height: 1.1;
+      padding: 4rem 1.25rem 3rem;
+      font-size: clamp(1.45rem, 6.4vw, 2.7rem);
+      line-height: 1.2;
       white-space: normal;
+    }
+    .hp__statement .ln__t {
+      background-size: 100% 300%;
+    }
+    .hp__statement .ln:nth-child(2) .ln__t {
+      background-position: 0 50%;
+    }
+    .hp__statement .ln:nth-child(3) .ln__t {
+      background-position: 0 100%;
     }
     /* phone: the photo keeps its shape and the paragraph sits under it instead of on it */
     .hp__factory {
@@ -260,17 +239,6 @@ import factory from "../../assets/home/factory.jpg";
       display: block;
       height: auto;
       aspect-ratio: 1326 / 515;
-    }
-    .hp__factory::after {
-      display: none;
-    }
-    .hp__fcopy {
-      position: static;
-      width: auto;
-      max-width: none;
-      padding: 1.5rem 1.25rem 2rem;
-      font-size: 1.05rem;
-      line-height: 1.55;
     }
     .hd__stage {
       padding: 3rem 0 3.5rem;

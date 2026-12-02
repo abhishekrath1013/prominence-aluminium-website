@@ -1,6 +1,6 @@
 """Cut a studio photo of the ambassador (shot on pure white) out of its background.
 
-    python tools/cutout_srk.py <photo.tif> <scale-to-width-px> <out.png>
+    python tools/cutout_srk.py <photo.tif> <scale-to-width-px> <out.png> [head-fraction]
 
 The photo is scaled to the width given, the white background is removed, and the edge is solved for real transparency
 (alpha = how much white shows through, colour = what is left once that white is taken away), so hair and sleeves have no
@@ -13,6 +13,7 @@ from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
 src, width, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+head_frac = float(sys.argv[4]) if len(sys.argv) > 4 else 0.3  # the top of the figure (hair, face) is cleaned up harder
 
 im = np.array(Image.open(src).convert("RGB"))
 h = round(im.shape[0] * width / im.shape[1])
@@ -53,6 +54,32 @@ near = cv2.dilate(fg_hard.astype(np.uint8), k(2)).astype(bool)  # only just arou
 alpha = np.where(definite, 1.0, np.where(near & band_ok, a_band, 0.0))
 alpha = np.where(bg & ~near, 0.0, alpha)
 alpha = np.clip((alpha - 0.04) / 0.92, 0, 1)
+
+# Pale, colourless specks around the hair: strands of hair against white leave a light haze that is neither the background (it is
+# darker than white) nor part of him. Near the outline and in the head area, anything light and grey (no colour in it, unlike skin,
+# the jacket or the shirt) is background.
+ys_fg = np.where(fg_hard.any(1))[0]
+top, bottom = ys_fg.min(), ys_fg.max()
+head = np.zeros(bg.shape, bool)
+head[: int(top + head_frac * (bottom - top))] = True
+d_bg = cv2.distanceTransform((~bg).astype(np.uint8), cv2.DIST_L2, 5)  # distance from the background, for every foreground pixel
+sat = im.max(2) - im.min(2)
+speck = head & (d_bg < 22) & (minc > 120) & (sat < 34)
+speck = cv2.dilate(speck.astype(np.uint8), k(1)).astype(bool) & head & (d_bg < 24)
+# over the whole head and neck (down to the collar) only the near-white specks go, so lit skin at the edge of the face stays
+lower = np.zeros(bg.shape, bool)
+lower[: int(top + 2.2 * head_frac * (bottom - top))] = True
+white_speck = lower & (d_bg < 20) & (minc > 190) & (sat < 28)
+speck |= cv2.dilate(white_speck.astype(np.uint8), k(1)).astype(bool) & lower & (d_bg < 22)
+alpha = np.where(speck, 0.0, alpha)
+# drop little islands of alpha left floating outside the figure
+solid = (alpha > 0.5).astype(np.uint8)
+n, lab, stats, _ = cv2.connectedComponentsWithStats(solid, connectivity=8)
+keep = np.zeros(n, bool)
+keep[1:] = stats[1:, cv2.CC_STAT_AREA] > 400
+island = ~keep[lab] & (cv2.dilate(solid, k(3)).astype(bool))
+alpha = np.where(island, 0.0, alpha)
+alpha = cv2.GaussianBlur(alpha.astype(np.float32), (0, 0), 0.7)  # soften the cut edge a hair, so it is not stair-stepped
 
 # colour of the soft edge: the nearest solid colour of the figure (the halo of white around fine hair would otherwise show as a
 # light fringe); the solid part keeps the photo's own colour

@@ -3,7 +3,7 @@
 // slate gradient, brand ambassador, "Better frames make better homes." and the white enquiry card.
 // Design coordinates are a 1326px stage scaled to the viewport (--z); below 1100px it stacks.
 import { Image } from "astro:assets";
-import ambassador from "../assets/media/ambassador.png";
+import ambassador from "../assets/media/ambassador.webp";
 import { company } from "../data/company";
 
 // The copy block can be overridden per page (the homepage has its own); the defaults are the site-wide text.
@@ -25,9 +25,9 @@ const {
       class="cta__man"
       src={ambassador}
       alt=""
-      width={1027}
-      height={1532}
-      widths={[480, 800, 1027]}
+      width={1370}
+      height={2044}
+      widths={[700, 1000, 1370]}
       sizes="(max-width: 1100px) 0px, 560px"
       loading="lazy"
       decoding="async"
@@ -48,7 +48,7 @@ const {
       <p class="cta-card__sub">Request a free consultation</p>
       <div class="cta-fields">
         <label><span class="cta-sr">Full name</span><input name="name" type="text" placeholder="Enter your full name" autocomplete="name" required /></label>
-        <label><span class="cta-sr">Mobile number</span><input name="phone" type="tel" placeholder="Mobile number (+91)" autocomplete="tel" required /></label>
+        <label><span class="cta-sr">Mobile number</span><input name="phone" type="tel" inputmode="tel" maxlength="19" placeholder="Mobile number (+91)" autocomplete="tel" required /></label>
         <label><span class="cta-sr">Email</span><input name="email" type="email" placeholder="Email" autocomplete="email" /></label>
         <label><span class="cta-sr">City</span><input name="city" type="text" placeholder="Your city" autocomplete="address-level2" /></label>
         <label>
@@ -78,6 +78,20 @@ const {
     clip-path: inset(-300px 0 0 0); /* the character can rise above the section but is cut at the bottom */
     margin-bottom: -1px; /* overlaps the footer, so no hairline of page colour shows between them */
   }
+  /* the thin white line the figure is cut at */
+  @media (min-width: 1101px) {
+    .cta::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 1px;
+      height: 1px;
+      background: rgb(255 255 255 / 0.9);
+      z-index: 4;
+      pointer-events: none;
+    }
+  }
   .cta__stage {
     position: relative;
     width: 1326px;
@@ -94,10 +108,8 @@ const {
     height: 931px;
     pointer-events: none;
     z-index: 3;
-    /* the image is cut at the shin (the section ends 800px down, the image 24px above the top + 931px tall = 907px, so the shoes are
-       never seen); the last 40px fade into the background so the cut is soft, not a hard edge */
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(88.5% - 40px), transparent 88.5%);
-    mask-image: linear-gradient(180deg, #000 0, #000 calc(88.5% - 40px), transparent 88.5%);
+    /* the section ends 800px down and the figure is taller than that, so he is cut off dead straight at the section's bottom edge,
+       and the thin white line along that edge (.cta::after) makes the cut read as a deliberate edge, like a figure standing behind a ledge */
   }
   .cta__copy > * {
     position: absolute;
@@ -334,6 +346,7 @@ const {
 </style>
 
 <script>
+  import { watchMobile } from "../utils/phone";
   // scale the 1326px design stage to the width it is shown at
   const cta = document.querySelector<HTMLElement>("[data-cta]");
   if (cta) {
@@ -348,6 +361,7 @@ const {
     // no backend yet: hand the enquiry to the visitor's email app (same behaviour as the rest of the site)
     const form = cta.querySelector<HTMLFormElement>("#lead");
     const ok = cta.querySelector<HTMLElement>(".cta-card__ok");
+    const phone = form ? watchMobile(form.querySelector<HTMLInputElement>('input[name="phone"]')!) : null;
     form?.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;
@@ -355,7 +369,7 @@ const {
       const to = form.dataset.endpointEmail ?? "enquiry@uniframe.com";
       const subject = encodeURIComponent(`Callback request — ${d.get("name") ?? "Website"}`);
       const body = encodeURIComponent(
-        `Name: ${d.get("name")}\nMobile: ${d.get("phone")}\nEmail: ${d.get("email") || "-"}\nCity: ${d.get("city") || "-"}\nInterested in: ${d.get("interest") || "-"}`
+        `Name: ${d.get("name")}\nMobile: ${phone?.clean()}\nEmail: ${d.get("email") || "-"}\nCity: ${d.get("city") || "-"}\nInterested in: ${d.get("interest") || "-"}`
       );
       window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
       if (ok) ok.hidden = false;

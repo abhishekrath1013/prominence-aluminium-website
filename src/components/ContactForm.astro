@@ -15,7 +15,7 @@ const { cta = "Request a private visit", messageLabel = "Tell us about your home
     </label>
     <label class="uf-field">
       <span class="label-eyebrow">Phone</span>
-      <input type="tel" name="phone" autocomplete="tel" />
+      <input type="tel" name="phone" inputmode="tel" maxlength="19" autocomplete="tel" />
     </label>
     <label class="uf-field md:col-span-2">
       <span class="label-eyebrow">Email</span>
@@ -63,15 +63,18 @@ const { cta = "Request a private visit", messageLabel = "Tell us about your home
 </style>
 
 <script>
+  import { watchMobile } from "../utils/phone";
   const form = document.getElementById("uf-contact-form") as HTMLFormElement | null;
+  const phone = form ? watchMobile(form.querySelector<HTMLInputElement>('input[name="phone"]')!) : null;
   const status = form?.querySelector<HTMLParagraphElement>(".uf-status");
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (!form.reportValidity()) return;
     const d = new FormData(form);
     const email = form.dataset.endpointEmail ?? "enquiry@uniframe.com";
     const subject = encodeURIComponent(`Studio visit request — ${d.get("name") ?? "Website"}`);
     const body = encodeURIComponent(
-      `Name: ${d.get("name")}\nPhone: ${d.get("phone")}\nEmail: ${d.get("email")}\n\n${d.get("message")}`
+      `Name: ${d.get("name")}\nPhone: ${phone?.clean() || "-"}\nEmail: ${d.get("email")}\n\n${d.get("message")}`
     );
     window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
     if (status) status.textContent = "Opening your email app to send this request…";

@@ -219,6 +219,23 @@
   --grain-size: calc(var(--mm) * 250) calc(var(--mm) * 1000);
 }
 
+/* the solid backing under each ring (see ring() in configurator.ts): same colour as the bars, so a seam between bars can never
+   show the view behind */
+.wn-back--reveal {
+  background-color: var(--wall);
+  transition: background-color 0.9s ease;
+}
+.wn-back--alu,
+.wn-back--bead {
+  background-color: var(--frame);
+  filter: brightness(var(--lit));
+  transition: filter 0.9s ease, background-color 0.5s ease;
+}
+.wn-back--gasket {
+  background: #0a0b0c;
+  filter: brightness(var(--lit));
+}
+
 .wn-gasket {
   background: #0a0b0c;
   filter: brightness(var(--lit));

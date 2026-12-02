@@ -55,8 +55,17 @@ function box(parent: Element, cls: string, x: number, y: number, w: number, h: n
 const poly = (pts: [number, number][]) => `polygon(${pts.map(([x, y]) => `${mm(x)} ${mm(y)}`).join(",")})`;
 
 /** A mitred rectangular ring as four separate bars, each shaded from its outer to its inner edge. */
-function ring(parent: Element, kind: string, x: number, y: number, w: number, h: number, s: Widths) {
+function ring(parent: Element, kind: string, x: number, y: number, w: number, h: number, s: Widths, grow = 0) {
   const g = box(parent, "wn-ring", x, y, w, h);
+  /* A solid backing under the four bars. Each bar is clipped on the diagonal at its corners and its edges are anti-aliased, so
+     where two bars (or a bar and the glass or the wall) meet, a hairline of whatever is behind - the video - could show through.
+     The backing is the whole ring in one piece, in the same colour, so there is nothing behind the seams. `grow` lets it slide a
+     little under whatever the ring meets on the inside. */
+  const back = (bx: number, by: number, bw: number, bh: number) => void box(g, `wn-back wn-back--${kind}`, bx, by, bw, bh);
+  back(0, 0, w, s.t + grow);
+  back(0, h - s.b - grow, w, s.b + grow);
+  back(0, 0, s.l + grow, h);
+  back(w - s.r - grow, 0, s.r + grow, h);
   const bar = (side: Side, bx: number, by: number, bw: number, bh: number, pts: [number, number][]) => {
     box(g, `wn-bar wn-${kind} wn-bar--${side}`, bx, by, bw, bh).style.clipPath = poly(pts);
   };
@@ -72,9 +81,17 @@ const hexPts = (cx: number, cy: number, r: number): [number, number][] =>
   [0, 1, 2, 3, 4, 5].map((i) => [cx + r * Math.sin((i * Math.PI) / 3), cy - r * Math.cos((i * Math.PI) / 3)]);
 
 /** A hexagonal ring: six top bars, each rotated into place, mitred at 60 degrees. */
-function hexRing(parent: Element, kind: string, cx: number, cy: number, r: number, t: number) {
+function hexRing(parent: Element, kind: string, cx: number, cy: number, r: number, t: number, grow = 0) {
   const apothem = r * Math.cos(Math.PI / 6);
   const cut = t * Math.tan(Math.PI / 6);
+  /* the solid backing (see ring()): six pieces cut like the bars but a little longer, so neighbours overlap at every mitre */
+  const e = 2;
+  for (let i = 0; i < 6; i++) {
+    const b = box(parent, `wn-back wn-back--${kind}`, cx - r / 2, cy - apothem, r, t + grow);
+    b.style.clipPath = poly([[-e, 0], [r + e, 0], [r - cut + e, t + grow], [cut - e, t + grow]]);
+    b.style.transformOrigin = `50% ${mm(apothem)}`;
+    b.style.transform = `rotate(${30 + 60 * i}deg)`;
+  }
   for (let i = 0; i < 6; i++) {
     const b = box(parent, `wn-bar wn-${kind} wn-bar--t wn-bar--hex${i}`, cx - r / 2, cy - apothem, r, t);
     b.style.clipPath = poly([[0, 0], [r, 0], [r - cut, t], [cut, t]]);
@@ -136,7 +153,7 @@ function rectOpening(group: HTMLElement, W: number, H: number) {
   const oh = H + 2 * REVEAL;
   const opening: Opening = { x: x - REVEAL, y: y - REVEAL, w: ow, h: oh, clip: "none" };
   box(group, "wn-recess", opening.x, opening.y, ow, oh);
-  ring(group, "reveal", opening.x, opening.y, ow, oh, even(REVEAL));
+  ring(group, "reveal", opening.x, opening.y, ow, oh, even(REVEAL), 3); // slides 3 mm under the frame
   const win = box(group, "wn-window", x, y, W, H);
   return { opening, win };
 }
@@ -166,7 +183,7 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
     const front = sash(win, f + iw - sw, f, sw, ih, { t: inner, b: inner, l: lock, r: inner }, seal);
     front.classList.add("wn-sash--front");
     handle(front, Math.max(GRIP, lock / 2), ih / 2);
-    ring(win, "alu", 0, 0, W, H, even(f));
+    ring(win, "alu", 0, 0, W, H, even(f), 2);
     // drain slots in the bottom of the frame
     const slot = Math.min(9, f * 0.4);
     for (const k of [0.27, 0.5, 0.73]) box(win, "wn-slot", W * k - 45, H - (f + slot) / 2, 90, slot);
@@ -181,16 +198,17 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
     const H = 1560;
     const { opening, win } = rectOpening(group, W, H);
     opening.focus = "42%";
-    ring(win, "alu", 0, 0, W, H, even(f));
+    ring(win, "alu", 0, 0, W, H, even(f), 2);
     const p = perspective(win, W, H);
     const lw = (W - 2 * f) / 2;
     const lh = H - 2 * f;
-    // the two stiles that meet, with the 4 mm gap between them, make up one visible width
-    const meet = (v - 4) / 2 - seal;
+    // the two stiles that meet make up one visible width
+    const meet = v / 2 - seal;
     const sl: Widths = { t: inner, b: inner, l: inner, r: meet };
     const sr: Widths = { t: inner, b: inner, l: meet, r: inner };
-    const L = sash(p, f, f, lw - 2, lh, sl, seal);
-    const R = sash(p, f + lw + 2, f, lw - 2, lh, sr, seal);
+    // the leaves meet edge to edge: a clearance between them would let the view show through as a hairline
+    const L = sash(p, f, f, lw + 1.5, lh, sl, seal); // 1.5 mm over the other leaf, so rounding can never open a seam
+    const R = sash(p, f + lw, f, lw, lh, sr, seal);
     L.style.transformOrigin = "0 50%";
     R.style.transformOrigin = "100% 50%";
     const grip = { x: Math.max(GRIP, meet / 2), y: lh / 2 + 40 };
@@ -215,12 +233,12 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
         jamb: { x: f, y: f, w: W - 2 * f, h: lh },
         flat: [L, R],
         leaves: [
-          { w: lw - 2, h: lh, y: f, s: sl, seal, hinge: "left", barrels },
-          { w: lw - 2, h: lh, y: f, s: sr, seal, hinge: "right", barrels, handle: grip },
+          { w: lw, h: lh, y: f, s: sl, seal, hinge: "left", barrels },
+          { w: lw, h: lh, y: f, s: sr, seal, hinge: "right", barrels, handle: grip },
         ],
         pose: (open) => [
           { x: f, z: 0, turn: rad(open * SWING) },
-          { x: f + lw + 2 + (lw - 2), z: 0, turn: rad(-open * SWING) },
+          { x: f + 2 * lw, z: 0, turn: rad(-open * SWING) },
         ],
       },
     };
@@ -232,18 +250,18 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
     const W = 2400;
     const H = 1580;
     const { opening, win } = rectOpening(group, W, H);
-    ring(win, "alu", 0, 0, W, H, even(f));
+    ring(win, "alu", 0, 0, W, H, even(f), 2);
     const iw = W - 2 * f;
     const ih = H - 2 * f;
     const n = 4;
     const pw = iw / n;
     const p = perspective(box(win, "wn-clear", f, f, iw, ih), iw, ih);
-    // two neighbouring stiles, with the 3 mm gap between them, make up one visible width
-    const meet = (v - 3) / 2 - seal;
+    // two neighbouring stiles make up one visible width
+    const meet = v / 2 - seal;
     const widths = Array.from({ length: n }, (_, i): Widths => ({ t: inner, b: inner, l: i ? meet : inner, r: i < n - 1 ? meet : inner }));
-    const grip = { x: pw - 3 - Math.max(GRIP, inner / 2), y: ih / 2 + 30 };
+    const grip = { x: pw - Math.max(GRIP, inner / 2), y: ih / 2 + 30 };
     const leaves = widths.map((s, i) => {
-      const leaf = sash(p, 0, 0, pw - 3, ih, s, seal);
+      const leaf = sash(p, 0, 0, pw + (i < n - 1 ? 1.5 : 0), ih, s, seal); // 1.5 mm over the next leaf, so rounding can never open a seam
       leaf.style.transformOrigin = "0 50%";
       if (i === n - 1) handle(leaf, grip.x, grip.y);
       return leaf;
@@ -265,7 +283,7 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
         jamb: { x: 0, y: 0, w: iw, h: ih },
         flat: leaves,
         leaves: widths.map((s, i) => ({
-          w: pw - 3,
+          w: pw,
           h: ih,
           y: 0,
           s,
@@ -307,7 +325,7 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
     const centre = box(p, "wn-pane", side, 0, cw, H);
     // the pane tucks 2 mm under its frame
     fixedPane(centre, f - 2, f - 2, cw - 2 * f + 4, H - 2 * f + 4, v - f - seal + 2, seal);
-    ring(centre, "alu", 0, 0, cw, H, even(f));
+    ring(centre, "alu", 0, 0, cw, H, even(f), 2);
     centre.style.transform = `translateZ(${mm(-depth)})`;
     const L = sash(p, 0, 0, uw, H, even(v - seal), seal);
     const R = sash(p, W - uw, 0, uw, H, even(v - seal), seal);
@@ -357,7 +375,7 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
     const H = 1560;
     const { opening, win } = rectOpening(group, W, H);
     fixedPane(win, f - 2, f - 2, W - 2 * f + 4, H - 2 * f + 4, v - f - seal + 2, seal);
-    ring(win, "alu", 0, 0, W, H, even(f));
+    ring(win, "alu", 0, 0, W, H, even(f), 2);
     return { opening, update: () => void 0 };
   },
 
@@ -366,13 +384,13 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
     const R = HEX_R;
     const Ro = R + 82;
     const halfW = Ro * Math.cos(Math.PI / 6);
-    const opening: Opening = { x: CX - halfW, y: CY - Ro, w: 2 * halfW, h: 2 * Ro, clip: poly(hexPts(halfW, Ro, Ro - 2)), focus: "15%" };
+    const opening: Opening = { x: CX - halfW, y: CY - Ro, w: 2 * halfW, h: 2 * Ro, clip: poly(hexPts(halfW, Ro, Ro - 12)), focus: "15%" };
     box(group, "wn-recess wn-recess--hex", opening.x, opening.y, opening.w, opening.h).style.clipPath = opening.clip;
     // widths here are measured square to each side; a hexagon's corner radius grows by 1 / cos 30°
     const metal = v - seal;
     const gr = R - (metal - 2) / Math.cos(Math.PI / 6);
     box(group, "wn-glass", CX - R, CY - R, 2 * R, 2 * R).style.clipPath = poly(hexPts(R, R, gr));
-    hexRing(group, "reveal", CX, CY, Ro, 82);
+    hexRing(group, "reveal", CX, CY, Ro, 82, 3);
     hexRing(group, "gasket", CX, CY, gr, seal + 2);
     hexRing(group, "alu", CX, CY, R, metal);
     return { opening, update: () => void 0 };
