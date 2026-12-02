@@ -98,11 +98,11 @@ const damp = (cur: number, target: number, rate: number, dt: number) => (Math.ab
  * (The profiles carry tiny bevel strips, whose normals are welded and smoothed at load - see below; with a glossier coat or
  * unsmoothed normals they catch the light as scratchy streaks.)
  */
-const FRAME_COAT = { color: "#2e2f34", metalness: 0.4, roughness: 0.42, clearcoat: 0.3, ccr: 0.3, env: 0.6, specular: 1 };
+const FRAME_COAT = { color: "#25292f", metalness: 0.05, roughness: 0.55, clearcoat: 0, ccr: 0.4, env: 0.1, specular: 0.15 }; // cool blue-grey anthracite, matte: renders to the tones of the reference window photo (about 45-95 per channel); the albedo is low because the studio lights are strong
 const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number; ccr?: number }>> = {
   profile: FRAME_COAT,
   powder: FRAME_COAT,
-  plastic: { ...FRAME_COAT, roughness: 0.6, clearcoat: 0, specular: 0.5 }, // the handle's grip is dark plastic
+  plastic: { ...FRAME_COAT, roughness: 0.6, clearcoat: 0, specular: 0.5 },
   /* the bare metal fittings: bright and crisp against the black, as in the reference */
   alu: { env: 1.8 },
   steel: { env: 1.8 },
@@ -321,6 +321,14 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       g.deleteAttribute("normal");
       g.deleteAttribute("uv");
       mesh.geometry = snapNormals(toCreasedNormals(mergeVertices(g, 1e-4), 0.6));
+    }
+    /* the handle is black (satin), not the frame's anthracite: its body is the "powder" and "plastic" parts */
+    if (fam === "handle" && (role === "powder" || role === "plastic")) {
+      mat.color.set("#0b0b0c");
+      mat.metalness = 0;
+      mat.roughness = 0.42;
+      mat.clearcoat = 0.15;
+      mat.envMapIntensity = 0.8;
     }
     const holder = new THREE.Group();
     mesh.parent!.add(holder);
