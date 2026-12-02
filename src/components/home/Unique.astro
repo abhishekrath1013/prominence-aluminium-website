@@ -109,9 +109,10 @@ const rows = [
     top: calc(134 * var(--u));
     font-size: max(11px, 15 * var(--u));
     line-height: 1.6;
-    letter-spacing: 0.16em;
+    font-weight: 600;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgb(255 255 255 / 0.5);
+    color: rgb(255 255 255 / 0.8);
   }
   .hu__title {
     position: absolute;
@@ -119,10 +120,10 @@ const rows = [
     top: calc(170 * var(--u));
     white-space: nowrap;
     font-family: var(--font-poppins);
-    font-weight: 700;
+    font-weight: 300; /* the design's headline is a light Poppins */
     font-size: calc(76 * var(--u));
     line-height: calc(74 * var(--u));
-    letter-spacing: -0.045em;
+    letter-spacing: -0.03em;
     text-transform: uppercase;
   }
   /* each line carries its own slice of the grey gradient (so lines can animate independently) */
@@ -143,7 +144,7 @@ const rows = [
     font-weight: 400;
     font-size: max(15px, 28 * var(--u));
     line-height: 1.47;
-    color: rgb(255 255 255 / 0.72);
+    color: rgb(255 255 255 / 0.8);
   }
 
   .hu__rows {
@@ -168,7 +169,7 @@ const rows = [
     top: calc(28 * var(--u));
     font-size: max(11px, 15 * var(--u));
     line-height: calc(20 * var(--u));
-    color: rgb(255 255 255 / 0.5);
+    color: rgb(255 255 255 / 0.62);
   }
   .hu__row h3 {
     position: absolute;
@@ -200,7 +201,7 @@ const rows = [
     font-weight: 400;
     font-size: max(14px, 21 * var(--u));
     line-height: 1.55;
-    color: rgb(255 255 255 / 0.62);
+    color: rgb(255 255 255 / 0.76);
   }
 
   /* phone: a plain stack instead of the scaled stage */

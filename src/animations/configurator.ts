@@ -469,7 +469,8 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
   }
 
   /* ---- frame width ---- */
-  const out = (name: string) => root.querySelector<HTMLElement>(`[data-cfg-out="${name}"]`)!;
+  /* a section that leaves a figure out (the full-wall one shows only the width) just gets a detached element to write into */
+  const out = (name: string) => root.querySelector<HTMLElement>(`[data-cfg-out="${name}"]`) ?? document.createElement("span");
   /** the figures under the slider */
   function report() {
     const v = Number(slider.value);
@@ -603,8 +604,8 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
     });
   });
 
-  const lightSwitch = wall.querySelector<HTMLButtonElement>("[data-wn-switch]")!;
-  lightSwitch.addEventListener("click", () => {
+  const lightSwitch = wall.querySelector<HTMLButtonElement>("[data-wn-switch]"); // not every section has the wall switch
+  lightSwitch?.addEventListener("click", () => {
     const on = wall.dataset.light !== "on";
     wall.dataset.light = on ? "on" : "off";
     lightSwitch.setAttribute("aria-checked", String(on));

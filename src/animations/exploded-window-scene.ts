@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { EXRLoader } from "three/examples/jsm/loaders/EXRLoader.js";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { gsap } from "gsap";
 import { FINISH, studio, type Role } from "./part-viewer";
 
@@ -32,8 +33,7 @@ const LOOK = {
   frameOpacityFocus: 0.34, // ... and while one component is picked
   glass: 0.25,
   glassExplore: 0.12,
-  glow: 0.07, // a little emissive on every fitting once explored, so the green stays lively
-  glowFocus: 0.24, // ... on the picked one
+  glow: 0.1, // a little emissive on the green (picked or hovered) fitting, so it stays lively
   lift: 0.3, // metres the fittings come toward the viewer
   spread: 0.18, // fittings move this fraction farther from the window's centre
   recede: 0.15, // metres the frame parts move back
@@ -46,10 +46,11 @@ const LOOK = {
 };
 const FOV = 24;
 const GLOW_COLOUR = 0x6fd674; // the site's green
-/** the fittings once explored: green; darker green while hovered; muted green while another one is picked */
-const GREEN = new THREE.Color("#4cb957");
-const GREEN_DARK = new THREE.Color("#14501d");
-const GREEN_MUTED = new THREE.Color("#2f7338");
+/** the fittings once explored wait in grey; the picked one turns Prominence green (#429B46, the site's green); a hovered one
+    previews that green, and a hovered picked one goes dark green */
+const GREY = new THREE.Color("#9fa1a6");
+const GREEN = new THREE.Color("#429b46");
+const GREEN_DARK = new THREE.Color("#1c5a22");
 
 export interface ExplodedScene {
   /** 0 assembled -> 1 exploded. Smoothed here, so it can be set from a jumpy scroll */
@@ -91,16 +92,17 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const damp = (cur: number, target: number, rate: number, dt: number) => (Math.abs(target - cur) < 1e-4 ? target : cur + (target - cur) * (1 - Math.exp(-rate * dt)));
 
 /**
- * The frame (and the handle, which is the same coat) is a black satin powder-coat, as in the reference image: faces that
- * look at the camera are almost black, while top faces and edges pick up soft light from the overhead and back diffusers.
- * Smooth: fairly rough, little specular, no clearcoat, no metal. (The profiles carry tiny bevel strips; with a glossier
- * coat or thin, sharp lights they catch the light as speckles and streaks.)
+ * The frame (and the handle, which is the same coat) is an elephant-grey satin powder-coat, a little darker than the grey
+ * backdrop (not black). The shine comes from the lights BEHIND it: they run a crisp line of light along every edge and the
+ * mitred corners. Smooth: fairly rough, a little specular, a faint clearcoat, no metal. (The profiles carry tiny bevel
+ * strips, which are smoothed at load - see toCreasedNormals below; with a glossier coat they would catch the light as
+ * speckles and streaks.)
  */
-const BLACK_COAT = { color: "#18191e", metalness: 0, roughness: 0.9, clearcoat: 0, env: 0.2, specular: 0.2 };
-const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number }>> = {
-  profile: BLACK_COAT,
-  powder: BLACK_COAT,
-  plastic: { ...BLACK_COAT, roughness: 0.6, specular: 0.5 }, // the handle's grip is black plastic
+const FRAME_GREY = { color: "#3d3e43", metalness: 0, roughness: 0.85, clearcoat: 0, ccr: 0.7, env: 0.25, specular: 0.15 };
+const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number; ccr?: number }>> = {
+  profile: FRAME_GREY,
+  powder: FRAME_GREY,
+  plastic: { ...FRAME_GREY, roughness: 0.6, specular: 0.5 }, // the handle's grip is dark plastic
   /* the bare metal fittings: bright and crisp against the black, as in the reference */
   alu: { env: 1.8 },
   steel: { env: 1.8 },
@@ -137,7 +139,7 @@ function makeMaterial(role: Role, envMap: THREE.Texture) {
     metalness: f.metalness,
     roughness: f.roughness,
     clearcoat: f.clearcoat ?? 0,
-    clearcoatRoughness: 0.35,
+    clearcoatRoughness: OWN[role]?.ccr ?? 0.35,
     side: THREE.DoubleSide,
     emissive: GLOW_COLOUR,
     emissiveIntensity: 0,
@@ -180,12 +182,12 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
      the middle of the window. */
   RectAreaLightUniformsLib.init();
   const RIG = [
-    { name: "top", colour: 0xffffff, intensity: 47, size: [3.4, 0.8], at: [0, 2.9, 1.0] }, // long overhead diffuser: lights every top edge and face
-    { name: "back-left", colour: 0xfff4e6, intensity: 17, size: [3, 2.6], at: [-2.4, 1.4, -2.2] }, // the former key: behind, large, diffused
-    { name: "back-right", colour: 0xd8e6ff, intensity: 13.5, size: [2.4, 2.6], at: [2.4, 0.8, -2.2] }, // cool, behind
-    { name: "kick-left", colour: 0xfff0dc, intensity: 2.4, size: [0.35, 3.2], at: [-2.8, 0.3, -1.6] }, // thin lines of light along the side edges
-    { name: "kick-right", colour: 0xcfe0ff, intensity: 2.4, size: [0.35, 3.2], at: [2.8, 0.3, -1.6] },
-    { name: "kick-top", colour: 0xffffff, intensity: 2.4, size: [3.4, 0.3], at: [0, 2.8, -1.8] }, // behind and above: a bright line along every top edge
+    { name: "top", colour: 0xffffff, intensity: 33, size: [3.4, 0.8], at: [0, 2.9, 1.0] }, // long overhead diffuser: lights every top edge and face
+    { name: "back-left", colour: 0xfff4e6, intensity: 30.6, size: [3, 2.6], at: [-2.4, 1.4, -2.2] }, // the former key: behind, large, diffused
+    { name: "back-right", colour: 0xd8e6ff, intensity: 24.3, size: [2.4, 2.6], at: [2.4, 0.8, -2.2] }, // cool, behind
+    { name: "kick-left", colour: 0xfff0dc, intensity: 1.1, size: [0.35, 3.2], at: [-2.8, 0.3, -1.6] }, // thin lines of light along the side edges
+    { name: "kick-right", colour: 0xcfe0ff, intensity: 1.1, size: [0.35, 3.2], at: [2.8, 0.3, -1.6] },
+    { name: "kick-top", colour: 0xffffff, intensity: 0.7, size: [3.4, 0.3], at: [0, 2.8, -1.8] }, // behind and above: a bright line along every top edge
   ];
   /* (no light in front at all: a rectangle facing the glass would be mirrored in it as a hard-edged panel) */
   /* area lights are the costly part of the drawing: phones get the three that make the look */
@@ -234,6 +236,9 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       // present from the start, so fading later needs no new shader
       mat.transparent = true;
     }
+    /* the profiles' tiny bevel strips have normals that differ a little from strip to strip, which shows as scratchy lines:
+       smooth the normals across small angles (under ~35 degrees) and keep every real corner crisp */
+    if (fam === "frame" && role !== "glass") mesh.geometry = toCreasedNormals(mesh.geometry, 0.6);
     const holder = new THREE.Group();
     mesh.parent!.add(holder);
     holder.add(mesh);
@@ -367,16 +372,17 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       } else if (p.role !== "glass") {
         const own = p.fam === S.focus;
         const h = hv[p.fam] ?? 0;
-        /* green once explored (a hovered one previews green before that); dark green while hovered; muted while another is picked */
-        const green = e + (1 - e) * h;
-        tint.copy(p.base.color).lerp(GREEN, green);
-        if (S.focus && !own) tint.lerp(GREEN_MUTED, fa);
-        tint.lerp(GREEN_DARK, h * e);
+        /* explored: grey, waiting. Picked: Prominence green. Hovered: green preview (dark green if it is the picked one) */
+        const pickedAmt = own ? fa : 0;
+        tint.copy(p.base.color).lerp(GREY, e);
+        tint.lerp(GREEN, pickedAmt);
+        tint.lerp(own && e > 0.5 ? GREEN_DARK : GREEN, h);
         m.color.copy(tint);
-        m.metalness = lerp(p.base.metalness, 0.3, green);
-        m.roughness = lerp(p.base.roughness, 0.42, green);
-        m.emissiveIntensity = green * (1 - h) * (own ? lerp(LOOK.glow, LOOK.glowFocus, fa) : LOOK.glow);
-        m.envMapIntensity = p.base.env + green * 0.35;
+        const metal = lerp(p.base.metalness, 0.55, e);
+        m.metalness = lerp(metal, 0.25, Math.max(pickedAmt, h));
+        m.roughness = lerp(p.base.roughness, 0.4, Math.max(e, h));
+        m.emissiveIntensity = Math.max(pickedAmt, h) * (1 - (own ? h : 0)) * LOOK.glow;
+        m.envMapIntensity = p.base.env + e * 0.3;
       }
     }
   }

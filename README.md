@@ -14,7 +14,7 @@ Marketing site for Prominance / Uniframe aluminium window, door and facade syste
 src/
   pages/            index (homepage), products, product pages, about-us, contact-us, insights (blog + articles), projects, ...
   components/home/  homepage sections: Hero, Unique, Promise (statement/factory/21-day), Vault, HomeNav
-  components/       InnerNav, PageHero, ProductCard/List/Detail, ArticleCard, Configurator (window wall), ExplodedWindow (pinned exploded view), RobusComponents (window photo + 3D parts), ContactCta, Footer
+  components/       InnerNav, PageHero, ProductCard/List/Detail, ArticleCard, Configurator (window wall), ConfiguratorWall (the same window on a full wall, with video views), ExplodedWindow (pinned exploded view), RobusComponents (window photo + 3D parts; hidden on the homepage for now), ContactCta, Footer
   animations/       site.ts (smooth scroll, reveals, stacked panels), home.ts (homepage entrances), configurator.ts, open-leaves.ts (solid drawing of opening window leaves), robus-components.ts, part-viewer.ts (the 3D component), exploded-window.ts (scroll + buttons) and exploded-window-scene.ts (its 3D)
   data/             products, finishes, projects, insights + articles (blog text), company, robus-components
   assets/home/      homepage photography and cut-outs (optimised at build time)
@@ -39,6 +39,14 @@ Each section is one screen tall; its 1326-px design stage is scaled to fit the s
 - The 3D is loaded only when the visitor is within 1.5 screens of the section, in its own chunk, and nothing is drawn while nothing moves. Without WebGL the section shows the window photo and its text, unpinned; with reduced motion there is no pinning and it opens exploded.
 - Tunables are the `LOOK` block at the top of `exploded-window-scene.ts` (opacity of the frame, glow, how far fittings lift and spread, the turn) and `STEPS` / `STEP_PX` / `HOLD_PX` in `exploded-window.ts`.
 - To change the model: edit the .blend, then `blender -b Aluminum_Window_Exploded_View.blend --python tools/export_exploded_window.py -- public/models/exploded`. Parts are grouped by the name before `__` (family names in `PREFIX_FAMILY` / `LOOSE_FAMILY` in that script); the nine components must keep the ids of `robus-components.ts`. The `fitting` family (hinge-side black metal parts, screws and caps) has no name in the file, so it glows but cannot be picked. The `safety` and `valve` groups are marked VERIFY in the .blend.
+
+## Full-wall configurator (homepage, right after "Tailored to your taste")
+
+`src/components/ConfiguratorWall.astro` + `src/animations/configurator-wall.ts`. The plaster fills the whole section and the window (same Noir finish, same frame-width slider, drawn by `configurator.ts`) sits in the middle. The view through the glass is a looping video; two buttons choose between **Mumbai** and **Mild sky**. There is no time-of-day switch and no wall light switch. The control bar sits under the window and always fits inside the screen height. Videos are in `public/media/views` (credits in `CREDITS.md`); to change a view, replace its .mp4 and .jpg or edit `views` at the top of the component. A video is fetched only near the screen and plays only while visible; with reduced motion the still picture shows instead.
+
+## Colours of the exploded section
+
+Backdrop and frame are elephant grey (the frame a little darker than the backdrop, lit from behind for a shine); after Explore the fittings wait in grey and the picked one turns Prominence green (#429B46). The frame's tiny bevel strips are smoothed at load with `toCreasedNormals`; without that they show as scratchy lines.
 
 ## Commands
 

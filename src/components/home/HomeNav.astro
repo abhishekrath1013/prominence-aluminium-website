@@ -40,7 +40,7 @@ import { images } from "../../assets/images";
     gap: calc(16 * var(--u));
     font-size: calc(12 * var(--u));
     line-height: calc(16 * var(--u));
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -67,15 +67,19 @@ import { images } from "../../assets/images";
     height: calc(38 * var(--u));
     display: grid;
     place-items: center;
-    border: 1px solid rgb(255 255 255 / 0.55);
+    /* default: as in the design (thin light outline, nothing behind it); hover: dark with green outline and bold green text */
+    border: 1px solid rgb(255 255 255 / 0.6);
+    color: rgb(255 255 255 / 0.82);
     font-size: calc(12 * var(--u));
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .hn__quote:hover {
-    background: #fff;
-    color: #0a0a0b;
+    background: #181818;
+    border-color: #5db34f;
+    color: #5db34f;
+    font-weight: 700;
   }
   @media (max-width: 800px) {
     .hn {

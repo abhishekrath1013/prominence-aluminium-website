@@ -26,14 +26,14 @@ const STEPS = 5;
     <div class="xw-copy">
       <p class="label-eyebrow text-champagne">Anatomy of a window</p>
       <h2 id="xw-title" class="display-md mt-4 text-balance">Take the window apart.</h2>
-      <p class="mt-5 max-w-sm text-sm leading-relaxed text-ivory/60">
+      <p class="mt-5 max-w-sm text-sm leading-relaxed text-ivory/85">
         Keep scrolling. The frame, glass, seals and fittings come apart, so you can see everything that goes into one window.
       </p>
     </div>
 
     <!-- scroll: five steps to the full explode -->
     <div class="xw-steps" data-xw-steps aria-hidden="true">
-      <p class="label-eyebrow text-ivory/55">Scroll to explode</p>
+      <p class="label-eyebrow text-ivory/80">Scroll to explode</p>
       <ol>
         {Array.from({ length: STEPS }, () => <li><i data-xw-pip></i></li>)}
       </ol>
@@ -115,15 +115,21 @@ const STEPS = 5;
     min-height: 560px;
   }
 
-  /* ---------- atmosphere (the same green glow as "Inside the frame") ---------- */
+  /* ---------- atmosphere: elephant grey, lighter in the middle where the window is, so the product stands out ---------- */
+  .xw {
+    --xw-ink: #f4f2ee;
+  }
+  .xw .text-champagne,
+  .xw .xw-index button span {
+    color: var(--color-champagne-soft);
+  }
   .xw-bg {
     position: absolute;
     inset: 0;
     z-index: 0;
     background:
-      radial-gradient(ellipse 46% 62% at 54% 50%, rgba(66, 155, 70, 0.17), transparent 70%),
-      radial-gradient(ellipse 70% 24% at 50% 100%, rgba(66, 155, 70, 0.09), transparent 70%),
-      linear-gradient(180deg, #0a0a0b 0%, #101012 55%, #0a0a0b 100%);
+      radial-gradient(ellipse 52% 66% at 52% 48%, #8a8b8f 0%, #75767a 38%, #5e5f63 72%, #4b4c4f 100%),
+      #5e5f63;
   }
 
   /* ---------- the window ---------- */
@@ -172,7 +178,7 @@ const STEPS = 5;
     pointer-events: none;
     translate: 18px -50%;
     padding: 0.55rem 0.8rem;
-    background: rgb(10 10 11 / 0.86);
+    background: rgb(40 41 44 / 0.92);
     border: 1px solid rgb(66 155 70 / 0.7);
     color: var(--color-ivory);
     font-size: 0.625rem;
@@ -219,7 +225,7 @@ const STEPS = 5;
   .xw-steps li {
     width: 3rem;
     height: 2px;
-    background: rgb(241 236 226 / 0.16);
+    background: rgb(241 236 226 / 0.3);
     overflow: hidden;
   }
   .xw-steps i {
@@ -280,7 +286,7 @@ const STEPS = 5;
     position: absolute;
     right: 0;
     bottom: 0;
-    color: rgb(241 236 226 / 0.35);
+    color: rgb(241 236 226 / 0.65);
     pointer-events: none;
   }
   .xw-index {
@@ -290,15 +296,6 @@ const STEPS = 5;
     width: min(19rem, 26vw);
     visibility: hidden;
     transition: visibility 0s linear 0.6s;
-  }
-  /* a soft dark patch behind the list, so it stays readable over parts that drift behind it */
-  .xw-index::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -3rem calc(var(--gutter) * -1) -3rem -5rem;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgb(10 10 11 / 0.78) 42%);
   }
   .xw-index li {
     opacity: 0;
@@ -326,7 +323,7 @@ const STEPS = 5;
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
-    color: rgb(241 236 226 / 0.55);
+    color: rgb(241 236 226 / 0.8);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -392,13 +389,13 @@ const STEPS = 5;
     max-width: 24rem;
     font-size: 0.9rem;
     line-height: 1.6;
-    color: rgb(241 236 226 / 0.66);
+    color: rgb(241 236 226 / 0.92);
   }
   .xw-usps {
     margin-top: 1.4rem;
     display: grid;
     gap: 0.95rem;
-    border-top: 1px solid rgb(241 236 226 / 0.12);
+    border-top: 1px solid rgb(241 236 226 / 0.3);
     padding-top: 1.2rem;
   }
   .xw-usps h4 {
@@ -411,12 +408,12 @@ const STEPS = 5;
     margin-top: 0.2rem;
     font-size: 0.8rem;
     line-height: 1.55;
-    color: rgb(241 236 226 / 0.55);
+    color: rgb(241 236 226 / 0.8);
   }
 
   /* the list of components (same look as the one in "Inside the frame") */
   .xw-index li {
-    border-bottom: 1px solid rgb(241 236 226 / 0.12);
+    border-bottom: 1px solid rgb(241 236 226 / 0.3);
   }
   .xw-index button {
     display: flex;
@@ -426,7 +423,7 @@ const STEPS = 5;
     padding: 0.85rem 0.2rem;
     text-align: left;
     font-size: 0.82rem;
-    color: rgb(241 236 226 / 0.6);
+    color: rgb(241 236 226 / 0.86);
     transition: color 0.35s ease, padding 0.5s var(--xw-ease);
   }
   .xw-index button span {
@@ -518,7 +515,7 @@ const STEPS = 5;
     .xw-index li {
       flex: none;
       translate: 24px 0;
-      border: 1px solid rgb(241 236 226 / 0.2);
+      border: 1px solid rgb(241 236 226 / 0.4);
     }
     .xw-index button {
       padding: 0.5rem 0.8rem;

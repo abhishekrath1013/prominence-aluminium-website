@@ -73,7 +73,7 @@ const {
     position: relative;
     z-index: 2;
     color: #fff;
-    height: calc(914px * var(--z, 1));
+    height: calc(800px * var(--z, 1)); /* was 914: the character is cut at the shin, so the footer starts higher */
     background: linear-gradient(180deg, #5c5e6d 0%, #5c5e6d 34%, #2f2f37 64%, #1e1e20 88%, #191919 100%);
     clip-path: inset(-300px 0 0 0); /* the character can rise above the section but is cut at the bottom */
     margin-bottom: -1px; /* overlaps the footer, so no hairline of page colour shows between them */
@@ -81,7 +81,7 @@ const {
   .cta__stage {
     position: relative;
     width: 1326px;
-    height: 914px;
+    height: 800px;
     margin: 0 auto;
     zoom: var(--z, 1);
   }
@@ -94,9 +94,10 @@ const {
     height: 931px;
     pointer-events: none;
     z-index: 3;
-    /* the legs sink into the background's gradient: the shoes stay faintly visible and are gone by the footer */
-    -webkit-mask-image: linear-gradient(180deg, #000 70%, rgb(0 0 0 / 0.82) 82%, rgb(0 0 0 / 0.52) 90%, rgb(0 0 0 / 0.3) 95%, transparent 99.5%);
-    mask-image: linear-gradient(180deg, #000 70%, rgb(0 0 0 / 0.82) 82%, rgb(0 0 0 / 0.52) 90%, rgb(0 0 0 / 0.3) 95%, transparent 99.5%);
+    /* the image is cut at the shin (the section ends 800px down, the image 24px above the top + 931px tall = 907px, so the shoes are
+       never seen); the last 40px fade into the background so the cut is soft, not a hard edge */
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(88.5% - 40px), transparent 88.5%);
+    mask-image: linear-gradient(180deg, #000 0, #000 calc(88.5% - 40px), transparent 88.5%);
   }
   .cta__copy > * {
     position: absolute;
