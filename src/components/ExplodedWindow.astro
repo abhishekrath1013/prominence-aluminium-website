@@ -21,8 +21,6 @@ const STEPS = 5;
 
     <div class="xw-3d" data-xw-3d role="img" aria-label="3D view of the window coming apart into its frame, glass, seals and fittings"></div>
     <p class="xw-tip label-eyebrow" data-xw-tip hidden></p>
-    <!-- darkens the edges while exploring, so the card and the list read clearly over parts that drift behind them -->
-    <div class="xw-shade" aria-hidden="true"></div>
 
     <!-- ===== scroll + ready: the introduction ===== -->
     <div class="xw-copy">
@@ -54,7 +52,7 @@ const STEPS = 5;
       <div data-xw-intro>
         <p class="label-eyebrow text-champagne">Explore the components</p>
         <h3 class="xw-name">Select a part.</h3>
-        <p class="xw-desc">Pick a component on the window or from the list to see what it does. Drag to turn the window.</p>
+        <p class="xw-desc">Pick a component on the window or from the list to see what it does. Drag to rotate it 360°.</p>
       </div>
       {
         comps.map((c) => (
@@ -78,7 +76,7 @@ const STEPS = 5;
     <ol class="xw-index" aria-label="Components">
       {
         comps.map((c, i) => (
-          <li>
+          <li style={`--i:${i}`}>
             <button type="button" data-xw-pick={c.id} aria-pressed="false">
               <span>{pad(i + 1)}</span>
               {c.name}
@@ -92,6 +90,11 @@ const STEPS = 5;
       <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M18 5H2M6 1L2 5l4 4" stroke="currentColor" stroke-width="1"></path></svg>
       <span>Back to the window</span>
     </button>
+
+    <p class="xw-hint label-eyebrow" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.5 8a5.5 5.5 0 1 1-1.9-4.15M13.6 1.8v2.6h-2.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      Drag to rotate
+    </p>
   </div>
 </section>
 
@@ -121,10 +124,11 @@ const STEPS = 5;
   }
 
   /* ---------- the window ---------- */
+  /* above the copy and the card on the left (z 3), below the buttons and the list (z 5) */
   .xw-3d {
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 4;
   }
   .xw-3d canvas {
     display: block;
@@ -134,10 +138,10 @@ const STEPS = 5;
     user-select: none;
     -webkit-user-select: none;
   }
-  .xw[data-state="explore"] .xw-3d canvas {
+  .xw[data-three="ready"]:is([data-state="ready"], [data-state="explore"]) .xw-3d canvas {
     cursor: grab;
   }
-  .xw[data-state="explore"] .xw-3d canvas.is-drag {
+  .xw[data-three="ready"] .xw-3d canvas.is-drag {
     cursor: grabbing;
   }
   .xw-3d.is-over canvas {
@@ -159,22 +163,9 @@ const STEPS = 5;
     pointer-events: none;
   }
 
-  .xw-shade {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 1s var(--xw-ease);
-    background: linear-gradient(90deg, rgb(10 10 11 / 0.92) 0%, rgb(10 10 11 / 0.78) 20%, transparent 36%, transparent 70%, rgb(10 10 11 / 0.7) 82%, rgb(10 10 11 / 0.9) 100%);
-  }
-  .xw[data-state="explore"] .xw-shade {
-    opacity: 1;
-  }
-
   .xw-tip {
     position: absolute;
-    z-index: 4;
+    z-index: 6;
     pointer-events: none;
     translate: 18px -50%;
     padding: 0.55rem 0.8rem;
@@ -191,10 +182,18 @@ const STEPS = 5;
   .xw-index,
   .xw-steps,
   .xw-cta,
-  .xw-back {
+  .xw-back,
+  .xw-hint {
     position: absolute;
     z-index: 3;
     transition: opacity 0.7s var(--xw-ease), translate 0.9s var(--xw-ease), visibility 0.7s;
+  }
+  .xw-index,
+  .xw-steps,
+  .xw-cta,
+  .xw-back,
+  .xw-hint {
+    z-index: 5;
   }
   .xw-copy {
     left: var(--gutter);
@@ -247,10 +246,24 @@ const STEPS = 5;
   .xw-index {
     right: var(--gutter);
     top: 50%;
-    translate: 16px -50%;
+    translate: 0 -50%;
     width: min(19rem, 26vw);
-    opacity: 0;
     visibility: hidden;
+    transition: visibility 0s linear 0.6s;
+  }
+  /* a soft dark patch behind the list, so it stays readable over parts that drift behind it */
+  .xw-index::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -3rem calc(var(--gutter) * -1) -3rem -5rem;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(10 10 11 / 0.78) 42%);
+  }
+  .xw-index li {
+    opacity: 0;
+    translate: 30px 0;
+    transition: opacity 0.4s ease, translate 0.5s var(--xw-ease);
   }
   .xw-back {
     left: var(--gutter);
@@ -266,6 +279,17 @@ const STEPS = 5;
   }
   .xw-back:hover {
     color: var(--color-champagne-soft);
+  }
+  .xw-hint {
+    right: var(--gutter);
+    bottom: clamp(1.4rem, 4.5svh, 3rem);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    color: rgb(241 236 226 / 0.55);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   /* what shows in each state */
@@ -284,7 +308,6 @@ const STEPS = 5;
     translate: -16px -50%;
   }
   .xw[data-state="explore"] .xw-card,
-  .xw[data-state="explore"] .xw-index,
   .xw[data-state="explore"] .xw-back {
     opacity: 1;
     visibility: visible;
@@ -297,8 +320,22 @@ const STEPS = 5;
   .xw[data-state="explore"] .xw-card {
     transition-delay: 0.55s;
   }
-  .xw[data-state="explore"] .xw-index {
-    transition-delay: 0.7s;
+  /* the list shows from the fifth scroll on (wide screens) and its items animate in one by one */
+  @media (min-width: 900px) {
+    .xw[data-three="ready"]:is([data-state="ready"], [data-state="explore"]) .xw-index {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    .xw[data-three="ready"]:is([data-state="ready"], [data-state="explore"]) .xw-index li {
+      opacity: 1;
+      translate: 0 0;
+      transition: opacity 0.9s ease calc(var(--i) * 70ms + 150ms), translate 1s var(--xw-ease) calc(var(--i) * 70ms + 150ms);
+    }
+    .xw[data-three="ready"]:is([data-state="ready"], [data-state="explore"]) .xw-hint {
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0.9s;
+    }
   }
   /* without 3D there is nothing to explode: just the photo and the introduction */
   .xw[data-three="off"] .xw-steps,
@@ -365,6 +402,7 @@ const STEPS = 5;
   }
   .xw-index button:hover,
   .xw-index button:focus-visible,
+  .xw-index button.is-hover,
   .xw-index button[aria-pressed="true"] {
     color: var(--color-ivory);
     padding-left: 0.7rem;
@@ -391,14 +429,11 @@ const STEPS = 5;
     .xw[data-state="explore"] .xw-copy {
       translate: 0 -16px;
     }
-    .xw-shade {
-      background: linear-gradient(0deg, rgb(10 10 11 / 0.95) 0%, rgb(10 10 11 / 0.8) 30%, transparent 52%);
-    }
     .xw-card {
       left: var(--gutter);
       right: var(--gutter);
       top: auto;
-      bottom: 6.2rem;
+      bottom: 7.2rem;
       width: auto;
       translate: 0 16px;
       max-height: 34svh;
@@ -429,14 +464,23 @@ const STEPS = 5;
       gap: 0.5rem;
       overflow-x: auto;
       padding: 0 var(--gutter);
-      translate: 0 16px;
       scrollbar-width: none;
     }
-    .xw[data-state="explore"] .xw-index {
+    .xw[data-three="ready"][data-state="explore"] .xw-index {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    .xw[data-three="ready"][data-state="explore"] .xw-index li {
+      opacity: 1;
       translate: 0 0;
+      transition: opacity 0.7s ease calc(var(--i) * 60ms + 500ms), translate 0.9s var(--xw-ease) calc(var(--i) * 60ms + 500ms);
+    }
+    .xw-index::before {
+      display: none;
     }
     .xw-index li {
       flex: none;
+      translate: 24px 0;
       border: 1px solid rgb(241 236 226 / 0.2);
     }
     .xw-index button {
@@ -446,6 +490,7 @@ const STEPS = 5;
     }
     .xw-index button:hover,
     .xw-index button:focus-visible,
+    .xw-index button.is-hover,
     .xw-index button[aria-pressed="true"] {
       padding-left: 0.8rem;
     }
@@ -473,10 +518,12 @@ const STEPS = 5;
     .xw-copy,
     .xw-card,
     .xw-index,
+    .xw-index li,
     .xw-steps,
     .xw-cta,
-    .xw-back {
-      transition-duration: 0.01s;
+    .xw-back,
+    .xw-hint {
+      transition-duration: 0.01s !important;
       transition-delay: 0s !important;
     }
   }

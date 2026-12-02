@@ -11,9 +11,11 @@ gsap.registerPlugin(ScrollTrigger);
      scroll   the section is pinned. Five wheel clicks' worth of scroll (STEPS x STEP_PX) take the window from assembled
               to exploded; scrolling back puts it together again. Then a little more scroll is held (HOLD_PX) so the
               "Explore the components" button isn't scrolled past the moment it appears.
-     ready    fully exploded; the button shows.
-     explore  the last explode (the tween E, 0 -> 1): fittings lift and glow, frame turns translucent; pick a component
-              on the window or in the list. "Back to the window" (or Escape, or scrolling back up) returns.
+     ready    fully exploded; the list of components animates in on the right and the button shows. The window can
+              already be dragged round, all the way.
+     explore  the last explode (the tween E, 0 -> 1): fittings lift, turn green and the frame turns translucent; pick a
+              component on the window or in the list (hovering one turns it dark green). Pressing a list item from
+              "ready" explores and picks it. "Back to the window" (or Escape, or scrolling back up) returns.
 
    The 3D (three.js, the model, the shaders) is a separate chunk, fetched only when the visitor is nearly there, so it
    costs the rest of the page nothing. This file is just scroll, state and buttons.
@@ -136,6 +138,7 @@ export function mountExplodedWindow(root: HTMLElement) {
     S.explore = false;
     pick(null);
     hover(null, 0, 0);
+    scene?.resetTurn();
     tweenExplore(0, 1.2);
     state(S.p >= READY_AT ? "ready" : "scroll");
   }
@@ -155,15 +158,27 @@ export function mountExplodedWindow(root: HTMLElement) {
     items.forEach((el) => (el.hidden = el.dataset.xwItem !== id));
     picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.xwPick === id)));
   }
-  picks.forEach((b) =>
+  picks.forEach((b) => {
+    const id = b.dataset.xwPick as Family;
     b.addEventListener("click", () => {
-      const id = b.dataset.xwPick as Family;
       if (S.explore) pick(id === S.pick ? null : id);
-    })
-  );
+      else if (S.p >= READY_AT && scene) {
+        startExplore();
+        pick(id);
+      }
+    });
+    // the same dark-green hover as on the window itself
+    const over = () => scene?.setHover(id);
+    const out = () => scene?.setHover(null);
+    b.addEventListener("pointerenter", over);
+    b.addEventListener("pointerleave", out);
+    b.addEventListener("focus", over);
+    b.addEventListener("blur", out);
+  });
 
   function hover(id: Family | null, x: number, y: number) {
     host.classList.toggle("is-over", id !== null);
+    picks.forEach((b) => b.classList.toggle("is-hover", b.dataset.xwPick === id));
     const c = id && comps.find((k) => k.id === id);
     if (!c) {
       tip.hidden = true;

@@ -31,8 +31,8 @@ const LOOK = {
   frameOpacityFocus: 0.34, // ... and while one component is picked
   glass: 0.18,
   glassExplore: 0.07,
-  glow: 0.1, // emissive strength of every fitting once explored (and they catch more of the studio light)
-  glowFocus: 0.42, // ... of the picked one (the others drop to a third of `glow`)
+  glow: 0.07, // a little emissive on every fitting once explored, so the green stays lively
+  glowFocus: 0.24, // ... on the picked one
   lift: 0.3, // metres the fittings come toward the viewer
   spread: 0.18, // fittings move this fraction farther from the window's centre
   recede: 0.15, // metres the frame parts move back
@@ -45,6 +45,10 @@ const LOOK = {
 };
 const FOV = 24;
 const GLOW_COLOUR = 0x6fd674; // the site's green
+/** the fittings once explored: green; darker green while hovered; muted green while another one is picked */
+const GREEN = new THREE.Color("#4cb957");
+const GREEN_DARK = new THREE.Color("#14501d");
+const GREEN_MUTED = new THREE.Color("#2f7338");
 
 export interface ExplodedScene {
   /** 0 assembled -> 1 exploded. Smoothed here, so it can be set from a jumpy scroll */
@@ -57,6 +61,10 @@ export interface ExplodedScene {
   setActive(on: boolean): void;
   /** turn the window by a drag, in radians */
   rotateBy(dx: number, dy: number): void;
+  /** back to the starting angle, by the short way round (after any number of turns) */
+  resetTurn(): void;
+  /** a component hovered from outside the canvas (the list), or null */
+  setHover(id: Family | null): void;
   /** what is under the pointer (component hover / click), or null */
   onHover(cb: (id: Family | null, x: number, y: number) => void): void;
   onPick(cb: (id: Family | null) => void): void;
@@ -70,6 +78,7 @@ interface Part {
   fam: string;
   role: Role;
   mat: THREE.MeshPhysicalMaterial;
+  base: { color: THREE.Color; metalness: number; roughness: number; env: number };
   /** where the explore move takes it, in its parent's own units */
   delta: THREE.Vector3;
 }
@@ -80,9 +89,18 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /** frame-rate independent approach of `cur` to `target` */
 const damp = (cur: number, target: number, rate: number, dt: number) => (Math.abs(target - cur) < 1e-4 ? target : cur + (target - cur) * (1 - Math.exp(-rate * dt)));
 
-/** the frame is black powder-coat; a little darker and flatter than the shared finish so it doesn't read as pale metal against the dark page */
-const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number }>> = {
-  profile: { color: "#23272c", metalness: 0.4, roughness: 0.4, clearcoat: 0.2, env: 0.85 },
+/**
+ * The frame (and the handle, which is the same coat) is the satin charcoal powder-coat of the window photo in "Inside the
+ * frame". These numbers were fitted so that, seen straight on, the four sides come out within a few RGB levels of the
+ * photo's: left 76,78,83 / right 70,71,75 / top 97,97,101 / bottom 62,64,68 (it lands on 78,76,82 / 71,69,75 / 92,90,96 /
+ * 61,59,64). The top-to-bottom fall-off of the photo is made by the overhead light below. Smooth and satin: very rough,
+ * little specular, no clearcoat, no metal. (The profiles carry tiny bevel strips; with a glossier coat they catch the
+ * lights as thin streaks, which looked like wood grain.)
+ */
+const CHARCOAL = { color: "#312f35", metalness: 0, roughness: 0.8, clearcoat: 0, env: 0.1, specular: 0.35 };
+const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number }>> = {
+  profile: CHARCOAL,
+  powder: CHARCOAL,
 };
 
 function makeMaterial(role: Role, envMap: THREE.Texture) {
@@ -98,6 +116,7 @@ function makeMaterial(role: Role, envMap: THREE.Texture) {
     emissiveIntensity: 0,
     envMap,
     envMapIntensity: OWN[role]?.env ?? 1,
+    specularIntensity: OWN[role]?.specular ?? 1,
   });
   m.forceSinglePass = true; // double-sided parts that fade must not draw their back faces first
   if (role === "glass") Object.assign(m, { transparent: true, opacity: LOOK.glass, depthWrite: false, emissiveIntensity: 0 });
@@ -128,6 +147,9 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const rim = new THREE.DirectionalLight(0xcddcff, 1.8);
   rim.position.set(3, 1, -2.5);
   scene.add(key, rim);
+  /* soft light from above the window: makes the photo's fall-off (lighter at the top edge, darker at the bottom) */
+  const over = [new THREE.PointLight(0xffffff, 6.5, 0, 2), new THREE.PointLight(0xffffff, 8, 0, 2)]; // a wide one and a closer one
+  scene.add(...over);
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60);
 
@@ -167,7 +189,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     const holder = new THREE.Group();
     mesh.parent!.add(holder);
     holder.add(mesh);
-    parts.push({ mesh, holder, fam, role, mat, delta: new THREE.Vector3() });
+    parts.push({ mesh, holder, fam, role, mat, base: { color: mat.color.clone(), metalness: mat.metalness, roughness: mat.roughness, env: mat.envMapIntensity }, delta: new THREE.Vector3() });
   }
 
   /* ---------------- the clip: set by progress, never played ---------------- */
@@ -205,6 +227,8 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const sizeB = exploded.box.getSize(new THREE.Vector3());
   inner.position.copy(centreB).negate();
   spin.position.copy(centreB);
+  over[0].position.copy(centreB).add(new THREE.Vector3(-0.3, 1.6, 2.5));
+  over[1].position.copy(centreB).add(new THREE.Vector3(-0.3, 1.0, 1.6));
 
   /* where each part goes in the last explode: fittings away from the window's middle and toward the viewer, frame back */
   const lin = new THREE.Matrix3();
@@ -231,7 +255,22 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const famOf = new Map<THREE.Object3D, Family>(parts.map((p) => [p.mesh, p.fam as Family]));
 
   /* ---------------- state ---------------- */
-  const S = { pTarget: 0, p: 0, e: 0, want: null as Family | null, focus: null as Family | null, fa: 0, yaw: 0, pitch: 0, clock: 0 };
+  const S = { pTarget: 0, p: 0, e: 0, want: null as Family | null, focus: null as Family | null, fa: 0, yaw: 0, pitch: 0, clock: 0, hover: null as Family | null };
+  /** how hovered each component is, 0 -> 1, so the colour change is a short fade, not a flick */
+  const hv: Record<string, number> = Object.fromEntries(SHOWCASE.map((f) => [f, 0]));
+  const tint = new THREE.Color();
+  const drag = { yaw: 0, pitch: 0, vel: 0 };
+  let dragging = false;
+  /** back to the start angle by the short way: whole turns are dropped first, so it never unwinds the long way */
+  function resetTurn() {
+    const k = Math.round(drag.yaw / (Math.PI * 2)) * Math.PI * 2;
+    drag.yaw -= k;
+    S.yaw -= k;
+    drag.yaw = 0;
+    drag.pitch = 0;
+    drag.vel = 0;
+    dirty = true;
+  }
   /** where the camera looks while a component is picked; glides from one to the next */
   const focusPos = new THREE.Vector3();
   let active = false;
@@ -277,8 +316,17 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
         }
       } else if (p.role !== "glass") {
         const own = p.fam === S.focus;
-        m.emissiveIntensity = e * (own ? lerp(LOOK.glow, LOOK.glowFocus, fa) : lerp(LOOK.glow, LOOK.glow / 3, fa));
-        m.envMapIntensity = 1 + e * (own ? lerp(0.6, 1.1, fa) : 0.6);
+        const h = hv[p.fam] ?? 0;
+        /* green once explored (a hovered one previews green before that); dark green while hovered; muted while another is picked */
+        const green = e + (1 - e) * h;
+        tint.copy(p.base.color).lerp(GREEN, green);
+        if (S.focus && !own) tint.lerp(GREEN_MUTED, fa);
+        tint.lerp(GREEN_DARK, h * e);
+        m.color.copy(tint);
+        m.metalness = lerp(p.base.metalness, 0.3, green);
+        m.roughness = lerp(p.base.roughness, 0.42, green);
+        m.emissiveIntensity = green * (1 - h) * (own ? lerp(LOOK.glow, LOOK.glowFocus, fa) : LOOK.glow);
+        m.envMapIntensity = p.base.env + green * 0.35;
       }
     }
   }
@@ -297,9 +345,14 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     }
     camera.position.set(aim.x, aim.y, aim.z + dist);
     camera.lookAt(aim);
+    /* clip close to the window (it is under 3 m across, however it is turned). A wide near/far range leaves the depth buffer
+       too coarse to tell nearly flat surfaces apart, which shows up as streaks on the profiles. */
+    camera.near = Math.max(0.05, dist - 2.6);
+    camera.far = dist + 3.2;
+    camera.updateProjectionMatrix();
     // slide the whole picture sideways (wide screens: out of the way of the copy, then of the list) or up (phones)
     const e = smooth(S.e);
-    const sx = wide() ? lerp(0.05, 0.015, e) * W : 0;
+    const sx = wide() ? lerp(0.03, 0, e) * W : 0;
     // phones: below the intro text while scrolling, then up and clear of the card and the chips
     const sy = wide() ? 0.015 * H : lerp(-0.1, 0.13, e) * H;
     if (sx || sy) camera.setViewOffset(W, H, -sx, sy, W, H);
@@ -321,10 +374,27 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
         dirty = true;
       }
     }
+    // coasting after a flick
+    if (!dragging && Math.abs(drag.vel) > 0.05) {
+      drag.yaw += drag.vel * dt;
+      drag.vel *= Math.exp(-2.6 * dt);
+      dirty = true;
+    } else if (!dragging) drag.vel = 0;
+    // folding the window back up puts the turn back too
+    if (S.pTarget < 0.9 && (drag.yaw !== 0 || drag.pitch !== 0)) resetTurn();
     S.yaw = damp(S.yaw, drag.yaw, 14, dt);
     S.pitch = damp(S.pitch, drag.pitch, 14, dt);
+    // hover fade
+    let hoverMoved = false;
+    for (const f of SHOWCASE) {
+      const to = S.hover === f ? 1 : 0;
+      if (hv[f] !== to) {
+        hv[f] = damp(hv[f], to, 20, dt);
+        hoverMoved = true;
+      }
+    }
     if (S.e > 0) S.clock += dt;
-    const moved = S.p !== last.p || S.e !== last.e || S.fa !== last.fa || S.e > 0 || S.yaw !== drag.yaw || S.pitch !== drag.pitch;
+    const moved = S.p !== last.p || S.e !== last.e || S.fa !== last.fa || S.e > 0 || S.yaw !== drag.yaw || S.pitch !== drag.pitch || hoverMoved;
     if (!moved && !dirty) return;
     dirty = false;
 
@@ -335,15 +405,14 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     } else if (last.e > 0.0005) {
       for (const p of parts) p.holder.position.set(0, 0, 0);
     }
-    if (S.e !== last.e || S.fa !== last.fa) look();
+    if (S.e !== last.e || S.fa !== last.fa || hoverMoved) look();
     frame();
     last = { p: S.p, e: S.e, fa: S.fa };
     renderer.render(scene, camera);
   }
   gsap.ticker.add(tick);
 
-  /* ---------------- pointer: drag to turn, hover and click a component ---------------- */
-  const drag = { yaw: 0, pitch: 0 };
+  /* ---------------- pointer: drag to turn (all the way round), hover and click a component ---------------- */
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
   host.appendChild(canvas);
@@ -361,48 +430,69 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     const hit = ray.intersectObjects(pickables, false)[0];
     return hit ? famOf.get(hit.object) ?? null : null;
   }
+  const hoverFrom = (id: Family | null) => {
+    if (S.hover !== id) {
+      S.hover = id;
+      dirty = true;
+    }
+  };
 
   let pointer = -1;
   let moved = 0;
   let lx = 0;
   let ly = 0;
+  let lt = 0;
   canvas.addEventListener("pointerdown", (ev) => {
     pointer = ev.pointerId;
     moved = 0;
     lx = ev.clientX;
     ly = ev.clientY;
+    lt = ev.timeStamp;
+    drag.vel = 0;
   });
   canvas.addEventListener("pointermove", (ev) => {
     if (ev.pointerId === pointer && ev.buttons) {
       const dx = ev.clientX - lx;
       const dy = ev.clientY - ly;
       moved += Math.abs(dx) + Math.abs(dy);
-      lx = ev.clientX;
-      ly = ev.clientY;
-      if (moved > 6 && S.e > 0.5) {
+      if (moved > 6 && S.p > 0.9) {
+        if (!dragging) canvas.setPointerCapture(pointer);
+        dragging = true;
         canvas.classList.add("is-drag");
-        drag.yaw = clamp(drag.yaw + dx * 0.006, -0.9, 0.9);
-        drag.pitch = clamp(drag.pitch + dy * 0.004, -0.35, 0.35);
+        drag.yaw += dx * 0.01; // 628 px of drag is one full turn, and there is no limit
+        drag.pitch = clamp(drag.pitch + dy * 0.006, -1, 1);
+        const dt = Math.max(0.008, (ev.timeStamp - lt) / 1000);
+        drag.vel = clamp((dx * 0.01) / dt, -9, 9) * 0.6 + drag.vel * 0.4;
         dirty = true;
       }
+      lx = ev.clientX;
+      ly = ev.clientY;
+      lt = ev.timeStamp;
       return;
     }
-    if (ev.pointerType === "mouse") hoverCb(under(ev), ev.clientX, ev.clientY);
+    if (ev.pointerType === "mouse") {
+      const id = under(ev);
+      hoverFrom(id);
+      hoverCb(id, ev.clientX, ev.clientY);
+    }
   });
   const end = (ev: PointerEvent) => {
     if (ev.pointerId !== pointer) return;
     pointer = -1;
+    const wasDragging = dragging;
+    dragging = false;
     canvas.classList.remove("is-drag");
-    if (moved <= 6 && S.e > 0.9) pickCb(under(ev));
+    if (!wasDragging) drag.vel = 0;
+    if (!wasDragging && moved <= 6 && S.e > 0.9) pickCb(under(ev));
   };
   canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", () => {
-    pointer = -1;
-    canvas.classList.remove("is-drag");
+  canvas.addEventListener("pointercancel", end);
+  canvas.addEventListener("pointerleave", () => {
+    hoverFrom(null);
+    hoverCb(null, 0, 0);
   });
-  canvas.addEventListener("pointerleave", () => hoverCb(null, 0, 0));
 
-  if (import.meta.env.DEV) (window as any).__xw = { scene, parts, renderer, camera, spin, S };
+  if (import.meta.env.DEV) (window as any).__xw = { THREE, scene, parts, renderer, camera, spin, S, LOOK, look, redraw: () => (dirty = true) };
 
   resize();
   pose(0);
@@ -430,9 +520,13 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       if (on) dirty = true;
     },
     rotateBy(dx, dy) {
-      drag.yaw = clamp(drag.yaw + dx, -0.9, 0.9);
-      drag.pitch = clamp(drag.pitch + dy, -0.35, 0.35);
+      drag.yaw += dx;
+      drag.pitch = clamp(drag.pitch + dy, -1, 1);
       dirty = true;
+    },
+    resetTurn,
+    setHover(id) {
+      hoverFrom(id);
     },
     onHover(cb) {
       hoverCb = cb;
