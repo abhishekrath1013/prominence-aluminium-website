@@ -31,7 +31,7 @@ export type Family = (typeof SHOWCASE)[number];
 const LOOK = {
   frameOpacity: 0.6, // profiles while exploring ("a little bit" less than solid)
   frameOpacityFocus: 0.34, // ... and while one component is picked
-  glass: 1, // closed, the pane is its own solid glass (see liquidGlass), whatever is behind it
+  glass: 1, // closed, the pane is its own solid glass (see paneGlass), whatever is behind it
   glassOpen: 0.4, // ... and turns see-through as the window comes apart
   glassExplore: 0.2,
   glow: 0.1, // a little emissive on the green (picked or hovered) fitting, so it stays lively
@@ -334,89 +334,46 @@ const GLASS_VERT = /* glsl */ `
 `;
 
 /**
- * The pane, painted rather than lit: this rig has nothing in front of the window for real glass to mirror. All distances are
+ * Plain clear glass, painted rather than lit (this rig has nothing in front of the window for real glass to mirror): a quiet
+ * green-grey body, one very soft sheen, the shade of the frame it sits in and a fine light on its edge. All distances are
  * metres on the face of the assembled window, and colours are written as they reach the screen.
  */
 const GLASS_FRAG = /* glsl */ `
   uniform vec2 lo;           // the visible opening: bottom left ...
   uniform vec2 hi;           // ... and top right
   uniform vec2 turn;         // how far the window has turned from rest
-  uniform vec2 pointer;      // the mouse over the section, -1..1
   uniform float opacity;
   varying vec2 vFace;
-
-  float roundBox(vec2 p, vec2 b, float r) {
-    vec2 q = abs(p) - b + r;
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
-  }
-  /* a reflected strip of studio light: a crisp leading edge and a long soft tail */
-  float strip(float s, float at, float len) {
-    float d = s - at;
-    return smoothstep(-0.0035, 0.0035, d) * pow(1.0 - clamp(d / len, 0.0, 1.0), 1.7);
-  }
-  float line(float d, float at, float w) {
-    float x = (d - at) / w;
-    return exp(-x * x);
-  }
 
   void main() {
     vec2 centre = (lo + hi) * 0.5;
     vec2 halfSize = (hi - lo) * 0.5;
     vec2 p = vFace - centre;
-    const float R = 0.022;
-    float d = -roundBox(p, halfSize, R); // how far inside the rim
-    vec2 e = vec2(0.002, 0.0);
-    vec2 n = normalize(vec2(
-      roundBox(p + e.xy, halfSize, R) - roundBox(p - e.xy, halfSize, R),
-      roundBox(p + e.yx, halfSize, R) - roundBox(p - e.yx, halfSize, R)) + 1e-6); // outward
+    vec2 uv = (vFace - lo) / (hi - lo);
+    vec2 in_ = halfSize - abs(p); // distance inside, from the sides and from top / bottom
+    float d = min(in_.x, in_.y);
 
-    /* the lens at the rim: toward the edge, what the glass shows is drawn in from further inside, so every reflection
-       bends as it meets the frame. Each axis bends on its own, which keeps the corners free of creases */
-    vec2 lens = pow(1.0 - clamp((halfSize - abs(p)) / 0.085, 0.0, 1.0), vec2(2.4));
-    vec2 q = vFace - sign(p) * lens * 0.11;
-    vec2 uq = (q - lo) / (hi - lo);
+    /* the body: the faint green of float glass, a little lighter low down */
+    vec3 col = mix(vec3(0.200, 0.226, 0.228), vec3(0.138, 0.162, 0.168), smoothstep(0.05, 1.0, uv.y));
 
-    /* the body: a cool grey, a little deeper toward the top and the sides */
-    float grey = mix(0.244, 0.200, smoothstep(0.15, 1.0, uq.y)) - 0.05 * pow(uq.x - 0.46, 2.0);
-    vec3 col = vec3(grey) * vec3(0.83, 0.935, 0.99);
-
-    /* reflections slide across the pane as the window turns or the mouse moves */
-    float s = (q.x - centre.x) * 0.84 + (q.y - centre.y) * 0.54;
-    float slide = sin(turn.x) * 0.9 + sin(turn.y) * 0.5 + pointer.x * 0.07 - pointer.y * 0.04;
-    float gloss = 1.0 + 0.8 * abs(sin(turn.x)); // glass mirrors more the more it is turned away
-    vec3 sky = vec3(0.80, 0.90, 1.0);
-    col += sky * gloss * (0.082 * strip(s, 0.13 + slide, 0.36)
-                        + 0.050 * strip(s, 0.045 + slide, 0.05)
-                        + 0.038 * strip(s, -0.47 + slide * 0.7, 0.24));
-    col += sky * 0.075 * pow(smoothstep(0.35, 1.05, uq.y), 2.0);       // the bright room above
-    col += vec3(1.0, 0.95, 0.88) * 0.018 * pow(1.0 - clamp(uq.y * 2.2, 0.0, 1.0), 2.0); // a little warmth off the floor
-    vec2 spot = (q - centre - pointer * halfSize) / vec2(0.30, 0.38);
-    col += sky * 0.050 * exp(-dot(spot, spot));                        // the glint that follows the mouse
+    /* one broad, soft sheen across it, which drifts as the window turns */
+    float s = p.x * 0.84 + p.y * 0.54 - sin(turn.x) * 0.7 - sin(turn.y) * 0.4;
+    float sheen = exp(-pow((s - 0.20) / 0.19, 2.0)) + 0.42 * exp(-pow((s + 0.30) / 0.11, 2.0));
+    col += vec3(0.82, 0.92, 0.98) * 0.050 * sheen;
 
     /* the pane sits back in the frame, which shades it from above and, less, from the sides */
-    col *= 1.0 - 0.34 * exp(-max(hi.y - vFace.y, 0.0) / 0.030);
-    col *= 1.0 - 0.14 * exp(-max(halfSize.x - abs(p.x), 0.0) / 0.016);
+    col *= 1.0 - 0.34 * exp(-max(hi.y - vFace.y, 0.0) / 0.026);
+    col *= 1.0 - 0.18 * exp(-max(in_.x, 0.0) / 0.014);
 
-    /* the polished rim: brightest where it faces the light, top left, and again opposite, bottom right; split a hair into
-       colour, as thick glass does */
-    float key = pow(abs(dot(n, normalize(vec2(-0.62, 0.78)))), 5.0);
-    float corner = smoothstep(0.0, 0.9, abs(p.x) / halfSize.x * abs(p.y) / halfSize.y);
-    float lit = 0.10 + 0.34 * key + 0.30 * corner * key + 0.10 * corner;
-    float w = max(0.0017, fwidth(d) * 0.85);
-    vec3 rim = vec3(line(d, 0.0052, w), line(d, 0.0063, w), line(d, 0.0076, w));
-    col += rim * lit * vec3(0.92, 0.97, 1.0);
-    float within = smoothstep(-0.0015, 0.0015, d);
-    /* inward of the rim the light is blended side by side, never taken from the corner's own slant, which would draw a
-       diagonal seam across each corner */
-    vec2 near = exp(-(halfSize - abs(p)) / 0.020);
-    float sideKey = p.x * p.y < 0.0 ? 1.0 : 0.35; // the lit diagonal: top left and bottom right
-    float soft = sideKey * (near.x * 0.16 + near.y * 0.34) / max(near.x + near.y, 1e-5);
-    col += sky * exp(-max(d, 0.0) / 0.026) * (0.012 + 0.075 * soft) * within; // the light carried inward from the rim
-    col *= mix(0.42, 1.0, within);                                     // outside the rounded corner: the seal's shadow
+    /* the edge of the glass: a fine line of light, clearest along the bottom, where it faces up */
+    float w = max(0.0012, fwidth(d) * 0.8);
+    float x = (d - 0.0035) / w;
+    float low = in_.y < in_.x && p.y < 0.0 ? 1.0 : 0.0;
+    float edge = exp(-x * x) * mix(0.075, 0.17, low);
+    col += vec3(0.78, 0.90, 0.92) * edge;
 
     col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 190.0; // no banding
-    float edge = clamp(rim.g * lit * 2.0, 0.0, 1.0);
-    gl_FragColor = vec4(col, mix(opacity, 1.0, edge * 0.65)); // see-through once apart, but the rim keeps drawing it
+    gl_FragColor = vec4(col, mix(opacity, 1.0, clamp(edge * 3.0, 0.0, 0.5))); // see-through once apart; the edge stays
   }
 `;
 
@@ -424,7 +381,7 @@ const GLASS_FRAG = /* glsl */ `
  * Turns the model's pane into glass (see GLASS_FRAG). Call with the window assembled and unturned: the visible opening is
  * found by looking at it from the front. Returns the per-frame update.
  */
-function liquidGlass(mesh: THREE.Mesh, all: THREE.Mesh[]) {
+function paneGlass(mesh: THREE.Mesh, all: THREE.Mesh[]) {
   const geo = mesh.geometry.clone();
   const pos = geo.attributes.position;
   const face = new Float32Array(pos.count * 2);
@@ -466,14 +423,12 @@ function liquidGlass(mesh: THREE.Mesh, all: THREE.Mesh[]) {
     lo: { value: opening.lo.clone() },
     hi: { value: opening.hi.clone() },
     turn: { value: new THREE.Vector2() },
-    pointer: { value: new THREE.Vector2() },
     opacity: { value: 1 },
   };
   mesh.material = new THREE.ShaderMaterial({ uniforms, vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG, transparent: true, depthWrite: false });
-  return (opacity: number, open: number, turnY: number, turnX: number, pointer: THREE.Vector2) => {
+  return (opacity: number, open: number, turnY: number, turnX: number) => {
     uniforms.opacity.value = opacity;
     uniforms.turn.value.set(turnY, turnX);
-    uniforms.pointer.value.copy(pointer);
     // once apart the whole pane is out in the open, so the rim moves out to its true edges
     uniforms.lo.value.lerpVectors(opening.lo, whole.lo, open);
     uniforms.hi.value.lerpVectors(opening.hi, whole.hi, open);
@@ -682,7 +637,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
   );
 
-  const panes = parts.filter((p) => p.role === "glass").map((p) => liquidGlass(p.mesh, parts.map((q) => q.mesh)));
+  const panes = parts.filter((p) => p.role === "glass").map((p) => paneGlass(p.mesh, parts.map((q) => q.mesh)));
   const joint = sashJoint(
     spin,
     parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
@@ -769,19 +724,6 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
 
   const profiles = parts.filter((p) => p.fam === "frame" && p.role === "profile");
   const aim = new THREE.Vector3();
-  /* the mouse, eased: the glass's glint and reflections follow it (not for visitors who ask for less motion) */
-  const mouse = new THREE.Vector2();
-  const mouseTo = new THREE.Vector2();
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
-    addEventListener(
-      "pointermove",
-      (ev) => {
-        if (!active || ev.pointerType !== "mouse") return;
-        const r = host.getBoundingClientRect();
-        mouseTo.set(clamp(((ev.clientX - r.left) / Math.max(1, r.width)) * 2 - 1, -1, 1), clamp(1 - ((ev.clientY - r.top) / Math.max(1, r.height)) * 2, -1, 1));
-      },
-      { passive: true }
-    );
   function frame() {
     const u = smooth(S.p);
     const open = smooth(clamp(S.p / 0.6, 0, 1));
@@ -802,7 +744,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     spin.rotation.y = lerp(LOOK.yaw0, LOOK.yaw, u) + S.yaw + Math.sin(S.clock * 0.55) * LOOK.sway * S.e;
     spin.rotation.x = lerp(LOOK.pitch0, LOOK.pitch, u) + S.pitch;
     const pane = lerp(lerp(LOOK.glass, LOOK.glassOpen, open), LOOK.glassExplore, S.e);
-    for (const update of panes) update(pane, open, spin.rotation.y - LOOK.yaw0, spin.rotation.x - LOOK.pitch0, mouse);
+    for (const update of panes) update(pane, open, spin.rotation.y - LOOK.yaw0, spin.rotation.x - LOOK.pitch0);
     aim.lerpVectors(centreA, centreB, u);
     let dist = lerp(distA, distB, u) * lerp(1, 1.07, smooth(S.e)); // a little farther once exploring, so the card and the list stay clear
     if (S.fa > 0 && S.focus) {
@@ -860,10 +802,6 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       }
     }
     if (S.e > 0) S.clock += dt;
-    if (mouse.distanceToSquared(mouseTo) > 1e-6) {
-      mouse.lerp(mouseTo, 1 - Math.exp(-5 * dt));
-      dirty = true;
-    }
     const moved = S.p !== last.p || S.e !== last.e || S.fa !== last.fa || S.e > 0 || S.yaw !== drag.yaw || S.pitch !== drag.pitch || hoverMoved;
     if (!moved && !dirty) return;
     dirty = false;
