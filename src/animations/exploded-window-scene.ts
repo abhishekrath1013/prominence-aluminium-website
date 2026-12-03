@@ -205,6 +205,99 @@ function addSoftbox(room: THREE.Scene) {
   room.add(m);
 }
 
+/**
+ * The handle's shadow on the sash. The area lights of this rig cannot cast shadows, so it is made once from the handle itself:
+ * its triangles are flattened onto the face behind it along the direction of the light from above (the farther a point stands
+ * off the face, the farther its shadow falls), then softened. A tighter, fainter copy right under it grounds it on the face.
+ * Call with the window assembled and unturned; the plane it returns goes into `parent`.
+ */
+function handleShadow(parent: THREE.Object3D, handle: THREE.Mesh[], frame: THREE.Mesh[]) {
+  /** how far the shadow moves, per metre a point stands off the face: a little to the right, mostly down */
+  const FALL = { x: 0.34, y: -0.7 };
+  const box = new THREE.Box3();
+  for (const m of handle) box.expandByObject(m);
+  if (box.isEmpty()) return null;
+  /* the face the handle sits on: the front-most frame surface behind it */
+  const ray = new THREE.Raycaster();
+  const hits: number[] = [];
+  for (let i = 1; i < 6; i++)
+    for (let j = 1; j < 10; j++) {
+      ray.set(new THREE.Vector3(lerp(box.min.x, box.max.x, i / 6), lerp(box.min.y, box.max.y, j / 10), box.max.z + 1), new THREE.Vector3(0, 0, -1));
+      const hit = ray.intersectObjects(frame, false)[0];
+      if (hit) hits.push(hit.point.z);
+    }
+  if (!hits.length) return null;
+  const face = Math.max(...hits);
+  const reach = Math.max(0, box.max.z - face);
+  const pad = 0.035;
+  const x0 = box.min.x - pad;
+  const x1 = box.max.x + reach * FALL.x + pad;
+  const y0 = box.min.y + reach * FALL.y - pad;
+  const y1 = box.max.y + pad;
+  const scale = 768 / (y1 - y0); // pixels per metre
+  const W = Math.ceil((x1 - x0) * scale);
+  const H = 768;
+  const canvas = () => Object.assign(document.createElement("canvas"), { width: W, height: H });
+  /** the handle's outline as it lands on the face, `fall` times as far as it stands off it */
+  const silhouette = (fall: number) => {
+    const cv = canvas();
+    const c = cv.getContext("2d")!;
+    c.fillStyle = c.strokeStyle = "#000";
+    c.lineWidth = 1.5; // closes the hairlines between neighbouring triangles
+    const v = new THREE.Vector3();
+    for (const m of handle) {
+      const pos = m.geometry.attributes.position;
+      const index = m.geometry.index;
+      const n = index ? index.count : pos.count;
+      for (let i = 0; i + 2 < n; i += 3) {
+        const pts: [number, number][] = [];
+        let front = false;
+        for (let k = 0; k < 3; k++) {
+          v.fromBufferAttribute(pos, index ? index.getX(i + k) : i + k).applyMatrix4(m.matrixWorld);
+          const h = Math.max(0, v.z - face); // what is sunk into the frame casts nothing
+          if (h > 0.0005) front = true;
+          pts.push([(v.x + h * FALL.x * fall - x0) * scale, (y1 - (v.y + h * FALL.y * fall)) * scale]);
+        }
+        if (!front) continue;
+        c.beginPath();
+        c.moveTo(...pts[0]);
+        c.lineTo(...pts[1]);
+        c.lineTo(...pts[2]);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      }
+    }
+    return cv;
+  };
+  const out = canvas();
+  const c = out.getContext("2d")!;
+  /* blur by way of the canvas's own drop shadow (canvas filters are missing in some browsers): draw the shape far off to the
+     left and keep only its soft shadow */
+  const soft = (shape: HTMLCanvasElement, blur: number, alpha: number) => {
+    c.shadowColor = `rgba(0,0,0,${alpha})`;
+    c.shadowBlur = blur * scale;
+    c.shadowOffsetX = W * 2;
+    c.drawImage(shape, -W * 2, 0);
+  };
+  soft(silhouette(1), 0.013, 0.7); // the cast shadow
+  soft(silhouette(0.18), 0.006, 0.5); // contact: close and tight
+  /* the origin of the plane is the middle of the canvas */
+  const map = new THREE.CanvasTexture(out);
+  map.anisotropy = 4;
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(x1 - x0, y1 - y0),
+    new THREE.MeshBasicMaterial({ map, color: 0x000000, transparent: true, depthWrite: false, toneMapped: false })
+  );
+  mesh.name = "handle-shadow";
+  mesh.renderOrder = 2; // after the frame, which is drawn with the see-through parts
+  mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, face + 0.0008);
+  parent.updateMatrixWorld(true);
+  parent.worldToLocal(mesh.position);
+  parent.add(mesh);
+  return mesh;
+}
+
 function makeMaterial(role: Role, envMap: THREE.Texture) {
   const f = { ...FINISH[role], ...OWN[role] };
   const m = new THREE.MeshPhysicalMaterial({
@@ -397,6 +490,12 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   });
   famCentre.forEach((v, k) => v.divideScalar(famCount.get(k)!));
   pose(0);
+  scene.updateMatrixWorld(true);
+  const shadow = handleShadow(
+    spin,
+    parts.filter((p) => p.fam === "handle" && (p.role === "plastic" || p.role === "powder")).map((p) => p.mesh), // the lever and its plate; the rest of the handle gear is hidden in the sash
+    parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
+  );
 
   const pickables = parts.filter((p) => (SHOWCASE as readonly string[]).includes(p.fam)).map((p) => p.mesh);
   const famOf = new Map<THREE.Object3D, Family>(parts.map((p) => [p.mesh, p.fam as Family]));
@@ -482,6 +581,11 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const aim = new THREE.Vector3();
   function frame() {
     const u = smooth(S.p);
+    // the handle's shadow belongs to the closed window: it goes as soon as the handle starts to leave
+    if (shadow) {
+      shadow.material.opacity = 1 - smooth(clamp(S.p / 0.06, 0, 1));
+      shadow.visible = shadow.material.opacity > 0.001;
+    }
     // turn, dolly, aim
     spin.rotation.y = lerp(LOOK.yaw0, LOOK.yaw, u) + S.yaw + Math.sin(S.clock * 0.55) * LOOK.sway * S.e;
     spin.rotation.x = lerp(LOOK.pitch0, LOOK.pitch, u) + S.pitch;
