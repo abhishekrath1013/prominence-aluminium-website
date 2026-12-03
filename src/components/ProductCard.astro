@@ -15,7 +15,7 @@ const chips = [product.frame[0], product.glazing[0], product.performance[0]].fil
   <div class="pc__media">
     <Image
       src={product.cardImage}
-      alt={`${product.fullTitle} — ${product.headline}`}
+      alt={product.imageAlt ?? `${product.fullTitle} — ${product.headline}`}
       class="pc__img"
       loading="lazy"
       widths={[500, 900, 1400]}

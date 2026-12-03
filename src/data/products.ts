@@ -19,6 +19,8 @@ export interface Product {
   description: string;
   heroImage: ImageMetadata;
   cardImage: ImageMetadata;
+  /** what a stock photograph shows; without it the alt text names the system */
+  imageAlt?: string;
   frame: SpecRow[];
   glazing: SpecRow[];
   sash: SpecRow[];
@@ -174,8 +176,9 @@ export const products: Product[] = [
     headline: "Only the frame face is visible externally.",
     description:
       "A concealed-frame casement system built for a seamless external aesthetic, with a flush handle, multi-point locking and sash heights up to 1.8 metres.",
-    heroImage: images.interiorGlazing,
+    heroImage: images.stockLivio,
     cardImage: images.cardLivio,
+    imageAlt: "A sunlit living room with floor-to-ceiling glazing in slim dark frames, looking out over a distant landscape.",
     frame: [
       { label: "Frame face width", value: "44mm" },
       { label: "Frame depth", value: "48mm / 74mm / 84mm" },
@@ -207,8 +210,9 @@ export const products: Product[] = [
     headline: "A perfect union of minimalist design and robust performance.",
     description:
       "Slim sightlines that maximise natural light while holding structural integrity — suited to contemporary homes and commercial projects built around clean, linear aesthetics.",
-    heroImage: images.darkMetal,
+    heroImage: images.stockRobus30,
     cardImage: images.cardRobus30,
+    imageAlt: "A bright room with slim black-framed glazing and high-level windows, opening onto a lawn by the water.",
     frame: [
       { label: "Frame face width", value: "44mm" },
       { label: "Frame depth", value: "48mm / 74mm / 84mm" },
@@ -240,8 +244,9 @@ export const products: Product[] = [
     headline: "A solid design for windows and doors up to 2.4 metres.",
     description:
       "Visible-frame aesthetics with enhanced sturdiness — a 40mm frame depth, double glazing support up to 28mm, and injection-moulded corner and centre-seal gaskets for improved insulation. Offered as casement windows, casement doors and a fold & slide configuration.",
-    heroImage: images.materialExtrusionMacro,
+    heroImage: images.stockRobus40,
     cardImage: images.cardRobus40,
+    imageAlt: "Tall dark-framed glazed doors with lever handles running along a living room beside a lake.",
     frame: [
       { label: "Frame face width", value: "44mm (65mm on fold & slide)" },
       { label: "Frame depth", value: "48mm / 74mm / 84mm (40mm or 140mm low-threshold on fold & slide)" },

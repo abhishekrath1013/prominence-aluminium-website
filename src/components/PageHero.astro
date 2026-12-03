@@ -6,8 +6,12 @@ import { Image } from "astro:assets";
 
 interface Props {
   eyebrow: string;
-  image: ImageMetadata;
-  imageAlt: string;
+  image?: ImageMetadata;
+  imageAlt?: string;
+  /** several photographs that cross-fade in turn, instead of the single `image` */
+  slides?: { image: ImageMetadata; alt: string; caption: string; position?: string }[];
+  /** how long each of those stays, in milliseconds */
+  interval?: number;
   /** a hero with only a short line can be a bit lower */
   compact?: boolean;
   /** "lg" for long titles (articles): a step smaller than the default "xl" */
@@ -15,13 +19,34 @@ interface Props {
   /** where the photograph is anchored when it is cropped (CSS object-position) */
   position?: string;
 }
-const { eyebrow, image, imageAlt, compact = false, size = "xl", position = "50% 50%" } = Astro.props;
+const { eyebrow, image, imageAlt = "", slides, interval = 3500, compact = false, size = "xl", position = "50% 50%" } = Astro.props;
 const hasCta = Astro.slots.has("cta");
 ---
 
-<section class:list={["ph", compact && "ph--compact"]}>
-  <div class="ph__media" aria-hidden={imageAlt ? undefined : "true"}>
-    <Image src={image} alt={imageAlt} class="ph__img" style={`object-position:${position}`} data-parallax="0.12" fetchpriority="high" widths={[800, 1400, 1920, 2560]} sizes="100vw" quality={82} />
+<section class:list={["ph", compact && "ph--compact", slides && "ph--slides"]} data-slideshow={slides ? interval : undefined}>
+  <div class="ph__media" aria-hidden={imageAlt || slides ? undefined : "true"}>
+    {
+      slides ? (
+        <div class="ph__img ph__stack" data-parallax="0.12">
+          {slides.map((s, i) => (
+            <Image
+              src={s.image}
+              alt={s.alt}
+              class:list={["ph__slide", i === 0 && "is-on"]}
+              style={`object-position:${s.position ?? "50% 50%"}`}
+              data-caption={s.caption}
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchpriority={i === 0 ? "high" : "low"}
+              widths={[800, 1400, 2200]}
+              sizes="100vw"
+              quality={82}
+            />
+          ))}
+        </div>
+      ) : (
+        <Image src={image!} alt={imageAlt} class="ph__img" style={`object-position:${position}`} data-parallax="0.12" fetchpriority="high" widths={[800, 1400, 1920, 2560]} sizes="100vw" quality={82} />
+      )
+    }
   </div>
   <div class="ph__shade" aria-hidden="true"></div>
 
@@ -39,6 +64,18 @@ const hasCta = Astro.slots.has("cta");
       )
     }
   </div>
+  {
+    slides && (
+      <div class="ph__pager">
+        <p class="ph__caption" data-slide-caption>{slides[0].caption}</p>
+        <div class="ph__dots">
+          {slides.map((s, i) => (
+            <button type="button" class:list={["ph__dot", i === 0 && "is-on"]} aria-label={`Show photograph: ${s.caption}`} aria-current={i === 0 ? "true" : undefined} />
+          ))}
+        </div>
+      </div>
+    )
+  }
 </section>
 
 <style is:global>
@@ -101,4 +138,135 @@ const hasCta = Astro.slots.has("cta");
     flex-wrap: wrap;
     gap: 0.9rem;
   }
+  /* a set of photographs in place of one */
+  .ph__stack {
+    position: relative;
+  }
+  .ph__slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.07);
+    transition: opacity 1.1s ease, transform 0s linear 1.1s;
+  }
+  .ph__slide.is-on {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 1.1s ease, transform 6s linear; /* a slow pull back while it is on screen */
+  }
+  /* factory interiors are bright, so the shade is a step deeper to keep the copy legible */
+  .ph--slides .ph__shade {
+    background:
+      linear-gradient(180deg, rgb(8 10 12 / 0.74) 0%, rgb(8 10 12 / 0.36) 28%, rgb(8 10 12 / 0.5) 62%, rgb(8 10 12 / 0.93) 100%),
+      linear-gradient(90deg, rgb(8 10 12 / 0.74) 0%, rgb(8 10 12 / 0.4) 55%, rgb(8 10 12 / 0.1) 100%);
+  }
+  .ph__pager {
+    position: absolute;
+    right: clamp(1.25rem, 6vw, 7.5rem);
+    bottom: clamp(1.4rem, 4svh, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+  .ph__caption {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.78);
+  }
+  .ph__dots {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .ph__dot {
+    position: relative;
+    width: 2.25rem;
+    height: 1.25rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .ph__dot::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgb(255 255 255 / 0.3);
+    transition: background-color 0.3s ease, height 0.3s ease;
+  }
+  .ph__dot:hover::before {
+    background: rgb(255 255 255 / 0.7);
+  }
+  .ph__dot.is-on::before {
+    height: 2px;
+    background: #fff;
+  }
+  @media (max-width: 800px) {
+    .ph--slides .ph__copy {
+      bottom: 5.5rem;
+    }
+    .ph__pager {
+      left: clamp(1.25rem, 6vw, 7.5rem);
+      right: auto;
+      align-items: flex-start;
+    }
+  }
+  .ph__quote {
+    margin: 0;
+    padding-left: 1.4rem;
+    border-left: 1px solid rgb(255 255 255 / 0.55);
+    font-family: var(--font-poppins);
+    font-weight: 200;
+    font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+    line-height: 1.5;
+    color: #fff;
+  }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-slideshow]").forEach((hero) => {
+    const slides = [...hero.querySelectorAll<HTMLImageElement>(".ph__slide")];
+    const dots = [...hero.querySelectorAll<HTMLButtonElement>(".ph__dot")];
+    const caption = hero.querySelector<HTMLElement>("[data-slide-caption]");
+    const delay = Number(hero.dataset.slideshow) || 3500;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let at = 0;
+    let timer = 0;
+    const show = (i: number) => {
+      at = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => s.classList.toggle("is-on", n === at));
+      dots.forEach((d, n) => {
+        d.classList.toggle("is-on", n === at);
+        if (n === at) d.setAttribute("aria-current", "true");
+        else d.removeAttribute("aria-current");
+      });
+      if (caption) caption.textContent = slides[at].dataset.caption ?? "";
+    };
+    // wait for the next photograph before fading to it, so a slow connection never shows an empty frame
+    const queue = () => {
+      clearTimeout(timer);
+      if (still || slides.length < 2) return;
+      timer = window.setTimeout(async () => {
+        const next = slides[(at + 1) % slides.length];
+        next.loading = "eager";
+        await next.decode().catch(() => {});
+        if (!document.hidden) show(at + 1);
+        queue();
+      }, delay);
+    };
+    dots.forEach((d, i) =>
+      d.addEventListener("click", () => {
+        show(i);
+        queue();
+      })
+    );
+    queue();
+  });
+</script>

@@ -25,7 +25,7 @@ const headline = [product.frame[0], product.glazing[0], product.sash[1] ?? produ
 <PageHero
   eyebrow={product.family === "sliding" ? "Sliding System" : "Casement System"}
   image={product.heroImage}
-  imageAlt={`${product.fullTitle} — ${product.headline}`}
+  imageAlt={product.imageAlt ?? `${product.fullTitle} — ${product.headline}`}
 >
   {product.name}
   <Fragment slot="description">{product.headline}</Fragment>
@@ -61,7 +61,7 @@ const headline = [product.frame[0], product.glazing[0], product.sash[1] ?? produ
 <section class="pd__band">
   <Image
     src={product.heroImage}
-    alt={`${product.fullTitle} in situ.`}
+    alt={product.imageAlt ?? `${product.fullTitle} in situ.`}
     class="pd__bandimg"
     data-parallax="0.16"
     loading="lazy"

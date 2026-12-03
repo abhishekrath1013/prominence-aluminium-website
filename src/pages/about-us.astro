@@ -5,7 +5,16 @@ import PageHero from "../components/PageHero.astro";
 import StudioInvite from "../components/StudioInvite.astro";
 import { images } from "../assets/images";
 import factory from "../assets/home/factory.jpg";
-import { company, sisterBrands, engineeringStats } from "../data/company";
+import { sisterBrands, engineeringStats } from "../data/company";
+
+// the Coimbatore facility, one photograph at a time
+const factorySlides = [
+  { image: images.factoryShopFloor, caption: "The extrusion hall", alt: "Rows of extrusion lines on the shop floor of the Coimbatore factory.", position: "50% 60%" },
+  { image: images.factoryDie, caption: "Profile extrusion", alt: "A white profile leaving the extrusion die, fed by cooling and vacuum lines.", position: "55% 45%" },
+  { image: images.factoryMixing, caption: "The mixing plant", alt: "The automated mixing plant, with its vessels, hoppers and steel stairway.", position: "50% 55%" },
+  { image: images.factoryToolRoom, caption: "The tool room", alt: "Two tooling specialists inspecting and servicing extrusion dies.", position: "50% 22%" },
+  { image: images.factoryTesting, caption: "Quality testing", alt: "Gloved hands measuring a profile section on an optical measuring instrument.", position: "50% 55%" },
+];
 
 const values = [
   { title: "Sustainability", body: "Naturally corrosion-resistant, 100% recyclable virgin aluminium." },
@@ -21,11 +30,12 @@ const values = [
   path="/about-us/"
   ogImage="/media/villa.jpeg"
 >
-  <PageHero eyebrow="About us" image={images.skyline} imageAlt="The Mumbai skyline seen across the water: the world a window frames." position="50% 55%">
+  <PageHero eyebrow="About us" slides={factorySlides} interval={3500}>
     Precision, by design.
     <Fragment slot="description">
-      Prominance engineers aluminium window, door and facade systems that combine durability, strength and a slim,
-      minimal sightline — to deepen the connection between a home and the world outside it.
+      <blockquote class="ph__quote">
+        “The finest window is decided long before it reaches your wall: in the blend, in the die, and in the hands that check it.”
+      </blockquote>
     </Fragment>
     <Fragment slot="cta">
       <a href="/products/" class="btn-pg">Explore products</a>
@@ -96,9 +106,11 @@ const values = [
     <div class="ab__shade ab__shade--factory" aria-hidden="true"></div>
     <div class="container-frame relative">
       <p class="label-eyebrow text-champagne" data-reveal="fade">Crafted in Coimbatore</p>
-      <h2 class="display-lg ab__title" data-split>Manufactured by {company.legalName}.</h2>
+      <h2 class="display-lg ab__title" data-split>Where every great view begins.</h2>
       <p class="ab__text" data-reveal="up">
-        Every Prominance system is made at our facility in Coimbatore, Tamil Nadu — {company.addressLine1} {company.addressLine2}.
+        Every Prominance system is made at our facility in Coimbatore, Tamil Nadu. Here extrusion, tooling and quality
+        testing work side by side, so each profile is shaped with patience, measured with rigour and proven long before
+        it frames your horizon.
       </p>
     </div>
   </section>

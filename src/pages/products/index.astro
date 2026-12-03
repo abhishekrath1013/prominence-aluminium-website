@@ -17,10 +17,10 @@ const families = [
   { n: "02", id: "casement", fam: productFamilies.casement, count: casement.length },
 ];
 const more = [
-  { href: "/projects/", title: "Residences", text: "Prominance systems in real architectural settings." },
-  { href: "/architects/", title: "Architects", text: "Specifications, details and support for design teams." },
-  { href: "/fabricators/", title: "Fabricators", text: "Partner with us to fabricate and install the systems." },
-  { href: "/facade-sky-lights/", title: "Facade & skylights", text: "Structural glazing and skylights beyond the window." },
+  { topic: "residences", title: "Residences", text: "Prominance systems in real architectural settings." },
+  { topic: "architects", title: "Architects", text: "Specifications, details and support for design teams." },
+  { topic: "fabricators", title: "Fabricators", text: "Partner with us to fabricate and install the systems." },
+  { topic: "facade", title: "Facade & skylights", text: "Structural glazing and skylights beyond the window." },
 ];
 ---
 
@@ -35,10 +35,6 @@ const more = [
     <Fragment slot="description">
       Sliding and casement systems built to the same standard of precision — from residential windows to panoramic,
       all-around concealed glazing.
-    </Fragment>
-    <Fragment slot="cta">
-      <a href="#sliding" class="btn-pg">Sliding systems</a>
-      <a href="#casement" class="btn-pg btn-pg--ghost">Casement systems</a>
     </Fragment>
   </PageHero>
 
@@ -60,18 +56,18 @@ const more = [
     </div>
   </section>
 
-  <section id="sliding" class="pp pp--alt">
+  <section id="sliding" class="pp pp--black">
     <div class="container-frame" data-reveal-group>
-      <p class="label-eyebrow text-champagne" data-reveal="fade">01 — Sliding</p>
+      <p class="label-eyebrow text-champagne" data-reveal="fade">Sliding</p>
       <h2 class="display-lg pp__title" data-split>Panoramic openings that disappear.</h2>
       <p class="pp__sub" data-reveal="up">{productFamilies.sliding.description}</p>
     </div>
     <div class="container-frame mt-16"><ProductList products={sliding} /></div>
   </section>
 
-  <section id="casement" class="pp pp--dark">
+  <section id="casement" class="pp pp--black pp--black-low">
     <div class="container-frame" data-reveal-group>
-      <p class="label-eyebrow text-champagne" data-reveal="fade">02 — Casement</p>
+      <p class="label-eyebrow text-champagne" data-reveal="fade">Casement</p>
       <h2 class="display-lg pp__title" data-split>Precision-hinged, airtight, quiet.</h2>
       <p class="pp__sub" data-reveal="up">{productFamilies.casement.description}</p>
     </div>
@@ -80,7 +76,7 @@ const more = [
 
   <section id="finishes" class="pp pp--alt">
     <div class="container-frame" data-reveal-group>
-      <p class="label-eyebrow text-champagne" data-reveal="fade">03 — Finishes</p>
+      <p class="label-eyebrow text-champagne" data-reveal="fade">Finishes</p>
       <h2 class="display-lg pp__title" data-split>Choose the colour of your light.</h2>
       <p class="pp__sub" data-reveal="up">
         Over 100 anodised, powder-coated and metallic finishes are available across every system. Swatches shown are
@@ -88,7 +84,7 @@ const more = [
       </p>
     </div>
 
-    <div class="container-frame mt-16 grid gap-6">
+    <div class="container-frame mt-16 grid grid-cols-1 gap-6 lg:grid-cols-2">
       {
         tiers.map((tier) => (
           <div class="pg-glass pp__tier" data-reveal="up">
@@ -118,10 +114,10 @@ const more = [
       <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {
           more.map((m) => (
-            <a href={m.href} class="pp__more pg-glass" data-reveal="up">
+            <a href={`/contact-us/?topic=${m.topic}#lead`} class="pp__more pg-glass" data-reveal="up">
               <h3>{m.title}</h3>
               <p>{m.text}</p>
-              <span class="label-eyebrow text-champagne">Explore →</span>
+              <span class="label-eyebrow text-champagne">Enquire →</span>
             </a>
           ))
         }
@@ -141,6 +137,17 @@ const more = [
   }
   .pp--alt {
     background: var(--pg-texture);
+  }
+  /* the two system ranges sit on plain black with a soft grey light falling across it */
+  .pp--black {
+    background:
+      radial-gradient(120% 55% at 50% 0%, rgb(150 154 162 / 0.17), transparent 70%),
+      linear-gradient(180deg, #0f0f11 0%, #0a0a0b 55%, #070708 100%);
+  }
+  .pp--black-low {
+    background:
+      radial-gradient(90% 45% at 85% 12%, rgb(150 154 162 / 0.13), transparent 70%),
+      linear-gradient(180deg, #070708 0%, #0b0b0d 50%, #121214 100%);
   }
   .pp__title {
     margin-top: 1.2rem;
@@ -183,10 +190,9 @@ const more = [
   }
   .pp__tierhead {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.6rem 2rem;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-height: 7.4rem; /* so the swatch rows of two neighbouring ranges start level */
     padding-bottom: 1.4rem;
     border-bottom: 1px solid rgb(255 255 255 / 0.1);
   }
@@ -207,8 +213,13 @@ const more = [
     margin: 1.8rem 0 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.6rem 1rem;
+  }
+  @media (min-width: 640px) {
+    .pp__swatches {
+      grid-template-columns: repeat(5, minmax(0, 1fr)); /* each range has five finishes: one full row */
+    }
   }
   .pp__swatch {
     display: block;

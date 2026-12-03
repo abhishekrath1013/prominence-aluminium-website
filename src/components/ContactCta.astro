@@ -183,6 +183,7 @@ const {
   }
 
   .cta-card {
+    scroll-margin-top: 96px; /* clears the top bar when a link lands on the form */
     position: absolute;
     left: 754px;
     top: 75px;
@@ -362,14 +363,20 @@ const {
     const form = cta.querySelector<HTMLFormElement>("#lead");
     const ok = cta.querySelector<HTMLElement>(".cta-card__ok");
     const phone = form ? watchMobile(form.querySelector<HTMLInputElement>('input[name="phone"]')!) : null;
+    // a link such as /contact-us/?topic=architects#lead says what the visitor was reading about
+    const topics: Record<string, string> = { residences: "Residences", architects: "Architects", fabricators: "Fabricators", facade: "Facade & skylights" };
+    const key = new URLSearchParams(location.search).get("topic") ?? "";
+    const topic = Object.hasOwn(topics, key) ? topics[key] : "";
+    const sub = cta.querySelector<HTMLElement>(".cta-card__sub");
+    if (topic && sub) sub.textContent = `Enquiry: ${topic}`;
     form?.addEventListener("submit", (e) => {
       e.preventDefault();
       if (!form.reportValidity()) return;
       const d = new FormData(form);
       const to = form.dataset.endpointEmail ?? "enquiry@uniframe.com";
-      const subject = encodeURIComponent(`Callback request — ${d.get("name") ?? "Website"}`);
+      const subject = encodeURIComponent(`Callback request${topic ? ` (${topic})` : ""} — ${d.get("name") ?? "Website"}`);
       const body = encodeURIComponent(
-        `Name: ${d.get("name")}\nMobile: ${phone?.clean()}\nEmail: ${d.get("email") || "-"}\nCity: ${d.get("city") || "-"}\nInterested in: ${d.get("interest") || "-"}`
+        `Name: ${d.get("name")}\nMobile: ${phone?.clean()}\nEmail: ${d.get("email") || "-"}\nCity: ${d.get("city") || "-"}\nInterested in: ${d.get("interest") || "-"}${topic ? `\nEnquiry about: ${topic}` : ""}`
       );
       window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
       if (ok) ok.hidden = false;

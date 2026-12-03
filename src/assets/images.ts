@@ -23,9 +23,19 @@ import cardGraf26 from "./inner/card-graf-26.jpg";
 import cardGraf32 from "./inner/card-graf-32.jpg";
 import cardGraf45 from "./inner/card-graf-45.jpg";
 import cardGraf73 from "./inner/card-graf-73.jpg";
-import cardLivio from "./inner/card-livio.jpg";
-import cardRobus30 from "./inner/card-robus-30.jpg";
-import cardRobus40 from "./inner/card-robus-40.jpg";
+// stock photography for the casement systems (see inner/stock/CREDITS.md)
+import stockLivio from "./inner/stock/livio.jpg";
+import cardLivio from "./inner/stock/livio-card.jpg";
+import stockRobus30 from "./inner/stock/robus-30.jpg";
+import cardRobus30 from "./inner/stock/robus-30-card.jpg";
+import stockRobus40 from "./inner/stock/robus-40.jpg";
+import cardRobus40 from "./inner/stock/robus-40-card.jpg";
+// the Coimbatore factory (see inner/factory/CREDITS.md)
+import factoryShopFloor from "./inner/factory/shop-floor.jpg";
+import factoryDie from "./inner/factory/extrusion-die.jpg";
+import factoryMixing from "./inner/factory/mixing-plant.jpg";
+import factoryToolRoom from "./inner/factory/tool-room.jpg";
+import factoryTesting from "./inner/factory/testing-lab.jpg";
 import projInterior from "./inner/proj-interior.jpg";
 import projCourtyard from "./inner/proj-courtyard.jpg";
 import projCorner from "./inner/proj-corner.jpg";
@@ -59,6 +69,14 @@ export const images = {
   cardLivio,
   cardRobus30,
   cardRobus40,
+  stockLivio,
+  stockRobus30,
+  stockRobus40,
+  factoryShopFloor,
+  factoryDie,
+  factoryMixing,
+  factoryToolRoom,
+  factoryTesting,
   projInterior,
   projCourtyard,
   projCorner,
