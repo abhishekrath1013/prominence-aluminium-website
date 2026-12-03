@@ -61,12 +61,12 @@ function init() {
   gsap.set("[data-hm='hp-factory'] img", { scale: 1.3, transformOrigin: "50% 60%" });
   gsap.set(hm("hp-bg"), { scale: 1.12 });
 
-  // the lockup is an SVG: x / y are in its own 538 x 248 units
-  gsap.set(hm("hd-21"), { opacity: 0, y: 90 });
+  // the lockup is an SVG: x / y are in its own 382.67 x 101.18 units
+  gsap.set(hm("hd-21"), { opacity: 0, y: 64 });
   gsap.set(hm("hd-dash"), { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" });
-  gsap.set(hm("hd-day"), { opacity: 0, x: -60 });
+  gsap.set(hm("hd-day"), { opacity: 0, x: -43 });
   // DELIVERY starts spread wide around its centre and draws in (the old letter-spacing tighten)
-  gsap.set(hm("hd-delivery"), { opacity: 0, x: (i: number) => (i - 3.5) * 34 });
+  gsap.set(hm("hd-delivery"), { opacity: 0, x: (i: number) => (i - 3.5) * 24 });
   gsap.set(hm("hd-copy"), { opacity: 0, y: 34 });
   gsap.set(hm("hd-bg"), { scale: 1.12 });
 
@@ -124,7 +124,7 @@ function init() {
       .to("[data-hm='hp-factory'] img", { scale: 1, duration: 2.8, ease: "power3.out" }, 0.55);
   });
 
-  /* ---------------- 21-day delivery ---------------- */
+  /* ---------------- 21-days delivery ---------------- */
   reveal($$<HTMLElement>(".hd")[0], (tl) => {
     tl.to(hm("hd-bg"), { scale: 1, duration: 2.6, ease: "power3.out" }, 0)
       .to(hm("hd-21"), { opacity: 1, y: 0, duration: 1.7, stagger: 0.08 }, 0.1)
