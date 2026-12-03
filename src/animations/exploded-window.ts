@@ -67,6 +67,7 @@ export function mountExplodedWindow(root: HTMLElement) {
         sc.setActive(visible && !document.hidden);
         sc.onHover(hover);
         sc.onPick((id) => pick(id === S.pick ? null : id));
+        sc.onZoom((zoomed) => (root.dataset.zoom = zoomed ? "on" : ""));
         root.dataset.three = "ready";
         return sc;
       })
@@ -164,6 +165,7 @@ export function mountExplodedWindow(root: HTMLElement) {
     state(S.p >= READY_AT ? "ready" : "scroll");
   }
   $("[data-xw-back]").addEventListener("click", endExplore);
+  $("[data-xw-unzoom]").addEventListener("click", () => scene?.resetZoom());
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !S.explore) return;
     if (S.pick) pick(null);

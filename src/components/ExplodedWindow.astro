@@ -33,6 +33,7 @@ const STEPS = 5;
 
     <!-- scroll: five steps to the full explode -->
     <div class="xw-steps" data-xw-steps aria-hidden="true">
+      <p class="xw-pinch label-eyebrow">Pinch to zoom</p>
       <p class="label-eyebrow text-ivory/80">Scroll to explode</p>
       <ol>
         {Array.from({ length: STEPS }, () => <li><i data-xw-pip></i></li>)}
@@ -88,6 +89,9 @@ const STEPS = 5;
         ))
       }
     </ol>
+
+    <!-- touch: appears once the window has been pinched closer -->
+    <button type="button" class="xw-unzoom label-eyebrow" data-xw-unzoom>Reset zoom</button>
 
     <button type="button" class="xw-back label-eyebrow" data-xw-back>
       <svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M18 5H2M6 1L2 5l4 4" stroke="currentColor" stroke-width="1"></path></svg>
@@ -342,6 +346,31 @@ const STEPS = 5;
     pointer-events: none;
   }
 
+  /* pinch zoom (touch screens) */
+  .xw-pinch {
+    display: none;
+    color: rgb(241 236 226 / 0.5);
+  }
+  @media (pointer: coarse) {
+    .xw[data-three="ready"] .xw-pinch {
+      display: block;
+    }
+  }
+  .xw-unzoom {
+    position: absolute;
+    z-index: 6;
+    right: var(--gutter);
+    top: clamp(5.25rem, 11svh, 6.5rem);
+    display: none;
+    padding: 0.7rem 1rem;
+    border: 1px solid rgb(255 255 255 / 0.8);
+    background: rgb(20 20 20 / 0.65);
+    color: #fff;
+  }
+  .xw[data-zoom="on"] .xw-unzoom {
+    display: block;
+  }
+
   /* what shows in each state */
   .xw[data-state="ready"] .xw-steps,
   .xw[data-state="explore"] .xw-steps,
@@ -381,6 +410,13 @@ const STEPS = 5;
       visibility: visible;
       transition-delay: 0.9s;
     }
+  }
+  /* the close-up covers the introduction */
+  .xw[data-zoom="on"] .xw-copy {
+    opacity: 0;
+  }
+  .xw[data-zoom="on"] .xw-pinch {
+    visibility: hidden;
   }
   /* without 3D there is nothing to explode: just the photo and the introduction */
   .xw[data-three="off"] .xw-steps {

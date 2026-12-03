@@ -66,6 +66,10 @@ export interface ExplodedScene {
   rotateBy(dx: number, dy: number): void;
   /** back to the starting angle, by the short way round (after any number of turns) */
   resetTurn(): void;
+  /** ease a pinched-in view back to the whole picture */
+  resetZoom(): void;
+  /** told when the view becomes zoomed in by a pinch, and when it no longer is */
+  onZoom(cb: (zoomed: boolean) => void): void;
   /** a component hovered from outside the canvas (the list), or null */
   setHover(id: Family | null): void;
   /** what is under the pointer (component hover / click), or null */
@@ -653,6 +657,21 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const tint = new THREE.Color();
   const drag = { yaw: 0, pitch: 0, vel: 0 };
   let dragging = false;
+  /* pinch zoom (touch): the view is a window onto the full picture, `z` times closer, its top left corner at x, y in screen
+     pixels. It is only a crop of the same camera, drawn afresh, so it stays sharp. `at` is the scroll it was made at. */
+  const zoom = { z: 1, x: 0, y: 0, at: 0, home: false, told: false };
+  let pinch: { d: number; z: number; px: number; py: number } | null = null;
+  let zoomCb: (zoomed: boolean) => void = () => {};
+  function tellZoom() {
+    const on = zoom.z > 1.02 && !zoom.home;
+    if (on !== zoom.told) zoomCb((zoom.told = on));
+  }
+  function resetZoom() {
+    if (zoom.z === 1) return;
+    zoom.home = true;
+    tellZoom();
+    dirty = true;
+  }
   /** back to the start angle by the short way: whole turns are dropped first, so it never unwinds the long way */
   function resetTurn() {
     const k = Math.round(drag.yaw / (Math.PI * 2)) * Math.PI * 2;
@@ -661,6 +680,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     drag.yaw = 0;
     drag.pitch = 0;
     drag.vel = 0;
+    resetZoom();
     dirty = true;
   }
   /** where the camera looks while a component is picked; glides from one to the next */
@@ -691,6 +711,8 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     // the window should fill the part of the screen the copy leaves free
     distA = fitDist(sizeA, wide() ? 0.4 : 0.8, wide() ? 0.66 : 0.46);
     distB = fitDist(sizeB, wide() ? 0.5 : 0.92, wide() ? 0.74 : 0.46);
+    Object.assign(zoom, { z: 1, x: 0, y: 0, home: false });
+    tellZoom();
     dirty = true;
   }
 
@@ -763,7 +785,8 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     const sx = wide() ? lerp(0.03, 0, e) * W : 0;
     // phones: below the intro text while scrolling, then up and clear of the card and the chips
     const sy = wide() ? 0.015 * H : lerp(-0.1, 0.13, e) * H;
-    if (sx || sy) camera.setViewOffset(W, H, -sx, sy, W, H);
+    if (zoom.z > 1.0001) camera.setViewOffset(W, H, zoom.x - sx, zoom.y + sy, W / zoom.z, H / zoom.z);
+    else if (sx || sy) camera.setViewOffset(W, H, -sx, sy, W, H);
     else camera.clearViewOffset();
   }
 
@@ -788,6 +811,15 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       drag.vel *= Math.exp(-2.6 * dt);
       dirty = true;
     } else if (!dragging) drag.vel = 0;
+    // scrolling on leaves the close-up behind
+    if (zoom.z > 1 && !pinch && Math.abs(S.pTarget - zoom.at) > 0.03) resetZoom();
+    if (zoom.home) {
+      zoom.z = damp(zoom.z, 1, 10, dt);
+      zoom.x = damp(zoom.x, 0, 10, dt);
+      zoom.y = damp(zoom.y, 0, 10, dt);
+      zoom.home = zoom.z !== 1 || zoom.x !== 0 || zoom.y !== 0;
+      dirty = true;
+    }
     // folding the window back up puts the turn back too
     if (S.pTarget < 0.9 && (drag.yaw !== 0 || drag.pitch !== 0)) resetTurn();
     S.yaw = damp(S.yaw, drag.yaw, 14, dt);
@@ -850,7 +882,31 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   let lx = 0;
   let ly = 0;
   let lt = 0;
+  /* two fingers: pinch to zoom, and move them to look around. Until every finger has lifted after a pinch, nothing else
+     happens, so letting go never turns the window or picks a part */
+  const fingers = new Map<number, { x: number; y: number }>();
+  let settling = false;
+  /** the two fingers' spread, and the point between them within the canvas */
+  function grip() {
+    const [a, b] = [...fingers.values()];
+    const r = canvas.getBoundingClientRect();
+    return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top };
+  }
   canvas.addEventListener("pointerdown", (ev) => {
+    if (ev.pointerType === "touch") {
+      fingers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (fingers.size === 2) {
+        pointer = -1;
+        dragging = false;
+        drag.vel = 0;
+        canvas.classList.remove("is-drag");
+        const g = grip();
+        zoom.home = false;
+        zoom.at = S.pTarget;
+        pinch = { d: g.d, z: zoom.z, px: zoom.x + g.x / zoom.z, py: zoom.y + g.y / zoom.z }; // the spot under the fingers
+      }
+      if (settling || fingers.size > 1) return;
+    }
     pointer = ev.pointerId;
     moved = 0;
     lx = ev.clientX;
@@ -859,6 +915,18 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     drag.vel = 0;
   });
   canvas.addEventListener("pointermove", (ev) => {
+    if (fingers.has(ev.pointerId)) {
+      fingers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pinch) {
+        const g = grip();
+        zoom.z = clamp((pinch.z * g.d) / pinch.d, 1, 4);
+        zoom.x = clamp(pinch.px - g.x / zoom.z, 0, W - W / zoom.z); // never past the edges of the picture
+        zoom.y = clamp(pinch.py - g.y / zoom.z, 0, H - H / zoom.z);
+        dirty = true;
+        tellZoom();
+        return;
+      }
+    }
     if (ev.pointerId === pointer && ev.buttons) {
       const dx = ev.clientX - lx;
       const dy = ev.clientY - ly;
@@ -885,6 +953,15 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     }
   });
   const end = (ev: PointerEvent) => {
+    if (fingers.delete(ev.pointerId) && (pinch || settling)) {
+      if (pinch && fingers.size < 2) {
+        pinch = null;
+        settling = true;
+        if (zoom.z < 1.08) resetZoom(); // barely zoomed: snap back
+      }
+      if (!fingers.size) settling = false;
+      return;
+    }
     if (ev.pointerId !== pointer) return;
     pointer = -1;
     const wasDragging = dragging;
@@ -895,6 +972,11 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   };
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", end);
+  /* two fingers belong to the window: keep the browser from scrolling or zooming the page with them */
+  const hold = (ev: Event) => {
+    if ((ev as TouchEvent).touches?.length !== 1 && ev.cancelable) ev.preventDefault();
+  };
+  for (const type of ["touchstart", "touchmove", "gesturestart"]) canvas.addEventListener(type, hold, { passive: false });
   canvas.addEventListener("pointerleave", () => {
     hoverFrom(null);
     hoverCb(null, 0, 0);
@@ -917,6 +999,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       dirty = true;
     },
     setFocus(id) {
+      if (id !== S.want) resetZoom(); // the camera goes to the part
       if (id && !S.focus) focusPos.copy(famCentre.get(id) ?? centreB); // first pick: look straight there
       S.want = id;
       if (id) S.focus = id;
@@ -933,6 +1016,10 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       dirty = true;
     },
     resetTurn,
+    resetZoom,
+    onZoom(cb) {
+      zoomCb = cb;
+    },
     setHover(id) {
       hoverFrom(id);
     },
