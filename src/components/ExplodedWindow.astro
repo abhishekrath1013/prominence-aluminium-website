@@ -115,8 +115,8 @@ const STEPS = 5;
     min-height: 560px;
   }
 
-  /* ---------- atmosphere: the backdrop of the window's own studio render, a soft neutral grey glow low behind the product that
-     falls away to near black in the corners. No colour in it, so the product's own finish is what you see ---------- */
+  /* ---------- atmosphere: a studio black, a shade lighter behind the product, like a product page. A soft spotlight falls from
+     above and the floor is a touch darker; there is no colour in it, so the product's own finish is what you see ---------- */
   .xw {
     --xw-ink: #f4f2ee;
     background: #0f0f11;
@@ -130,16 +130,15 @@ const STEPS = 5;
     inset: 0;
     z-index: 0;
     background:
-      radial-gradient(ellipse 87% 135% at 52% 66%, rgb(77 77 77) 0%, rgb(69 69 69) 12.5%, rgb(61 61 61) 25%, rgb(52 52 52) 37.5%,
-        rgb(42 42 42) 50%, rgb(33 33 33) 62.5%, rgb(26 26 26) 75%, rgb(18 18 18) 87.5%, rgb(10 10 10) 100%),
-      #0a0a0a;
+      radial-gradient(ellipse 30% 62% at 50% -6%, rgba(255, 255, 255, 0.075), transparent 72%),
+      radial-gradient(ellipse 58% 74% at 50% 46%, #2a2b2f 0%, #1d1e21 46%, #141416 78%, #0f0f11 100%),
+      #0f0f11;
   }
-  /* the top and bottom edges ease into the dark of the sections around it */
   .xw-bg::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgb(15 15 17 / 0.9) 0%, transparent 9%, transparent 86%, rgb(15 15 17 / 0.92) 100%);
+    background: linear-gradient(180deg, transparent 62%, rgba(0, 0, 0, 0.32) 100%);
   }
 
   /* ---------- the window ---------- */

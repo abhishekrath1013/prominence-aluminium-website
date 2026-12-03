@@ -31,8 +31,9 @@ export type Family = (typeof SHOWCASE)[number];
 const LOOK = {
   frameOpacity: 0.6, // profiles while exploring ("a little bit" less than solid)
   frameOpacityFocus: 0.34, // ... and while one component is picked
-  glass: 0.07, // clear: the backdrop's glow shows through as the flat grey of the studio render
-  glassExplore: 0.14,
+  glass: 1, // closed, the pane carries its own flat grey (GLASS_SHADE), whatever is behind it
+  glassOpen: 0.4, // ... and turns see-through as the window comes apart
+  glassExplore: 0.2,
   glow: 0.1, // a little emissive on the green (picked or hovered) fitting, so it stays lively
   lift: 0.3, // metres the fittings come toward the viewer
   spread: 0.18, // fittings move this fraction farther from the window's centre
@@ -109,7 +110,7 @@ const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number;
   alu: { env: 1.8 },
   steel: { env: 1.8 },
   black: { env: 1.5 },
-  glass: { color: "#050c0b", roughness: 0.03, env: 0, specular: 0 },
+  glass: { color: "#000000", roughness: 0.03, env: 0, specular: 0 },
 };
 
 /**
@@ -323,6 +324,62 @@ function sashJoint(parent: THREE.Object3D, frame: THREE.Mesh[]) {
   return group;
 }
 
+/**
+ * The colour of the closed pane, as in the studio render: a flat grey that is a touch darker and cooler at the top. Each row
+ * is [how far down the pane, red offset, then the grey at 2%, 25%, 50%, 75% and 98% across].
+ */
+const GLASS_SHADE = [
+  [0, -4, 51, 52, 52, 51, 51],
+  [0.15, -2, 53, 54, 54, 53, 52],
+  [0.3, -2, 56, 57, 57, 56, 55],
+  [0.45, -2, 59, 60, 60, 60, 58],
+  [0.6, -2, 62, 63, 63, 62, 61],
+  [0.7, -1, 62, 64, 65, 63, 61],
+  [0.82, 0, 62, 65, 66, 63, 61],
+  [0.92, 0, 62, 64, 65, 63, 60],
+  [1, 0, 61, 62, 63, 61, 60],
+];
+
+/** Paints GLASS_SHADE onto the pane. The model carries no texture coordinates, so they are laid flat across its front,
+    with the window assembled and unturned. */
+function shadeGlass(mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>) {
+  const geo = mesh.geometry.clone();
+  const pos = geo.attributes.position;
+  const box = new THREE.Box3().setFromObject(mesh);
+  const uv = new Float32Array(pos.count * 2);
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+    uv[i * 2] = (v.x - box.min.x) / (box.max.x - box.min.x);
+    uv[i * 2 + 1] = (v.y - box.min.y) / (box.max.y - box.min.y);
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  mesh.geometry = geo;
+  const cv = Object.assign(document.createElement("canvas"), { width: 64, height: 256 });
+  const c = cv.getContext("2d")!;
+  for (let y = 0; y < cv.height; y++) {
+    const t = y / (cv.height - 1);
+    const n = Math.max(1, GLASS_SHADE.findIndex((r) => r[0] >= t));
+    const [a, b] = [GLASS_SHADE[n - 1], GLASS_SHADE[n]];
+    const k = clamp((t - a[0]) / (b[0] - a[0]), 0, 1);
+    const row = c.createLinearGradient(0, 0, cv.width, 0);
+    [0.02, 0.25, 0.5, 0.75, 0.98].forEach((x, i) => {
+      const grey = lerp(a[i + 2], b[i + 2], k);
+      row.addColorStop(x, `rgb(${grey + lerp(a[1], b[1], k)} ${grey} ${grey})`);
+    });
+    c.fillStyle = row;
+    c.fillRect(0, y, cv.width, 1);
+  }
+  const map = new THREE.CanvasTexture(cv);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const m = mesh.material;
+  m.emissive.set(0xffffff);
+  m.emissiveMap = map;
+  m.emissiveIntensity = 1;
+  m.toneMapped = false; // the colours above are the ones that reach the screen
+  m.needsUpdate = true;
+}
+
 function makeMaterial(role: Role, envMap: THREE.Texture) {
   const f = { ...FINISH[role], ...OWN[role] };
   const m = new THREE.MeshPhysicalMaterial({
@@ -525,6 +582,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
   );
 
+  for (const p of parts) if (p.role === "glass") shadeGlass(p.mesh as THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>);
   const joint = sashJoint(
     spin,
     parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
@@ -587,9 +645,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     for (const p of parts) {
       const m = p.mat;
       if (p.fam === "frame") {
-        if (p.role === "glass") {
-          m.opacity = lerp(LOOK.glass, LOOK.glassExplore, e);
-        } else {
+        if (p.role !== "glass") {
           m.opacity = lerp(1, lerp(LOOK.frameOpacity, LOOK.frameOpacityFocus, fa), e);
           m.depthWrite = m.opacity > 0.995; // translucent parts must not hide what is behind them
         }
@@ -612,10 +668,12 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   }
 
   const profiles = parts.filter((p) => p.fam === "frame" && p.role === "profile");
+  const panes = parts.filter((p) => p.role === "glass");
   const aim = new THREE.Vector3();
   function frame() {
     const u = smooth(S.p);
     const open = smooth(clamp(S.p / 0.6, 0, 1));
+    for (const p of panes) p.mat.opacity = lerp(lerp(LOOK.glass, LOOK.glassOpen, open), LOOK.glassExplore, S.e);
     for (const p of profiles) {
       p.mat.color.copy(p.base.color).lerp(FRAME_OPEN.color, open);
       p.mat.envMapIntensity = lerp(p.base.env, FRAME_OPEN.env, open);
