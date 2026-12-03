@@ -31,8 +31,8 @@ export type Family = (typeof SHOWCASE)[number];
 const LOOK = {
   frameOpacity: 0.6, // profiles while exploring ("a little bit" less than solid)
   frameOpacityFocus: 0.34, // ... and while one component is picked
-  glass: 0.4, // a little more body than before: the soft light sheen across it needs something to sit on
-  glassExplore: 0.2,
+  glass: 0.07, // clear: the backdrop's glow shows through as the flat grey of the studio render
+  glassExplore: 0.14,
   glow: 0.1, // a little emissive on the green (picked or hovered) fitting, so it stays lively
   lift: 0.3, // metres the fittings come toward the viewer
   spread: 0.18, // fittings move this fraction farther from the window's centre
@@ -92,45 +92,25 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const damp = (cur: number, target: number, rate: number, dt: number) => (Math.abs(target - cur) < 1e-4 ? target : cur + (target - cur) * (1 - Math.exp(-rate * dt)));
 
 /**
- * The frame (and the handle, which is the same coat) is a real powder-coated aluminium extrusion in a deep charcoal-black,
- * as on the site's Noir finish: a satin coat with a thin clearcoat. Faces that look at the camera stay dark; what makes it read
- * as a physical object is the soft sheen along every edge, bevel and top face, from the diffusers above and behind it.
- * (The profiles carry tiny bevel strips, whose normals are welded and smoothed at load - see below; with a glossier coat or
- * unsmoothed normals they catch the light as scratchy streaks.)
+ * Finishes matched to the studio render of the artist's file: a near-black navy powder coat that is almost even from top to
+ * bottom, a pure black handle and black seals, and clear glass with no reflections in it.
  */
-const FRAME_COAT = { color: "#25292f", metalness: 0.05, roughness: 0.55, clearcoat: 0, ccr: 0.4, env: 0.1, specular: 0.15 }; // cool blue-grey anthracite, matte: renders to the tones of the reference window photo (about 45-95 per channel); the albedo is low because the studio lights are strong
+const FRAME_COAT = { color: "#07090b", metalness: 0.05, roughness: 0.55, clearcoat: 0, ccr: 0.4, env: 0.03, specular: 0.022 };
+/** the profiles once they have come apart: a shade lighter with a little sheen, or the loose bars read as flat black cut-outs */
+const FRAME_OPEN = { color: new THREE.Color("#25292f"), env: 0.1, specular: 0.15 };
+/** a faint light of its own on the frame, so its shaded lower half stays navy and never sinks to pure black */
+const FRAME_FLOOR = "#090a0b";
 const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number; ccr?: number }>> = {
   profile: FRAME_COAT,
   powder: FRAME_COAT,
   plastic: { ...FRAME_COAT, roughness: 0.6, clearcoat: 0, specular: 0.5 },
-  /* the bare metal fittings: bright and crisp against the black, as in the reference */
+  rubber: { color: "#000000", env: 0, specular: 0 },
+  /* the bare metal fittings: bright and crisp against the dark, once they come out of the frame */
   alu: { env: 1.8 },
   steel: { env: 1.8 },
   black: { env: 1.5 },
-  /* clear glass seen on the dark page: nearly see-through, a dark green tint and a faint sheen */
-  glass: { color: "#0a0d10", roughness: 0.03, env: 2.0 },
+  glass: { color: "#050c0b", roughness: 0.03, env: 0, specular: 0 },
 };
-
-/**
- * Soft diagonal strips in the studio's reflection map, in the direction of the camera. Flat glass shows only a narrow patch
- * of what is behind the viewer, so these are what give it the soft slanting bands of light of the photo. They are
- * reflections only; they light nothing.
- */
-function addGlassStrips(room: THREE.Scene) {
-  const strip = (w: number, h: number, at: [number, number, number], roll: number, strength: number, colour: string) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(colour).multiplyScalar(strength), side: THREE.DoubleSide }));
-    m.position.set(...at);
-    m.lookAt(0, 0, 0);
-    m.rotateZ(roll);
-    room.add(m);
-  };
-  // the pane sees about +-0.7 sideways and +-0.9 up and down of this plane. Narrow strips with dark gaps between them:
-  // wide ones overlap and flatten into a grey wash instead of reading as bands
-  strip(0.16, 10, [-0.62, -0.34, 6], 0.5, 1.1, "#f4f7ff");
-  strip(0.1, 10, [-0.22, -0.12, 6], 0.5, 0.8, "#ffffff");
-  strip(0.22, 10, [0.18, 0.1, 6], 0.5, 1.0, "#e6f0ff");
-  strip(0.12, 10, [0.57, 0.31, 6], 0.5, 0.75, "#ffffff");
-}
 
 /**
  * An extrusion is made of flat faces at 0, 45 and 90 degrees, but the artist's mesh has tiny facets a few degrees off their
@@ -298,6 +278,51 @@ function handleShadow(parent: THREE.Object3D, handle: THREE.Mesh[], frame: THREE
   return mesh;
 }
 
+/**
+ * The shadow gap around the sash. The studio render shows it as a crisp dark joint with a hair of light on its lower lip;
+ * this rig casts no shadows, so the joint is laid into the recess of the model. Distances (metres) are measured in from the
+ * edges of the assembled frame of window-exploded.glb: left, right, top, bottom.
+ */
+function sashJoint(parent: THREE.Object3D, frame: THREE.Mesh[]) {
+  const box = new THREE.Box3();
+  for (const m of frame) box.expandByObject(m);
+  const OUTER = { l: 0.0751, r: 0.0752, t: 0.0577, b: 0.0578 };
+  const INNER = { l: 0.0831, r: 0.0837, t: 0.0635, b: 0.0647 };
+  const FLOOR = -0.0062; // the recess, behind the front of the frame
+  const rect = (path: THREE.Path, i: typeof OUTER) => {
+    path.moveTo(box.min.x + i.l, box.min.y + i.b);
+    path.lineTo(box.max.x - i.r, box.min.y + i.b);
+    path.lineTo(box.max.x - i.r, box.max.y - i.t);
+    path.lineTo(box.min.x + i.l, box.max.y - i.t);
+    path.closePath();
+  };
+  const ring = new THREE.Shape();
+  rect(ring, OUTER);
+  const hole = new THREE.Path();
+  rect(hole, INNER);
+  ring.holes.push(hole);
+  const flat = (geo: THREE.BufferGeometry, colour: number, opacity: number, z: number) => {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false, toneMapped: false }));
+    m.position.z = z;
+    m.renderOrder = 2;
+    m.userData.opacity = opacity;
+    return m;
+  };
+  const group = new THREE.Group();
+  group.name = "sash-joint";
+  group.add(flat(new THREE.ShapeGeometry(ring), 0x000000, 0.8, box.max.z + FLOOR + 0.0004));
+  /* the light caught on the lip under the top of the joint */
+  const lip = new THREE.PlaneGeometry(box.max.x - box.min.x - INNER.l - INNER.r, 0.0022);
+  lip.translate((box.min.x + INNER.l + box.max.x - INNER.r) / 2, box.max.y - INNER.t - 0.0011, 0);
+  group.add(flat(lip, 0x9fb0c4, 0.09, box.max.z));
+  /* built in the world, then handed to the turning group */
+  parent.updateMatrixWorld(true);
+  const toLocal = parent.matrixWorld.clone().invert();
+  group.applyMatrix4(toLocal);
+  parent.add(group);
+  return group;
+}
+
 function makeMaterial(role: Role, envMap: THREE.Texture) {
   const f = { ...FINISH[role], ...OWN[role] };
   const m = new THREE.MeshPhysicalMaterial({
@@ -334,7 +359,6 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const pmrem = new THREE.PMREMGenerator(renderer);
   /* set on each material rather than on the scene: only a material's own envMap honours its envMapIntensity (three r163+) */
   const room = studio(hdr);
-  addGlassStrips(room);
   addSoftbox(room);
   room.backgroundIntensity = 0.3; // the backdrop's own glow would flatten the glass into a grey wash; the soft boxes do the work
   const envMap = pmrem.fromScene(room, 0.02).texture;
@@ -408,21 +432,25 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
        weld the points that coincide (so neighbouring strips really are neighbours), then smooth the normals across small
        angles (under ~35 degrees) and keep every real corner crisp */
     if (fam === "frame" && role !== "glass") {
-      /* one face only: the extrusions are closed solids, and drawing their back faces too lets them flicker through the front ones
-         as dashed streaks along every edge */
-      mat.side = THREE.FrontSide;
+      /* both sides stay drawn: several faces of the artist's solids wind inward, and drawing one side only would cut them out
+         as slits that show the hardware hidden inside */
       const g = mesh.geometry.clone();
       g.deleteAttribute("normal");
       g.deleteAttribute("uv");
       mesh.geometry = snapNormals(toCreasedNormals(mergeVertices(g, 1e-4), 0.6));
     }
-    /* the handle is black (satin), not the frame's anthracite: its body is the "powder" and "plastic" parts */
+    if (fam === "frame" && role === "profile") {
+      mat.emissive.set(FRAME_FLOOR);
+      mat.emissiveIntensity = 1;
+    }
+    /* the handle is pure black, darker than the frame: its body is the "powder" and "plastic" parts */
     if (fam === "handle" && (role === "powder" || role === "plastic")) {
-      mat.color.set("#0b0b0c");
+      mat.color.set("#000000");
       mat.metalness = 0;
-      mat.roughness = 0.42;
-      mat.clearcoat = 0.15;
-      mat.envMapIntensity = 0.8;
+      mat.roughness = 0.6;
+      mat.clearcoat = 0;
+      mat.envMapIntensity = 0;
+      mat.specularIntensity = 0;
     }
     const holder = new THREE.Group();
     mesh.parent!.add(holder);
@@ -494,6 +522,11 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const shadow = handleShadow(
     spin,
     parts.filter((p) => p.fam === "handle" && (p.role === "plastic" || p.role === "powder")).map((p) => p.mesh), // the lever and its plate; the rest of the handle gear is hidden in the sash
+    parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
+  );
+
+  const joint = sashJoint(
+    spin,
     parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
   );
 
@@ -578,14 +611,24 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     }
   }
 
+  const profiles = parts.filter((p) => p.fam === "frame" && p.role === "profile");
   const aim = new THREE.Vector3();
   function frame() {
     const u = smooth(S.p);
-    // the handle's shadow belongs to the closed window: it goes as soon as the handle starts to leave
-    if (shadow) {
-      shadow.material.opacity = 1 - smooth(clamp(S.p / 0.06, 0, 1));
-      shadow.visible = shadow.material.opacity > 0.001;
+    const open = smooth(clamp(S.p / 0.6, 0, 1));
+    for (const p of profiles) {
+      p.mat.color.copy(p.base.color).lerp(FRAME_OPEN.color, open);
+      p.mat.envMapIntensity = lerp(p.base.env, FRAME_OPEN.env, open);
+      p.mat.specularIntensity = lerp(FRAME_COAT.specular, FRAME_OPEN.specular, open);
     }
+    // the handle's shadow and the sash joint belong to the closed window: they go as soon as it starts to come apart
+    const closed = 1 - smooth(clamp(S.p / 0.06, 0, 1));
+    if (shadow) {
+      shadow.material.opacity = closed;
+      shadow.visible = closed > 0.001;
+    }
+    joint.visible = closed > 0.001;
+    for (const m of joint.children as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[]) m.material.opacity = m.userData.opacity * closed;
     // turn, dolly, aim
     spin.rotation.y = lerp(LOOK.yaw0, LOOK.yaw, u) + S.yaw + Math.sin(S.clock * 0.55) * LOOK.sway * S.e;
     spin.rotation.x = lerp(LOOK.pitch0, LOOK.pitch, u) + S.pitch;
