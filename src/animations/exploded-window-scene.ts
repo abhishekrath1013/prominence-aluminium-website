@@ -255,18 +255,19 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
      Position is relative to the middle of the window, in metres; size is the soft box's width x height; every light looks at
      the middle of the window. */
   RectAreaLightUniformsLib.init();
+  const SIDE_LIGHTS = false; // the left and right lights are switched off: the window is lit from the top only
   const RIG = [
     { name: "top", colour: 0xffffff, intensity: 12, size: [3.8, 1.1], at: [0, 1.7, 1.3] }, // a big soft panel close above and in front: the light falls off down every bar, so each face carries a smooth gradient, as on a product page
-    { name: "back-left", colour: 0xfff4e6, intensity: 30.6, size: [3, 2.6], at: [-2.4, 1.4, -2.2] }, // the former key: behind, large, diffused
-    { name: "back-right", colour: 0xd8e6ff, intensity: 24.3, size: [2.4, 2.6], at: [2.4, 0.8, -2.2] }, // cool, behind
-    { name: "kick-left", colour: 0xfff0dc, intensity: 1.1, size: [0.35, 3.2], at: [-2.8, 0.3, -1.6] }, // thin lines of light along the side edges
-    { name: "kick-right", colour: 0xcfe0ff, intensity: 1.1, size: [0.35, 3.2], at: [2.8, 0.3, -1.6] },
+    { name: "back-left", side: true, colour: 0xfff4e6, intensity: 30.6, size: [3, 2.6], at: [-2.4, 1.4, -2.2] }, // the former key: behind, large, diffused
+    { name: "back-right", side: true, colour: 0xd8e6ff, intensity: 24.3, size: [2.4, 2.6], at: [2.4, 0.8, -2.2] }, // cool, behind
+    { name: "kick-left", side: true, colour: 0xfff0dc, intensity: 1.1, size: [0.35, 3.2], at: [-2.8, 0.3, -1.6] }, // thin lines of light along the side edges
+    { name: "kick-right", side: true, colour: 0xcfe0ff, intensity: 1.1, size: [0.35, 3.2], at: [2.8, 0.3, -1.6] },
     { name: "kick-top", colour: 0xffffff, intensity: 0.7, size: [3.4, 0.3], at: [0, 2.8, -1.8] }, // behind and above: a bright line along every top edge
   ];
   /* (no light in front at all: a rectangle facing the glass would be mirrored in it as a hard-edged panel) */
-  /* area lights are the costly part of the drawing: phones get the three that make the look */
-  const LITE = new Set(["top", "back-left", "kick-left"]);
-  const rig = RIG.filter((r) => innerWidth >= 900 || LITE.has(r.name)).map((r) => {
+  /* area lights are the costly part of the drawing: phones get the ones that make the look */
+  const LITE = new Set(["top", "kick-top", ...(SIDE_LIGHTS ? ["back-left", "kick-left"] : [])]);
+  const rig = RIG.filter((r) => (SIDE_LIGHTS || !r.side) && (innerWidth >= 900 || LITE.has(r.name))).map((r) => {
     const l = new THREE.RectAreaLight(r.colour, r.intensity, r.size[0], r.size[1]);
     l.name = r.name;
     l.userData.at = new THREE.Vector3(...r.at);
