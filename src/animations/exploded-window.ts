@@ -11,9 +11,10 @@ gsap.registerPlugin(ScrollTrigger);
 
      scroll   the section is pinned. Five wheel clicks' worth of scroll (STEPS x STEP_PX) take the window from assembled
               to exploded; scrolling back puts it together again. Then a little more scroll is held (HOLD_PX) so the
-              list isn't scrolled past the moment it appears.
-     ready    fully exploded; the list of components animates in on the right (a row of chips on phones). The window can
-              already be dragged round, all the way.
+              exploded window isn't scrolled past the moment it is complete. The list of components is on the right
+              from the start (wide screens); picking one here scrolls the window apart first.
+     ready    fully exploded. On phones the list animates in now, as a row of chips. The window can be dragged round,
+              all the way.
      explore  the last explode (the tween E, 0 -> 1): fittings lift, turn green and the frame turns translucent; pick a
               component on the window or in the list (hovering one turns it dark green). There is no separate
               button: pressing a list item from "ready" is what explores, and picks it. "Back to the window" (or Escape, or scrolling back up) returns.
@@ -52,6 +53,8 @@ export function mountExplodedWindow(root: HTMLElement) {
   let loading: Promise<ExplodedScene | null> | null = null;
   let visible = false;
   let st: ScrollTrigger | null = null;
+  /** picked from the list while the window was still together: explored as soon as it is apart */
+  let pending: { id: Family; until: number } | null = null;
 
   const state = (v: "scroll" | "ready" | "explore") => (root.dataset.state = v);
 
@@ -115,11 +118,20 @@ export function mountExplodedWindow(root: HTMLElement) {
   /* ---------------- scroll -> explode ---------------- */
   function setProgress(p: number) {
     S.p = clamp01(p);
-    pips.forEach((el, i) => el.style.setProperty("--k", String(clamp01(S.p * STEPS - i))));
+    // the first mark is lit from the start; the other four fill over the five clicks
+    pips.forEach((el, i) => el.style.setProperty("--k", String(clamp01(S.p * (STEPS - 1) + 1 - i))));
     const ready = S.p >= READY_AT;
     if (S.explore && !ready) endExplore();
     else if (!S.explore) state(ready ? "ready" : "scroll");
     scene?.setProgress(S.p);
+    if (ready && pending) {
+      const { id, until } = pending;
+      pending = null;
+      if (scene && performance.now() < until) {
+        startExplore();
+        pick(id);
+      }
+    }
   }
 
   const span = STEPS * STEP_PX;
@@ -190,6 +202,15 @@ export function mountExplodedWindow(root: HTMLElement) {
     items.forEach((el) => (el.hidden = el.dataset.xwItem !== id));
     picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.xwPick === id)));
   }
+  /** picked while the window is still together: scroll to where it is fully apart */
+  function takeApart(id: Family) {
+    if (!st || !scene) return;
+    pending = { id, until: performance.now() + 6000 };
+    const y = st.start + span + HOLD_PX * 0.35;
+    const lenis = (window as any).__lenis;
+    if (lenis) lenis.scrollTo(y, { duration: 1.5 });
+    else scrollTo({ top: y, behavior: "smooth" });
+  }
   picks.forEach((b) => {
     const id = b.dataset.xwPick as Family;
     b.addEventListener("click", () => {
@@ -197,7 +218,7 @@ export function mountExplodedWindow(root: HTMLElement) {
       else if (S.p >= READY_AT && scene) {
         startExplore();
         pick(id);
-      }
+      } else takeApart(id);
     });
     // the same dark-green hover as on the window itself
     const over = () => scene?.setHover(id);

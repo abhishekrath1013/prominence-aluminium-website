@@ -6,6 +6,7 @@ import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLigh
 import { mergeVertices, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { gsap } from "gsap";
 import { FINISH, studio, type Role } from "./part-viewer";
+import { glossHandle, paintProfiles } from "./exploded-window-finish";
 
 /* ==========================================================================
    The 3D of "Take the window apart" (the section is src/components/ExplodedWindow.astro, the scroll and the buttons are
@@ -39,8 +40,8 @@ const LOOK = {
   spread: 0.18, // fittings move this fraction farther from the window's centre
   recede: 0.15, // metres the frame parts move back
   focusZoom: 0.24, // the picked component pulls the camera this fraction closer
-  yaw0: -0.17, // the window starts turned a little (head-on it would mirror the studio's bright wall) ...
-  pitch0: 0.04,
+  yaw0: 0, // the window starts dead square, as in the product photograph ...
+  pitch0: 0,
   yaw: -0.3, // ... and ends turned the other way as it explodes, so its depth shows
   pitch: 0.09,
   sway: 0.045, // slow idle turn while exploring
@@ -52,6 +53,8 @@ const GLOW_COLOUR = 0x6fd674; // the site's green
 const GREY = new THREE.Color("#9fa1a6");
 const GREEN = new THREE.Color("#429b46");
 const GREEN_DARK = new THREE.Color("#1c5a22");
+/** a faint light of their own (linear) for the black seals and fittings once they are loose, or they vanish into the black */
+const LOOSE_FLOOR = new THREE.Color(0.026, 0.029, 0.034);
 
 export interface ExplodedScene {
   /** 0 assembled -> 1 exploded. Smoothed here, so it can be set from a jumpy scroll */
@@ -97,18 +100,13 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const damp = (cur: number, target: number, rate: number, dt: number) => (Math.abs(target - cur) < 1e-4 ? target : cur + (target - cur) * (1 - Math.exp(-rate * dt)));
 
 /**
- * Finishes matched to the studio render of the artist's file: a near-black navy powder coat that is almost even from top to
- * bottom, a pure black handle and black seals, and clear glass with no reflections in it.
+ * What differs here from the finishes of "Inside the frame". The profiles are not in this list: they are painted, see
+ * exploded-window-finish.ts. The handle and the seals are black, and the glass is painted too (paneGlass).
  */
-const FRAME_COAT = { color: "#07090b", metalness: 0.05, roughness: 0.55, clearcoat: 0, ccr: 0.4, env: 0.03, specular: 0.022 };
-/** the profiles once they have come apart: a shade lighter with a little sheen, or the loose bars read as flat black cut-outs */
-const FRAME_OPEN = { color: new THREE.Color("#25292f"), env: 0.1, specular: 0.15 };
-/** a faint light of its own on the frame, so its shaded lower half stays navy and never sinks to pure black */
-const FRAME_FLOOR = "#090a0b";
+const COAT = { color: "#07090b", metalness: 0.05, roughness: 0.55, clearcoat: 0, ccr: 0.4, env: 0.03, specular: 0.022 };
 const OWN: Partial<Record<Role, Partial<(typeof FINISH)[Role]> & { env?: number; specular?: number; ccr?: number }>> = {
-  profile: FRAME_COAT,
-  powder: FRAME_COAT,
-  plastic: { ...FRAME_COAT, roughness: 0.6, clearcoat: 0, specular: 0.5 },
+  powder: COAT,
+  plastic: { ...COAT, roughness: 0.6, specular: 0.5 },
   rubber: { color: "#000000", env: 0, specular: 0 },
   /* the bare metal fittings: bright and crisp against the dark, once they come out of the frame */
   alu: { env: 1.8 },
@@ -283,51 +281,6 @@ function handleShadow(parent: THREE.Object3D, handle: THREE.Mesh[], frame: THREE
   return mesh;
 }
 
-/**
- * The shadow gap around the sash. The studio render shows it as a crisp dark joint with a hair of light on its lower lip;
- * this rig casts no shadows, so the joint is laid into the recess of the model. Distances (metres) are measured in from the
- * edges of the assembled frame of window-exploded.glb: left, right, top, bottom.
- */
-function sashJoint(parent: THREE.Object3D, frame: THREE.Mesh[]) {
-  const box = new THREE.Box3();
-  for (const m of frame) box.expandByObject(m);
-  const OUTER = { l: 0.0751, r: 0.0752, t: 0.0577, b: 0.0578 };
-  const INNER = { l: 0.0831, r: 0.0837, t: 0.0635, b: 0.0647 };
-  const FLOOR = -0.0062; // the recess, behind the front of the frame
-  const rect = (path: THREE.Path, i: typeof OUTER) => {
-    path.moveTo(box.min.x + i.l, box.min.y + i.b);
-    path.lineTo(box.max.x - i.r, box.min.y + i.b);
-    path.lineTo(box.max.x - i.r, box.max.y - i.t);
-    path.lineTo(box.min.x + i.l, box.max.y - i.t);
-    path.closePath();
-  };
-  const ring = new THREE.Shape();
-  rect(ring, OUTER);
-  const hole = new THREE.Path();
-  rect(hole, INNER);
-  ring.holes.push(hole);
-  const flat = (geo: THREE.BufferGeometry, colour: number, opacity: number, z: number) => {
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false, toneMapped: false }));
-    m.position.z = z;
-    m.renderOrder = 2;
-    m.userData.opacity = opacity;
-    return m;
-  };
-  const group = new THREE.Group();
-  group.name = "sash-joint";
-  group.add(flat(new THREE.ShapeGeometry(ring), 0x000000, 0.8, box.max.z + FLOOR + 0.0004));
-  /* the light caught on the lip under the top of the joint */
-  const lip = new THREE.PlaneGeometry(box.max.x - box.min.x - INNER.l - INNER.r, 0.0022);
-  lip.translate((box.min.x + INNER.l + box.max.x - INNER.r) / 2, box.max.y - INNER.t - 0.0011, 0);
-  group.add(flat(lip, 0x9fb0c4, 0.09, box.max.z));
-  /* built in the world, then handed to the turning group */
-  parent.updateMatrixWorld(true);
-  const toLocal = parent.matrixWorld.clone().invert();
-  group.applyMatrix4(toLocal);
-  parent.add(group);
-  return group;
-}
-
 const GLASS_VERT = /* glsl */ `
   attribute vec2 face;
   varying vec2 vFace;
@@ -338,9 +291,10 @@ const GLASS_VERT = /* glsl */ `
 `;
 
 /**
- * Plain clear glass, painted rather than lit (this rig has nothing in front of the window for real glass to mirror): a quiet
- * green-grey body, one very soft sheen, the shade of the frame it sits in and a fine light on its edge. All distances are
- * metres on the face of the assembled window, and colours are written as they reach the screen.
+ * Dark glass, painted rather than lit (this rig has nothing in front of the window for real glass to mirror): near black,
+ * with the key light falling across it from the top left in one soft diagonal wedge, a dark rebate all round and the fine
+ * line of the glazing inside it. All distances are metres on the face of the assembled window, and colours are written as
+ * they reach the screen.
  */
 const GLASS_FRAG = /* glsl */ `
   uniform vec2 lo;           // the visible opening: bottom left ...
@@ -350,34 +304,38 @@ const GLASS_FRAG = /* glsl */ `
   varying vec2 vFace;
 
   void main() {
-    vec2 centre = (lo + hi) * 0.5;
-    vec2 halfSize = (hi - lo) * 0.5;
-    vec2 p = vFace - centre;
-    vec2 uv = (vFace - lo) / (hi - lo);
-    vec2 in_ = halfSize - abs(p); // distance inside, from the sides and from top / bottom
+    vec2 span = hi - lo;
+    vec2 g = vec2(vFace.x - lo.x, hi.y - vFace.y); // from the top left of the opening
+    vec2 uv = g / span;
+    vec2 in_ = min(g, span - g); // distance inside, from the sides and from top / bottom
     float d = min(in_.x, in_.y);
 
-    /* the body: the faint green of float glass, a little lighter low down */
-    vec3 col = mix(vec3(0.200, 0.226, 0.228), vec3(0.138, 0.162, 0.168), smoothstep(0.05, 1.0, uv.y));
+    /* the body: black, lifting toward the bottom right */
+    vec3 col = vec3(0.030, 0.045, 0.058) * (1.0 - 0.55 * smoothstep(0.35, 0.0, uv.x));
+    col += vec3(0.030, 0.037, 0.043) * smoothstep(0.25, 1.15, uv.x * 0.85 + uv.y * 0.45);
+    col *= 1.0 - 0.9 * smoothstep(0.68, 1.02, uv.y) * smoothstep(0.85, 0.1, uv.x);
 
-    /* one broad, soft sheen across it, which drifts as the window turns */
-    float s = p.x * 0.84 + p.y * 0.54 - sin(turn.x) * 0.7 - sin(turn.y) * 0.4;
-    float sheen = exp(-pow((s - 0.20) / 0.19, 2.0)) + 0.42 * exp(-pow((s + 0.30) / 0.11, 2.0));
-    col += vec3(0.82, 0.92, 0.98) * 0.050 * sheen;
+    /* the wedge of light above a diagonal, which drifts as the window turns */
+    vec2 w = g + vec2(sin(turn.x) * 0.9, -sin(turn.y) * 0.5);
+    float below = (w.y - (0.30 + 0.9 * w.x)) / 1.345;                 // across the edge of the wedge
+    float along = (w.x + 0.9 * (w.y - 0.30)) / 1.345;                 // along it
+    float reach = length(vec2(along / 1.35, below + 0.056));          // from the brightest spot, at its left end
+    float light = 0.50 * exp(-pow(reach / 0.30, 1.7)) + 0.012 * exp(-pow(reach / 0.8, 2.0));
+    light *= 1.0 - smoothstep(-0.030, 0.075, below);
+    col += vec3(0.93, 0.98, 1.04) * light;
 
-    /* the pane sits back in the frame, which shades it from above and, less, from the sides */
-    col *= 1.0 - 0.34 * exp(-max(hi.y - vFace.y, 0.0) / 0.026);
-    col *= 1.0 - 0.18 * exp(-max(in_.x, 0.0) / 0.014);
+    /* the rebate shades the pane all round, and the glazing leaves a fine line just inside it, clearest along the bottom */
+    col *= smoothstep(0.004, 0.013, d);
+    float low = in_.y < in_.x && g.y > span.y * 0.5 ? 1.0 : 0.0;
+    float side = in_.x < in_.y && g.x > span.x * 0.5 ? 1.0 : 0.0;
+    float px = max(fwidth(d), 1e-5);
+    float x = d - 0.0145;
+    float edge = clamp((min(x + 0.5 * px, 0.0014) - max(x - 0.5 * px, -0.0014)) / px, 0.0, 1.0);
+    float k = edge * (0.055 + 0.22 * low * smoothstep(0.0, 0.45, uv.x) * smoothstep(1.06, 0.6, uv.x) + 0.22 * low + 0.10 * side);
+    col += vec3(0.80, 0.88, 0.94) * k;
 
-    /* the edge of the glass: a fine line of light, clearest along the bottom, where it faces up */
-    float w = max(0.0012, fwidth(d) * 0.8);
-    float x = (d - 0.0035) / w;
-    float low = in_.y < in_.x && p.y < 0.0 ? 1.0 : 0.0;
-    float edge = exp(-x * x) * mix(0.075, 0.17, low);
-    col += vec3(0.78, 0.90, 0.92) * edge;
-
-    col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 190.0; // no banding
-    gl_FragColor = vec4(col, mix(opacity, 1.0, clamp(edge * 3.0, 0.0, 0.5))); // see-through once apart; the edge stays
+    col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 200.0; // no banding
+    gl_FragColor = vec4(col, mix(opacity, 1.0, clamp(k * 3.0, 0.0, 0.5))); // see-through once apart; the edge stays
   }
 `;
 
@@ -524,6 +482,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
 
   /* ---------------- parts ---------------- */
   const roleMats = new Map<Role, THREE.MeshPhysicalMaterial>();
+  const handleGloss = { value: 1 };
   const parts: Part[] = [];
   const meshes: THREE.Mesh[] = [];
   gltf.scene.traverse((o) => {
@@ -540,10 +499,6 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     const mat = roleMats.get(role)!.clone(); // one each: opacity and glow differ per family
     mat.forceSinglePass = true;
     mesh.material = mat;
-    if (fam === "frame" && role !== "glass") {
-      // present from the start, so fading later needs no new shader
-      mat.transparent = true;
-    }
     /* the profiles' tiny bevel strips have normals that differ a little from strip to strip, which shows as scratchy lines:
        weld the points that coincide (so neighbouring strips really are neighbours), then smooth the normals across small
        angles (under ~35 degrees) and keep every real corner crisp */
@@ -554,10 +509,6 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       g.deleteAttribute("normal");
       g.deleteAttribute("uv");
       mesh.geometry = snapNormals(toCreasedNormals(mergeVertices(g, 1e-4), 0.6));
-    }
-    if (fam === "frame" && role === "profile") {
-      mat.emissive.set(FRAME_FLOOR);
-      mat.emissiveIntensity = 1;
     }
     /* the handle is pure black, darker than the frame: its body is the "powder" and "plastic" parts */
     if (fam === "handle" && (role === "powder" || role === "plastic")) {
@@ -635,17 +586,21 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   famCentre.forEach((v, k) => v.divideScalar(famCount.get(k)!));
   pose(0);
   scene.updateMatrixWorld(true);
+  const profiles = parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh);
+  const gunmetal = paintProfiles(profiles);
+  glossHandle(
+    parts.filter((p) => p.fam === "handle" && (p.role === "plastic" || p.role === "powder")).map((p) => p.mesh as THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>),
+    handleGloss
+  );
+  /* closed, these sit inside the profiles, but slivers of them poke through the artist's faces */
+  const inside = parts.filter((p) => !["frame", "handle", "gasket"].includes(p.fam)).map((p) => p.mesh);
   const shadow = handleShadow(
     spin,
     parts.filter((p) => p.fam === "handle" && (p.role === "plastic" || p.role === "powder")).map((p) => p.mesh), // the lever and its plate; the rest of the handle gear is hidden in the sash
-    parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
+    profiles
   );
 
   const panes = parts.filter((p) => p.role === "glass").map((p) => paneGlass(p.mesh, parts.map((q) => q.mesh)));
-  const joint = sashJoint(
-    spin,
-    parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh)
-  );
 
   const pickables = parts.filter((p) => (SHOWCASE as readonly string[]).includes(p.fam)).map((p) => p.mesh);
   const famOf = new Map<THREE.Object3D, Family>(parts.map((p) => [p.mesh, p.fam as Family]));
@@ -700,7 +655,12 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     const h = size.y * 1.04;
     return Math.max(h / 2 / (tanY * fillH), w / 2 / (tanX * fillW)) + size.z / 2;
   }
-  const wide = () => W >= 900 && W / H > 1.05;
+  const wide = () => W >= 900;
+  /** wide screens: the share of the width left between the introduction and the list (see the section's styles) */
+  function room_() {
+    const side = Math.max(0.059 * W + Math.min(352, 0.26 * W), 0.052 * W + Math.min(248, 0.2 * W)) + 28;
+    return clamp((W - 2 * side) / W, 0.2, 0.42);
+  }
 
   function resize() {
     W = Math.max(1, host.clientWidth);
@@ -709,8 +669,8 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
     // the window should fill the part of the screen the copy leaves free
-    distA = fitDist(sizeA, wide() ? 0.4 : 0.8, wide() ? 0.66 : 0.46);
-    distB = fitDist(sizeB, wide() ? 0.5 : 0.92, wide() ? 0.74 : 0.46);
+    distA = fitDist(sizeA, wide() ? room_() : 0.8, wide() ? 0.762 : 0.46);
+    distB = fitDist(sizeB, wide() ? Math.min(0.5, room_() + 0.12) : 0.92, wide() ? 0.74 : 0.46);
     Object.assign(zoom, { z: 1, x: 0, y: 0, home: false });
     tellZoom();
     dirty = true;
@@ -719,14 +679,10 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   /* ---------------- looks ---------------- */
   function look() {
     const { e, fa } = S;
+    const open = smooth(clamp(S.p / 0.6, 0, 1));
     for (const p of parts) {
       const m = p.mat;
-      if (p.fam === "frame") {
-        if (p.role !== "glass") {
-          m.opacity = lerp(1, lerp(LOOK.frameOpacity, LOOK.frameOpacityFocus, fa), e);
-          m.depthWrite = m.opacity > 0.995; // translucent parts must not hide what is behind them
-        }
-      } else if (p.role !== "glass") {
+      if (p.fam !== "frame" && p.role !== "glass") {
         const own = p.fam === S.focus;
         const h = hv[p.fam] ?? 0;
         /* explored: grey, waiting. Picked: Prominence green. Hovered: green preview (dark green if it is the picked one) */
@@ -738,40 +694,40 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
         const metal = lerp(p.base.metalness, 0.55, e);
         m.metalness = lerp(metal, 0.25, Math.max(pickedAmt, h));
         m.roughness = lerp(p.base.roughness, 0.4, Math.max(e, h));
-        m.emissiveIntensity = Math.max(pickedAmt, h) * (1 - (own ? h : 0)) * LOOK.glow;
+        const glow = Math.max(pickedAmt, h) * (1 - (own ? h : 0)) * LOOK.glow;
+        m.emissive.set(GLOW_COLOUR).multiplyScalar(glow);
+        const dark = p.base.color.r + p.base.color.g + p.base.color.b < 0.05;
+        if (dark) m.emissive.lerp(LOOSE_FLOOR, open * (1 - e));
+        m.emissiveIntensity = 1;
         m.envMapIntensity = p.base.env + e * 0.3;
       }
     }
   }
 
-  const profiles = parts.filter((p) => p.fam === "frame" && p.role === "profile");
   const aim = new THREE.Vector3();
   function frame() {
     const u = smooth(S.p);
     const open = smooth(clamp(S.p / 0.6, 0, 1));
-    for (const p of profiles) {
-      p.mat.color.copy(p.base.color).lerp(FRAME_OPEN.color, open);
-      p.mat.envMapIntensity = lerp(p.base.env, FRAME_OPEN.env, open);
-      p.mat.specularIntensity = lerp(FRAME_COAT.specular, FRAME_OPEN.specular, open);
-    }
-    // the handle's shadow and the sash joint belong to the closed window: they go as soon as it starts to come apart
+    for (const m of inside) m.visible = S.p > 0.004;
+    // the handle's shadow belongs to the closed window: it goes as soon as it starts to come apart
     const closed = 1 - smooth(clamp(S.p / 0.06, 0, 1));
     if (shadow) {
       shadow.material.opacity = closed;
       shadow.visible = closed > 0.001;
     }
-    joint.visible = closed > 0.001;
-    for (const m of joint.children as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>[]) m.material.opacity = m.userData.opacity * closed;
     // turn, dolly, aim
     spin.rotation.y = lerp(LOOK.yaw0, LOOK.yaw, u) + S.yaw + Math.sin(S.clock * 0.55) * LOOK.sway * S.e;
     spin.rotation.x = lerp(LOOK.pitch0, LOOK.pitch, u) + S.pitch;
     const pane = lerp(lerp(LOOK.glass, LOOK.glassOpen, open), LOOK.glassExplore, S.e);
     for (const update of panes) update(pane, open, spin.rotation.y - LOOK.yaw0, spin.rotation.x - LOOK.pitch0);
+    gunmetal.update(lerp(1, lerp(LOOK.frameOpacity, LOOK.frameOpacityFocus, S.fa), S.e), open, spin.rotation.y - LOOK.yaw0, spin.rotation.x - LOOK.pitch0);
+    handleGloss.value = 1 - smooth(S.e);
     aim.lerpVectors(centreA, centreB, u);
     let dist = lerp(distA, distB, u) * lerp(1, 1.07, smooth(S.e)); // a little farther once exploring, so the card and the list stay clear
     if (S.fa > 0 && S.focus) {
-      aim.lerp(focusPos, 0.6 * smooth(S.fa));
-      dist *= 1 - LOOK.focusZoom * smooth(S.fa);
+      // gentler on wide screens, where the list stands right beside the window
+      aim.lerp(focusPos, (wide() ? 0.38 : 0.6) * smooth(S.fa));
+      dist *= 1 - LOOK.focusZoom * (wide() ? 0.6 : 1) * smooth(S.fa);
     }
     camera.position.set(aim.x, aim.y, aim.z + dist);
     camera.lookAt(aim);
@@ -782,9 +738,9 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     camera.updateProjectionMatrix();
     // slide the whole picture sideways (wide screens: out of the way of the copy, then of the list) or up (phones)
     const e = smooth(S.e);
-    const sx = wide() ? lerp(0.03, 0, e) * W : 0;
+    const sx = wide() ? lerp(0.01, -0.015, e) * W : 0;
     // phones: below the intro text while scrolling, then up and clear of the card and the chips
-    const sy = wide() ? 0.015 * H : lerp(-0.1, 0.13, e) * H;
+    const sy = wide() ? lerp(0.049, 0.015, u) * H : lerp(-0.1, 0.13, e) * H;
     if (zoom.z > 1.0001) camera.setViewOffset(W, H, zoom.x - sx, zoom.y + sy, W / zoom.z, H / zoom.z);
     else if (sx || sy) camera.setViewOffset(W, H, -sx, sy, W, H);
     else camera.clearViewOffset();
@@ -845,7 +801,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     } else if (last.e > 0.0005) {
       for (const p of parts) p.holder.position.set(0, 0, 0);
     }
-    if (S.e !== last.e || S.fa !== last.fa || hoverMoved) look();
+    if (S.p !== last.p || S.e !== last.e || S.fa !== last.fa || hoverMoved) look();
     frame();
     last = { p: S.p, e: S.e, fa: S.fa };
     renderer.render(scene, camera);
