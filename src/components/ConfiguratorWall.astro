@@ -151,7 +151,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     box-shadow: none;
   }
   .cw .wn-recess {
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 calc(var(--mm) * 6) calc(var(--mm) * 22) rgb(0 0 0 / 0.28);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 calc(var(--mm) * 6 * var(--slim)) calc(var(--mm) * 22 * var(--slim)) rgb(0 0 0 / 0.28);
   }
   .cw .wn-reveal::before {
     opacity: 0;
@@ -174,10 +174,10 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.03);
   }
   .cw .wn-sash {
-    box-shadow: 0 0 calc(var(--mm) * 4) rgb(0 0 0 / 0.34);
+    box-shadow: 0 0 calc(var(--mm) * 4 * var(--slim)) rgb(0 0 0 / 0.34);
   }
   .cw .wn-sash--front {
-    box-shadow: calc(var(--mm) * -5) 0 calc(var(--mm) * 10) rgb(0 0 0 / 0.28);
+    box-shadow: calc(var(--mm) * -5 * var(--slim)) 0 calc(var(--mm) * 10 * var(--slim)) rgb(0 0 0 / 0.28);
   }
   .cw .wn-gasket,
   .cw .wn-back--gasket {
@@ -185,13 +185,13 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     filter: none;
   }
   .cw .wn-glass {
-    box-shadow: inset 0 0 calc(var(--mm) * 5) rgb(0 0 0 / 0.12);
+    box-shadow: inset 0 0 calc(var(--mm) * 5 * var(--slim)) rgb(0 0 0 / 0.12);
   }
   .cw .wn-slot {
     opacity: 0.22; /* drain slots: barely there on a pale frame */
   }
   .cw .wn-handle {
-    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 3) calc(var(--mm) * 5) calc(var(--mm) * 5) rgb(0 0 0 / 0.35));
+    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 3 * var(--slim)) calc(var(--mm) * 5 * var(--slim)) calc(var(--mm) * 5 * var(--slim)) rgb(0 0 0 / 0.35));
   }
 
   /* ---------- the view: a little larger than the opening, so it can drift against the frame as the pointer moves ---------- */

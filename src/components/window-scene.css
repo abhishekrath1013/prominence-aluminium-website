@@ -330,6 +330,16 @@
   background: linear-gradient(90deg, #8a8d93, #ffffff 34%, #cfd2d6 66%, #73767c);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
 }
+/* on a very slim upright: a flush pull, no back plate */
+.wn-handle--flush .wn-handle__plate {
+  display: none;
+}
+.wn-handle--flush .wn-handle__lever {
+  left: 0;
+  right: 0;
+  top: 8%;
+  bottom: 8%;
+}
 .wn-leafshade {
   inset: 0;
   background: #05080c;

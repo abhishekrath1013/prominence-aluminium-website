@@ -34,10 +34,12 @@ export interface LeafSpec {
   hinge: "left" | "right";
   /** a frame member only: no glass */
   frameOnly?: boolean;
-  /** centre of the handle, in the leaf's own millimetres */
-  handle?: { x: number; y: number };
+  /** centre of the handle, in the leaf's own millimetres, and its width and length as shares of the full-size one */
+  handle?: { x: number; y: number; wide?: number; long?: number };
   /** tops of the hinge barrels along the hinged edge */
   barrels?: number[];
+  /** the barrels' size as a share of the full-size one */
+  hingeScale?: number;
 }
 
 export interface LeafPose {
@@ -56,7 +58,7 @@ export interface SolidSpec {
   leaves: LeafSpec[];
   pose: (open: number) => LeafPose[];
   /** the opening in the fixed frame, whose depth shows once a leaf moves out of it */
-  jamb?: { x: number; y: number; w: number; h: number };
+  jamb?: { x: number; y: number; w: number; h: number; depth?: number };
   /** the flat drawing that this replaces while open */
   flat: HTMLElement[];
 }
@@ -348,15 +350,20 @@ export function createOpenLeaves(): OpenLeaves {
       group.add(mesh);
     };
     if (spec.handle) {
-      const { x, y } = spec.handle;
-      fitting(new THREE.CapsuleGeometry(13, 80, 6, 24), x, y - 38, 5, 0.45); // back plate
-      const neck = new THREE.CylinderGeometry(9, 9, 26, 24);
-      neck.rotateX(Math.PI / 2);
-      fitting(neck, x, y - 36, 22);
-      fitting(new THREE.CapsuleGeometry(8.5, 120, 6, 24), x, y + 22, 36); // lever
+      const { x, y, wide: k = 1, long: l = 1 } = spec.handle;
+      if (k < 0.5) {
+        fitting(new THREE.CapsuleGeometry(13 * k, 150 * l, 6, 24), x, y, 3, 0.55); // a flush pull on a very slim upright
+      } else {
+        fitting(new THREE.CapsuleGeometry(13 * k, 80 * l, 6, 24), x, y - 38 * l, 5 * k, 0.45); // back plate
+        const neck = new THREE.CylinderGeometry(9 * k, 9 * k, 26 * k, 24);
+        neck.rotateX(Math.PI / 2);
+        fitting(neck, x, y - 36 * l, 22 * k);
+        fitting(new THREE.CapsuleGeometry(8.5 * k, 120 * l, 6, 24), x, y + 22 * l, 36 * k); // lever
+      }
     }
+    const h = spec.hingeScale ?? 1;
     for (const y of spec.barrels ?? []) {
-      fitting(new THREE.CylinderGeometry(10, 10, 90, 24), spec.hinge === "left" ? 3 : spec.w - 5, y + 45, 5);
+      fitting(new THREE.CylinderGeometry(10 * h, 10 * h, 90 * (0.55 + 0.45 * h), 24), spec.hinge === "left" ? 3 * h : spec.w - 5 * h, y + 45, 5 * h);
     }
 
     return { group, skins: [face, side], glass };
@@ -376,7 +383,7 @@ export function createOpenLeaves(): OpenLeaves {
       const { x, y, w, h } = spec.jamb;
       const depth = new Faces();
       // top faces down and is in shade; the bottom one catches the sky
-      walls(depth, { x0: x - 1, x1: x + w + 1, y0: y - 1, y1: y + h + 1 }, 0, -JAMB, [0.55, 0.72, 1.05, 0.72]);
+      walls(depth, { x0: x - 1, x1: x + w + 1, y0: y - 1, y1: y + h + 1 }, 0, -(spec.jamb.depth ?? JAMB), [0.55, 0.72, 1.05, 0.72]);
       const m = sideMaterial();
       materials.push(m);
       scene.add(depth.mesh(m));
