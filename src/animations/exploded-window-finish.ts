@@ -4,11 +4,11 @@ import * as THREE from "three";
    The gunmetal finish of the window in "Take the window apart".
 
    The look is a studio product photograph: a key light from the top left, long soft gradients down every face, a fine
-   bright line on each step of the profile, glints along the 45-degree corner joints and one green glint top right. None
-   of that comes out of a real-time light rig reliably, so it is painted: every point of a profile knows where it sits on
-   the front of the ASSEMBLED window (metres in from the left and from the top), and the shader paints that spot. Because
-   each bar keeps its own coordinates, its light travels with it as the window comes apart. Faces that do not look to the
-   front (the sides and ends of the bars) are shaded by their direction.
+   bright line on each step of the profile and glints along the 45-degree corner joints. None of that comes out of a
+   real-time light rig reliably, so it is painted: every point of a profile knows where it sits on the front of the
+   ASSEMBLED window (metres in from the left and from the top), and the shader paints that spot. Because each bar keeps
+   its own coordinates, its light travels with it as the window comes apart. Faces that do not look to the front (the
+   sides and ends of the bars) are shaded by their direction.
 
    Colours are written as they reach the screen (no tone mapping), as 0-255 brightness in the tables below.
    ========================================================================== */
@@ -208,20 +208,13 @@ const FRAG = /* glsl */ `
       bool lowHalf = v > size.y * 0.5;
       float glint = lowHalf ? (rightHalf ? 0.56 : 0.86) : (rightHalf ? 0.93 : 0.98);
       float inStack = (1.0 - smoothstep(0.93, 0.965, n)) * (1.0 - 0.8 * joint);
-      vec3 shine = vec3(glint);
-      float corner = length(q);
-      if (rightHalf && !lowHalf) shine = mix(vec3(0.76, 0.98, 0.56), vec3(0.93, 0.97, 0.95), smoothstep(0.36, 0.56, n));
       float pair = max(cover(m - 0.0033, 0.0018), cover(m + 0.0030, 0.0013) * 0.85);
       col = mix(col, vec3(0.012, 0.022, 0.035), cover(m, 0.0015) * inStack * 0.8);
-      col = mix(col, shine, pair * inStack * (0.98 - 0.14 * n));
-      col += shine * glint * exp(-abs(m) / 0.009) * 0.17 * inStack;
+      col = mix(col, vec3(glint), pair * inStack * (0.98 - 0.14 * n));
+      col += vec3(glint * glint) * exp(-abs(m) / 0.009) * 0.17 * inStack;
 
-      /* top left: the key light blooms on the corner. Top right: a green glint */
-      if (!lowHalf && !rightHalf) col += vec3(0.80, 0.86, 0.92) * exp(-corner / 0.075) * 0.16 * (1.0 - joint) * (1.0 - lip);
-      float gx = smoothstep(0.78, 0.96, u / size.x) * cover((d.z - 0.018) * ${RAIL}, 0.0021);
-      float gy = smoothstep(0.17, 0.015, v / size.y) * cover((d.y - 0.012) * ${SIDE}, 0.0016);
-      col = mix(col, vec3(0.74, 0.97, 0.53), clamp(max(gx, gy), 0.0, 1.0));
-      if (rightHalf && !lowHalf) col += vec3(0.20, 0.42, 0.10) * exp(-corner / 0.055) * 0.55 * (1.0 - joint);
+      /* top left: the key light blooms on the corner */
+      if (!lowHalf && !rightHalf) col += vec3(0.80, 0.86, 0.92) * exp(-length(q) / 0.075) * 0.16 * (1.0 - joint) * (1.0 - lip);
 
       if (vSpot.z > deep * 0.5) col *= 0.7; // the back of the window
     } else {
