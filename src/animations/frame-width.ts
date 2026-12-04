@@ -63,7 +63,9 @@ const OTHER: Band[] = [
 ];
 
 export function readout(model: string, v: number) {
-  const [, name, kind] = (model === "sliding" ? SLIDING : OTHER).find(([upTo]) => v <= upTo)!;
+  const bands = model === "sliding" ? SLIDING : OTHER;
+  // a section may let the slider run past FRAME_MAX: those widths read as the heaviest band
+  const [, name, kind] = bands.find(([upTo]) => v <= upTo) ?? bands[bands.length - 1];
   const n = PANELS[model];
   return {
     glass: Math.round(glassShare(model, v) * 100),

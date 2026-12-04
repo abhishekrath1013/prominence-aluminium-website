@@ -20,6 +20,23 @@ export interface CfgFinish {
 }
 type ModelKey = "sliding" | "casement" | "fold" | "bay" | "fixed" | "geo";
 
+/** a window's overall size (mm) */
+interface Size {
+  w: number;
+  h: number;
+}
+
+/** how a section can differ from the "showroom" defaults */
+export interface CfgOptions {
+  /** one overall size for the sliding, casement, fold and fixed windows, so they all fill the same opening */
+  size?: Size;
+  /** the type and finish shown first */
+  model?: ModelKey;
+  finish?: string;
+  /** draw open leaves with a smooth profile, to match a calmly shaded closed window */
+  soft?: boolean;
+}
+
 /** Wall panel size and the centre of the window on it (mm). */
 const WALL_W = 3150;
 const CX = WALL_W / 2;
@@ -166,10 +183,10 @@ function perspective(parent: Element, W: number, H: number) {
   return p;
 }
 
-const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit<Built, "group">> = {
-  sliding(group, { v, seal, outer: f, inner }) {
-    const W = 2400;
-    const H = 1500;
+const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: Size) => Omit<Built, "group">> = {
+  sliding(group, { v, seal, outer: f, inner }, size) {
+    const W = size?.w ?? 2400;
+    const H = size?.h ?? 1500;
     const { opening, win } = rectOpening(group, W, H);
     const iw = W - 2 * f;
     const ih = H - 2 * f;
@@ -193,9 +210,9 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
     };
   },
 
-  casement(group, { v, seal, outer: f, inner }) {
-    const W = 1900;
-    const H = 1560;
+  casement(group, { v, seal, outer: f, inner }, size) {
+    const W = size?.w ?? 1900;
+    const H = size?.h ?? 1560;
     const { opening, win } = rectOpening(group, W, H);
     opening.focus = "42%";
     ring(win, "alu", 0, 0, W, H, even(f), 2);
@@ -245,10 +262,10 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
   },
 
   /* four leaves that concertina to the left (Robus 40) */
-  fold(group, { v, seal, outer: f, inner }) {
+  fold(group, { v, seal, outer: f, inner }, size) {
     const FOLD_DEPTH = 40; // the Robus 40 is a slim system
-    const W = 2400;
-    const H = 1580;
+    const W = size?.w ?? 2400;
+    const H = size?.h ?? 1580;
     const { opening, win } = rectOpening(group, W, H);
     ring(win, "alu", 0, 0, W, H, even(f), 2);
     const iw = W - 2 * f;
@@ -370,9 +387,9 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts) => Omit
     };
   },
 
-  fixed(group, { v, seal, outer: f }) {
-    const W = 2400;
-    const H = 1560;
+  fixed(group, { v, seal, outer: f }, size) {
+    const W = size?.w ?? 2400;
+    const H = size?.h ?? 1560;
     const { opening, win } = rectOpening(group, W, H);
     fixedPane(win, f - 2, f - 2, W - 2 * f + 4, H - 2 * f + 4, v - f - seal + 2, seal);
     ring(win, "alu", 0, 0, W, H, even(f), 2);
@@ -426,7 +443,7 @@ function woodGrain(base: string, vertical: boolean) {
   return { canvas: cv, url: `url(${cv.toDataURL("image/jpeg", 0.85)})` };
 }
 
-export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
+export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], options: CfgOptions = {}) {
   const wall = root.querySelector<HTMLElement>("[data-wn]")!;
   const view = wall.querySelector<HTMLElement>("[data-wn-view]")!;
   const layer = wall.querySelector<HTMLElement>("[data-wn-windows]")!;
@@ -456,7 +473,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
   }
 
   /* ---- opening tween ---- */
-  let current: ModelKey = "sliding";
+  let current: ModelKey = options.model ?? "sliding";
   let openTarget = 0;
   let openCur = 0;
   let raf = 0;
@@ -470,7 +487,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
     let b = built.get(key);
     if (!b) {
       const group = el(layer, "wn-model");
-      b = { group, ...builders[key](group, frame) };
+      b = { group, ...builders[key](group, frame, options.size) };
       built.set(key, b);
     }
     built.forEach((x) => {
@@ -550,7 +567,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
       wall.style.setProperty("--grain-h", h);
       wall.style.setProperty("--grain-v", v);
     }
-    look = { colour: f.swatch, tier: f.tier, grain: board };
+    look = { colour: f.swatch, tier: f.tier, grain: board, soft: options.soft };
     leaves?.setFinish(look);
     if (openCur > 0) paint();
   }
@@ -567,7 +584,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
   const openLabel = openBtn?.querySelector<HTMLElement>("[data-cfg-open-label]");
   const setOpen = (v: number) => {
     openTarget = v;
-    if (openLabel) openLabel.textContent = v ? "Close window" : "Open window";
+    if (openLabel) openLabel.textContent = v ? (openBtn?.dataset.closeText ?? "Close window") : (openBtn?.dataset.openText ?? "Open window");
     openBtn?.setAttribute("aria-pressed", String(!!v));
   };
 
@@ -639,9 +656,9 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[]) {
   new ResizeObserver(() => openCur > 0 && paint()).observe(wall);
 
   // initial state
-  pickFinish(Math.max(0, finishes.findIndex((f) => f.name === "Noir")));
+  pickFinish(Math.max(0, finishes.findIndex((f) => f.name === (options.finish ?? "Noir"))));
   wall.style.setProperty("--slim", Math.min(1, frame.v / 70).toFixed(3));
-  show("sliding");
+  show(current);
   report();
   root.dataset.cfgReady = "1";
 }

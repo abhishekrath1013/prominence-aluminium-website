@@ -66,6 +66,8 @@ export interface FinishLook {
   tier: "natural" | "solid" | "premium";
   /** wood-grain board running along x */
   grain?: HTMLCanvasElement;
+  /** a smooth profile: one soft edge light instead of the stepped cross-section */
+  soft?: boolean;
 }
 
 /** viewer distance, equal to the CSS perspective */
@@ -106,6 +108,10 @@ const SIDE: Stop[] = [
   [0, white(0.4)], [0.06, white(0.1)], [0.4, black(0.04)], [0.47, black(0.5)], [0.53, white(0.16)], [0.6, white(0.02)],
   [0.92, black(0.18)], [1, black(0.4)],
 ];
+
+/** the same two, smoothed: for a window drawn calmly while closed */
+const FACE_SOFT: Stop[] = [[0, white(0.28)], [0.07, white(0.07)], [0.3, white(0)], [0.8, black(0)], [0.9, black(0.08)], [1, black(0.24)]];
+const SIDE_SOFT: Stop[] = [[0, white(0.24)], [0.1, white(0.04)], [0.6, black(0.06)], [1, black(0.3)]];
 
 /** one metre of profile: the finish's colour or wood, then the section's light and shade */
 function profileCanvas(look: FinishLook, section: Stop[]) {
@@ -410,8 +416,8 @@ export function createOpenLeaves(): OpenLeaves {
       look = next;
       faceMap.dispose();
       sideMap.dispose();
-      faceMap = texture(profileCanvas(look, FACE));
-      sideMap = texture(profileCanvas(look, SIDE));
+      faceMap = texture(profileCanvas(look, look.soft ? FACE_SOFT : FACE));
+      sideMap = texture(profileCanvas(look, look.soft ? SIDE_SOFT : SIDE));
       for (const m of faceMats) m.map = faceMap;
       for (const m of sideMats) m.map = sideMap;
     },

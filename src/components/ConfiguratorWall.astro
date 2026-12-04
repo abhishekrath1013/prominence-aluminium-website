@@ -1,314 +1,420 @@
 ---
-// "Full wall" version of the window configurator: the plaster fills the whole section, the window is fitted tight in the
-// middle of it (no sill, only a hairline of plaster return), with the frame-width adjustment and a choice of finish, and
-// the view through the glass is a looping video seen from a high floor. The controls are minimal and sit under the window,
-// inside the screen.
-// The window itself is drawn by animations/configurator.ts (shared with the "Tailored to your taste" section);
-// the video is handled in animations/configurator-wall.ts.
-// Video: public/media/views (see CREDITS.md there). To change the view, replace the .mp4 and .jpg or edit `view` below.
+// "The window in a wall": a furnished grey room with a wide window onto hills and a lake, and a floating frosted-glass
+// control panel in front of it (the visual language of a spatial headset's interface). Type, finish, frame width,
+// open / close and reset.
+//
+// The room is one photograph with nothing on the wall (assets/home/wall/room.jpg, 2200 x 900; the design is its left
+// 1600). The window is drawn by animations/configurator.ts (shared with the "Tailored to your taste" section), and the
+// landscape (assets/home/wall/view.jpg) sits behind its glass. Everything is placed in the design's own 1600 x 900
+// units, written calc(N * var(--u)). The behaviour that belongs only to this section is in animations/configurator-wall.ts.
+import { Image } from "astro:assets";
 import { finishes } from "../data/finishes";
 import "./window-scene.css";
-import { FRAME_MIN, FRAME_MAX } from "../animations/frame-width";
+import { FRAME_MIN } from "../animations/frame-width";
+import { WALL_START } from "../animations/configurator-wall";
+import room from "../assets/home/wall/room.jpg";
+import view from "../assets/home/wall/view.jpg";
 
-/** the frame width the window starts at (mm) */
-const START = 60;
+/** the widest frame this slider offers (mm) */
+const WIDEST = 125;
 
-const view = { key: "high-floor", label: "30th floor", video: "/media/views/mumbai.mp4", poster: "/media/views/mumbai.jpg" };
-
-// the window styles (the systems Prominance lists), drawn by animations/configurator.ts
 const models = [
-  { key: "sliding", label: "Sliding", sub: "Graf" },
-  { key: "casement", label: "Casement", sub: "Livio" },
-  { key: "fold", label: "Fold & Slide", sub: "Robus 40" },
-  { key: "bay", label: "Bay", sub: "Livio" },
-  { key: "fixed", label: "Full View", sub: "Fixed" },
-  { key: "geo", label: "Geometrical", sub: "Hexagon" },
+  { key: "sliding", label: "Sliding", title: "Graf", sub: "Sliding System" },
+  { key: "casement", label: "Casement", title: "Livio", sub: "Casement System" },
+  { key: "fold", label: "Fold & Slide", title: "Robus 40", sub: "Fold & Slide System" },
+  { key: "fixed", label: "Fixed", title: "Full View", sub: "Fixed System" },
 ];
+const first = models.find((m) => m.key === WALL_START.model)!;
 
-// the same curated colours as "Tailored to your taste"
-const pick = ["Noir", "Slate", "Urban Mist", "Frost", "Cedar", "Urban Dusk", "Caramel", "Duke", "Citrine", "Royal Chestnut"];
-const list = pick.map((n) => finishes.find((f) => f.name === n)!).filter(Boolean);
+// six of the brand finishes, dark to light, then the warm ones, in the quieter tones of this section's design
+const tones: [name: string, swatch: string][] = [
+  ["Noir", "#2d3133"],
+  ["Slate", "#6d747b"],
+  ["Urban Mist", "#babab8"],
+  ["Frost", "#e2e1dd"],
+  ["Caramel", "#a5917b"],
+  ["Mocha", "#856e59"],
+];
+const list = tones.map(([name, swatch]) => ({ ...finishes.find((f) => f.name === name)!, swatch }));
 const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swatch }));
+const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
 ---
 
-<section class="cw" data-cw data-finishes={JSON.stringify(data)} aria-label="The window in a wall: choose the window type, the colour and the frame width">
-  <div class="cw__panel">
-    <div class="wn" data-wn data-time="day" data-light="off">
-      <div class="wn__scene">
-        <div class="wn__plaster" aria-hidden="true"></div>
-        <div class="wn__view" data-wn-view aria-hidden="true">
-          <video class="cw-vid" data-wn-vid={view.key} poster={view.poster} muted loop playsinline preload="none" data-src={view.video} tabindex="-1" disablepictureinpicture></video>
+<section class="cw" data-cw data-finishes={JSON.stringify(data)} aria-label="The window in a wall: choose the window type, the finish and the frame width, and open or close it">
+  <div class="cw__room">
+    <Image src={room} alt="" class="cw__plate" widths={[1100, 1600, 2200]} sizes="(max-aspect-ratio: 13/10) 250vh, 140vw" quality={86} loading="lazy" />
+
+    <div class="cw__panel">
+      <div class="wn" data-wn data-time="day" data-light="off">
+        <div class="wn__scene">
+          <div class="wn__view" data-wn-view aria-hidden="true">
+            <Image src={view} alt="" class="cw__view" widths={[700, 1026]} sizes="(max-aspect-ratio: 13/10) 100vw, 70vw" quality={90} loading="lazy" />
+          </div>
+          <div class="wn__windows" data-wn-windows aria-hidden="true"></div>
         </div>
-        <div class="wn__windows" data-wn-windows aria-hidden="true"></div>
       </div>
     </div>
   </div>
 
-  <!-- the controls: the type of window, the colour, and the frame width -->
-  <div class="cw__bar">
-    <div class="cw__group cw__types">
-      <p class="label-eyebrow cw__label">Type · <span data-cfg-model-name>Graf · Sliding</span></p>
-      <div class="cw-pills" role="group" aria-label="Window type">
-        {models.map((m, i) => <button type="button" data-cfg-model={m.key} aria-pressed={i === 0 ? "true" : "false"} class="cw-pill"><span>{m.label}</span><em>{m.sub}</em></button>)}
+  <div class="cw__bar" role="group" aria-label="Configure your window">
+    <div class="cw__sec cw__info" aria-live="polite">
+      <p class="cw__cap">Configure your window</p>
+      <p class="cw__title" data-cw-title>{first.title}</p>
+      <p class="cw__sub" data-cw-sub>{first.sub}</p>
+    </div>
+    <i class="cw__rule" aria-hidden="true"></i>
+
+    <div class="cw__sec cw__type">
+      <p class="cw__cap">Type</p>
+      <div class="cw-seg" data-cw-seg role="group" aria-label="Window type">
+        <span class="cw-seg__thumb" aria-hidden="true"></span>
+        {models.map((m) => <button type="button" class="cw-seg__btn" data-cfg-model={m.key} data-title={m.title} data-sub={m.sub} aria-pressed={m.key === WALL_START.model ? "true" : "false"}>{m.label}</button>)}
       </div>
     </div>
-    <div class="cw__group cw__colour">
-      <p class="label-eyebrow cw__label">Colour · <span data-cfg-finish-name>Noir</span></p>
-      <div class="cw-swatches" role="group" aria-label="Frame colour">
-        {list.map((f, i) => <button type="button" data-cfg-finish={i} aria-pressed="false" aria-label={f.name} title={f.name} class="cw-swatch" style={`--c:${f.swatch}`}></button>)}
+    <i class="cw__rule" aria-hidden="true"></i>
+
+    <div class="cw__sec cw__finish">
+      <p class="cw__cap">Finish</p>
+      <div class="cw-swatches" role="group" aria-label="Frame finish">
+        {list.map((f, i) => <button type="button" class="cw-swatch" data-cfg-finish={i} aria-pressed={f.name === WALL_START.finish ? "true" : "false"} aria-label={f.name} title={f.name} style={`--c:${f.swatch}`}></button>)}
       </div>
     </div>
-    <div class="cw__group cw__frame">
-      <div class="cw__frame-head">
-        <label class="label-eyebrow cw__label" for="cw-frame">Frame width</label>
-        <span class="cw__figure" data-cfg-out="width">{START} mm</span>
-      </div>
-      <input id="cw-frame" class="cw-range" type="range" min={FRAME_MIN} max={FRAME_MAX} step="1" value={START} autocomplete="off" data-cfg-frame />
+    <i class="cw__rule" aria-hidden="true"></i>
+
+    <div class="cw__sec cw__frame">
+      <label class="cw__cap" for="cw-frame">Frame width</label>
+      <span class="cw__figure" data-cfg-out="width">{WALL_START.width} mm</span>
+      <input id="cw-frame" class="cw-range" type="range" min={FRAME_MIN} max={WIDEST} step="1" value={WALL_START.width} style={`--fill:${startFill}%`} autocomplete="off" data-cfg-frame />
+    </div>
+    <i class="cw__rule" aria-hidden="true"></i>
+
+    <div class="cw__sec cw__actions">
+      <button type="button" class="cw-btn" data-cfg-open data-open-text="Open" data-close-text="Close" aria-pressed="false">
+        <svg class="cw-btn__open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4zM4 4.5l7.5 3v9L4 19.5M9.4 11v2" /></svg>
+        <svg class="cw-btn__close" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4zM12 4.500v15M9.8 11v2M14.2 11v2" /></svg>
+        <span data-cfg-open-label>Open</span><span class="sr-only"> window</span>
+      </button>
+      <button type="button" class="cw-btn" data-cw-reset>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 4.9a7.5 7.5 0 1 1-5.2 0M11.600 2.2 14.8 5l-3 2.900" /></svg>
+        <span>Reset</span>
+      </button>
     </div>
   </div>
 </section>
 
 <style is:global>
   .cw {
-    --wall: #b9b0a2; /* the plaster, as in the daytime wall of the other configurator */
     container-type: size;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     height: 100svh;
     min-height: 560px;
-    background-color: var(--wall);
+    background: #6b6b6a;
   }
-  /* the same plaster grain as the wall panel, over the whole section, so the panel and the rest of the wall are one surface */
-  .cw::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23n)'/%3E%3C/svg%3E");
-    mix-blend-mode: soft-light;
-    opacity: 0.55;
-  }
-  /* light falls off toward the corners and the floor, across the whole wall */
-  .cw::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 38%, rgb(0 0 0 / 0.2)),
-      radial-gradient(ellipse 80% 85% at 50% 44%, transparent 52%, rgb(0 0 0 / 0.26));
-  }
-
-  /* the window panel: sized by the height (its window takes about 62% of the screen height, leaving the bottom for the
-     controls) and by the width on narrow screens; centred. 0.349 = where the window's centre sits in the panel (47.8% of
-     its height) times the panel's height / width (2300 / 3150) */
+  /* one design unit: the 1600 x 900 composition covers the screen, but never grows so far that the window or the panel
+     would leave it. --rx / --ry are where the composition's top-left corner lands */
+  .cw > *,
   .cw__panel {
-    --ww: min(100cqw, 128cqh);
+    --u: min(max(100cqw / 1600, 100cqh / 900), 100cqh / 800, 100cqw / 1204);
+    --rx: min(0px, 50cqw - 800 * var(--u), 100cqw - 1438 * var(--u));
+    --ry: max(100cqh - 900 * var(--u), min(0px, 50cqh - 440 * var(--u)));
+  }
+  .cw__room {
     position: absolute;
-    z-index: 1;
-    left: 50%;
-    translate: -50% 0;
-    width: var(--ww);
-    top: calc(41cqh - 0.349 * var(--ww));
+    left: var(--rx);
+    top: var(--ry);
+    width: calc(2200 * var(--u));
+    height: calc(900 * var(--u));
   }
-  .cw .wn {
-    box-shadow: none; /* no panel edge: it is the wall itself */
-  }
-  .cw .wn__plaster::after {
-    background: none; /* the section's own falloff does this */
-  }
-
-  /* ---------- the view through the glass: one looping video ---------- */
-  .cw .wn__view {
-    background: #9db3c6;
-  }
-  .cw .cw-vid {
+  .cw__plate {
+    position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     max-width: none;
     object-fit: cover;
-    object-position: 50% 62%; /* more sky and the far horizon: the view of someone high above the city */
+  }
+  /* the window drawing: its 3150 x 2300 mm wall, scaled so the 2800 mm window is 963 units wide and centred on (836.5, 339) */
+  .cw__panel {
+    position: absolute;
+    left: calc(294.8 * var(--u));
+    top: calc(-39.3 * var(--u));
+    width: calc(1083.4 * var(--u));
   }
 
-  /* ---------- a window fitted in a wall, not a 3D model of one ----------
-     (the shared drawing in window-scene.css is the "showroom" look; here it is calmed down: a matte powder coat with one soft
-     edge light instead of a stack of bevels, a hairline return of plaster, a thin contact shadow, and no drop shadow around
-     the sashes) */
+  /* ---------- the window: a smooth powder coat on the grey wall ---------- */
+  .cw .wn {
+    --wall: #5f605f; /* the thin return of the opening, in the photograph's grey */
+    --lit: 0.945;
+    --glare: 0.4;
+    box-shadow: none;
+  }
   .cw .wn-recess {
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.16), 0 0 calc(var(--mm) * 7) rgb(0 0 0 / 0.22);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 calc(var(--mm) * 6) calc(var(--mm) * 22) rgb(0 0 0 / 0.28);
   }
   .cw .wn-reveal::before {
-    opacity: 0.12;
+    opacity: 0;
   }
-  .cw .wn-bar--t { --face: rgb(0 0 0 / 0.26); }
-  .cw .wn-bar--b { --face: rgb(255 255 255 / 0.06); }
-  .cw .wn-bar--l { --face: rgb(0 0 0 / 0.12); }
-  .cw .wn-bar--r { --face: rgb(0 0 0 / 0.16); }
+  .cw .wn-bar--t { --face: rgb(0 0 0 / 0.28); }
+  .cw .wn-bar--b { --face: rgb(255 255 255 / 0.1); }
+  .cw .wn-bar--l { --face: rgb(0 0 0 / 0.16); }
+  .cw .wn-bar--r { --face: rgb(255 255 255 / 0.03); }
   .cw .wn-alu,
   .cw .wn-bead {
     background-image:
-      linear-gradient(
-        var(--in),
-        rgb(255 255 255 / 0.2) 0,
-        rgb(255 255 255 / 0.06) 9%,
-        rgb(255 255 255 / 0) 28%,
-        rgb(0 0 0 / 0) 72%,
-        rgb(0 0 0 / 0.16) 94%,
-        rgb(0 0 0 / 0.34) 100%
-      ),
+      linear-gradient(var(--in), rgb(255 255 255 / 0.3) 0, rgb(255 255 255 / 0.07) 12%, rgb(255 255 255 / 0) 30%, rgb(0 0 0 / 0) 80%, rgb(0 0 0 / 0.07) 92%, rgb(0 0 0 / 0.22) 100%),
       var(--sheen),
       var(--grain);
   }
   .cw .wn[data-tier="premium"] :is(.wn-alu, .wn-bead) {
-    --sheen: linear-gradient(104deg, rgb(255 255 255 / 0) 12%, rgb(255 255 255 / 0.14) 30%, rgb(0 0 0 / 0.08) 50%, rgb(255 255 255 / 0.12) 70%, rgb(0 0 0 / 0.06) 90%);
+    --sheen: linear-gradient(104deg, rgb(255 255 255 / 0) 12%, rgb(255 255 255 / 0.12) 30%, rgb(0 0 0 / 0.06) 50%, rgb(255 255 255 / 0.1) 70%, rgb(0 0 0 / 0.05) 90%);
+  }
+  .cw .wn-bar--r:is(.wn-alu, .wn-bead) {
+    box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.03);
   }
   .cw .wn-sash {
-    box-shadow: 0 0 calc(var(--mm) * 2) rgb(0 0 0 / 0.32);
+    box-shadow: 0 0 calc(var(--mm) * 4) rgb(0 0 0 / 0.34);
   }
   .cw .wn-sash--front {
-    box-shadow: calc(var(--mm) * -3) 0 calc(var(--mm) * 6) rgb(0 0 0 / 0.28);
+    box-shadow: calc(var(--mm) * -5) 0 calc(var(--mm) * 10) rgb(0 0 0 / 0.28);
+  }
+  .cw .wn-gasket,
+  .cw .wn-back--gasket {
+    background: #0b0d0e;
+    filter: none;
   }
   .cw .wn-glass {
-    box-shadow: inset 0 0 calc(var(--mm) * 6) rgb(0 0 0 / 0.22);
+    box-shadow: inset 0 0 calc(var(--mm) * 5) rgb(0 0 0 / 0.12);
+  }
+  .cw .wn-slot {
+    opacity: 0.22; /* drain slots: barely there on a pale frame */
   }
   .cw .wn-handle {
-    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 3) calc(var(--mm) * 4) calc(var(--mm) * 4) rgb(0 0 0 / 0.4));
+    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 3) calc(var(--mm) * 5) calc(var(--mm) * 5) rgb(0 0 0 / 0.35));
   }
 
-  /* ---------- the controls ---------- */
+  /* ---------- the view: a little larger than the opening, so it can drift against the frame as the pointer moves ---------- */
+  .cw .wn__view {
+    background: #9db8cf;
+  }
+  .cw .wn__view img.cw__view {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: 106.06%;
+    height: 105.46%;
+    object-fit: cover;
+    opacity: 1;
+    transition: none;
+    translate: calc(-50% - var(--lx, 0) * 1.3%) calc(-50% - var(--ly, 0) * 1.1%);
+  }
+
+  /* ---------- the floating glass panel ---------- */
   .cw__bar {
     position: absolute;
     z-index: 3;
-    left: 50%;
-    translate: -50% 0;
-    bottom: clamp(14px, 3.4svh, 34px);
-    width: min(calc(100% - 2 * var(--gutter, 1.25rem)), 60rem);
+    left: calc(var(--rx) + 246 * var(--u));
+    top: calc(var(--ry) + 681 * var(--u));
+    width: calc(1180 * var(--u));
+    height: calc(124 * var(--u));
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-between;
-    gap: 1rem 2.4rem;
-    padding: 0.9rem 1.3rem 1rem;
-    background: rgb(22 22 24 / 0.78);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    backdrop-filter: blur(14px) saturate(1.2);
-    border: 1px solid rgb(241 236 226 / 0.16);
-    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.5);
-    color: var(--color-ivory);
+    padding: 0 calc(28 * var(--u)) 0 calc(41 * var(--u));
+    border-radius: calc(25 * var(--u));
+    color: #fff;
+    background:
+      radial-gradient(circle calc(260 * var(--u)) at var(--mx, 8%) var(--my, 0%), rgb(255 255 255 / 0.16), transparent 70%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0.16)),
+      rgb(112 118 124 / 0.34);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45) brightness(1.07);
+    backdrop-filter: blur(22px) saturate(1.45) brightness(1.07);
+    box-shadow:
+      inset 0 0 calc(30 * var(--u)) rgb(255 255 255 / 0.09),
+      0 calc(22 * var(--u)) calc(38 * var(--u)) calc(-12 * var(--u)) rgb(0 0 0 / 0.42);
   }
-  .cw__group {
-    display: flex;
-    align-items: center;
-    gap: 0.95rem;
+  /* the lit rim of the glass: bright at the upper left and along the bottom, a cool glint on the right */
+  .cw__bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.3px;
+    background:
+      linear-gradient(90deg, transparent 60%, rgb(165 215 255 / 0.75)),
+      linear-gradient(168deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.22) 30%, rgb(255 255 255 / 0.12) 68%, rgb(255 255 255 / 0.85));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
   }
-  .cw__label {
-    color: rgb(241 236 226 / 0.6);
-    white-space: nowrap;
+  /* its shadow on the floor, set apart from it: the panel is floating */
+  .cw__bar::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 3%;
+    right: 3%;
+    top: calc(100% + 14 * var(--u));
+    height: calc(28 * var(--u));
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.44);
+    filter: blur(calc(13 * var(--u)));
+    pointer-events: none;
   }
-  .cw__label span {
-    color: var(--color-ivory);
+  .cw__rule {
+    align-self: center;
+    width: 1px;
+    height: calc(70 * var(--u));
+    background: rgb(255 255 255 / 0.24);
   }
-  .cw__types {
-    flex: 1 1 100%;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.55rem;
+  .cw__sec {
+    position: relative;
   }
-  .cw-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  .cw-pill {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.45rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid rgb(241 236 226 / 0.28);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
+  .cw__cap {
+    position: absolute;
+    top: calc(25 * var(--u));
+    left: 0;
+    font-size: max(8.5px, 10 * var(--u));
+    line-height: calc(13 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.13em;
     text-transform: uppercase;
-    color: var(--color-ivory);
-    transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+    white-space: nowrap;
+    color: rgb(255 255 255 / 0.92);
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
   }
-  .cw-pill em {
-    font-style: normal;
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-    color: rgb(241 236 226 / 0.5);
+  .cw__info {
+    width: calc(185 * var(--u));
   }
-  .cw-pill:hover {
-    border-color: var(--color-ivory);
+  .cw__title,
+  .cw__sub {
+    position: absolute;
+    left: 0;
+    white-space: nowrap;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
   }
-  .cw-pill[aria-pressed="true"] {
-    background: var(--color-ivory);
-    border-color: var(--color-ivory);
-    color: var(--color-ink);
+  .cw__title {
+    top: calc(46 * var(--u));
+    font-size: calc(25 * var(--u));
+    line-height: calc(32 * var(--u));
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
   }
-  .cw-pill[aria-pressed="true"] em {
-    color: rgb(20 20 20 / 0.55);
+  .cw__sub {
+    top: calc(83 * var(--u));
+    font-size: max(10px, 12.5 * var(--u));
+    line-height: calc(17 * var(--u));
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.9);
   }
-  .cw-pill:focus-visible {
-    outline: 2px solid var(--color-champagne);
-    outline-offset: 3px;
+
+  /* type: a segmented control with a dark capsule that slides to the choice */
+  .cw__type {
+    width: calc(278 * var(--u));
   }
-  .cw__colour {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.55rem;
+  .cw-seg {
+    position: absolute;
+    top: calc(52 * var(--u));
+    left: 0;
+    right: 0;
+    height: calc(32 * var(--u));
+    display: flex;
+    border-radius: calc(11 * var(--u));
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+  .cw-seg__thumb {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--w, 0);
+    translate: var(--x, 0) 0;
+    border-radius: calc(11 * var(--u));
+    background: rgb(40 46 51 / 0.9);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 calc(4 * var(--u)) calc(10 * var(--u)) rgb(0 0 0 / 0.25);
+    opacity: 0;
+  }
+  .cw-seg.is-live .cw-seg__thumb {
+    opacity: 1;
+  }
+  .cw-seg.is-moving .cw-seg__thumb {
+    transition: translate 0.55s var(--ease-lux), width 0.55s var(--ease-lux);
+  }
+  .cw-seg__btn {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 0 calc(9 * var(--u));
+    border-radius: calc(11 * var(--u));
+    font-size: max(10px, 12.5 * var(--u));
+    font-weight: 500;
+    white-space: nowrap;
+    color: #fff;
+    transition: background-color 0.3s ease;
+  }
+  .cw-seg__btn:hover:not([aria-pressed="true"]) {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .cw-seg:not(.is-live) .cw-seg__btn[aria-pressed="true"] {
+    background: rgb(40 46 51 / 0.9);
+  }
+
+  /* finish */
+  .cw__finish {
+    width: calc(192 * var(--u));
   }
   .cw-swatches {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .cw-swatch {
-    width: 22px;
-    height: 22px;
-    border-radius: 999px;
-    background: var(--c);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
-    outline: 1px solid transparent;
-    outline-offset: 3px;
-    transition: outline-color 0.3s ease, transform 0.4s var(--ease-lux);
-  }
-  .cw-swatch:hover {
-    transform: scale(1.12);
-  }
-  .cw-swatch[aria-pressed="true"] {
-    outline-color: var(--color-champagne);
-  }
-  .cw-swatch:focus-visible,
-  .cw-range:focus-visible {
-    outline: 2px solid var(--color-champagne);
-    outline-offset: 3px;
-  }
-  .cw__frame {
-    flex: 1 1 14rem;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    min-width: 11rem;
-  }
-  .cw__frame-head {
+    position: absolute;
+    top: calc(54 * var(--u));
+    left: 0;
+    right: 0;
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
+  }
+  .cw-swatch {
+    position: relative;
+    width: calc(28 * var(--u));
+    height: calc(28 * var(--u));
+    border-radius: 50%;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.07)), var(--c);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 calc(3 * var(--u)) calc(7 * var(--u)) rgb(0 0 0 / 0.25);
+    transition: scale 0.4s var(--ease-lux), box-shadow 0.3s ease;
+  }
+  .cw-swatch:hover {
+    scale: 1.1;
+  }
+  .cw-swatch[aria-pressed="true"] {
+    scale: 1.1;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.08),
+      0 0 0 calc(2.2 * var(--u)) #fff,
+      0 calc(5 * var(--u)) calc(11 * var(--u)) rgb(0 0 0 / 0.3);
+  }
+
+  /* frame width */
+  .cw__frame {
+    width: calc(162 * var(--u));
   }
   .cw__figure {
-    font-size: 0.7rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    position: absolute;
+    right: 0;
+    top: calc(43 * var(--u));
+    font-size: max(11px, 14.5 * var(--u));
+    line-height: calc(18 * var(--u));
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
   .cw-range {
-    --fill: 0%;
-    display: block;
+    --fill: 75%;
+    --thumb: calc(13 * var(--u));
+    position: absolute;
+    top: calc(63 * var(--u));
+    left: 0;
     width: 100%;
-    height: 24px;
+    height: calc(22 * var(--u));
     margin: 0;
     background: transparent;
     cursor: pointer;
@@ -317,60 +423,247 @@ const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swa
     touch-action: pan-y; /* a vertical swipe that starts on the slider still scrolls the page */
   }
   .cw-range::-webkit-slider-runnable-track {
-    height: 4px;
+    height: max(2px, 3 * var(--u));
     border-radius: 99px;
-    background: linear-gradient(90deg, var(--color-champagne) var(--fill), rgb(241 236 226 / 0.28) var(--fill));
+    background: linear-gradient(90deg, #fff var(--fill), rgb(255 255 255 / 0.32) var(--fill));
   }
   .cw-range::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 18px;
-    height: 18px;
-    margin-top: -7px;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((max(2px, 3 * var(--u)) - var(--thumb)) / 2);
     border: 0;
     border-radius: 50%;
-    background: var(--color-ivory);
-    box-shadow: 0 0 0 4px rgb(66 155 70 / 0.4);
+    background: #fff;
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
   }
   .cw-range::-moz-range-track {
-    height: 4px;
+    height: 3px;
     border-radius: 99px;
-    background: rgb(241 236 226 / 0.28);
+    background: rgb(255 255 255 / 0.32);
   }
   .cw-range::-moz-range-progress {
-    height: 4px;
+    height: 3px;
     border-radius: 99px;
-    background: var(--color-champagne);
+    background: #fff;
   }
   .cw-range::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
+    width: var(--thumb);
+    height: var(--thumb);
     border: 0;
     border-radius: 50%;
-    background: var(--color-ivory);
-    box-shadow: 0 0 0 4px rgb(66 155 70 / 0.4);
+    background: #fff;
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
   }
 
-  /* phones: the two controls stack, still inside the screen */
-  @media (max-width: 640px) {
+  /* open / close and reset */
+  .cw__actions {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(10 * var(--u));
+    padding-top: calc(27 * var(--u));
+  }
+  .cw-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(7 * var(--u));
+    width: calc(52 * var(--u));
+    height: calc(70 * var(--u));
+    border-radius: calc(11 * var(--u));
+    background: rgb(255 255 255 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26);
+    font-size: max(9.5px, 12 * var(--u));
+    font-weight: 500;
+    color: #fff;
+    transition: background-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, scale 0.3s ease;
+  }
+  .cw-btn svg {
+    width: calc(24 * var(--u));
+    height: calc(24 * var(--u));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .cw-btn:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.2);
+  }
+  .cw-btn:active:not(:disabled) {
+    scale: 0.95;
+  }
+  .cw-btn[aria-pressed="true"],
+  .cw-btn[aria-pressed="true"]:hover {
+    background-color: rgb(40 46 51 / 0.9);
+  }
+  .cw-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .cw-btn__close,
+  .cw-btn[aria-pressed="true"] .cw-btn__open {
+    display: none;
+  }
+  .cw-btn[aria-pressed="true"] .cw-btn__close {
+    display: block;
+  }
+  .cw :is(.cw-seg__btn, .cw-swatch, .cw-btn, .cw-range):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* the panel rises into place the first time the section is reached (only once the script says so) */
+  .cw[data-anim] .cw__bar {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.97;
+    transition: opacity 0.9s ease, translate 1.1s var(--ease-lux), scale 1.1s var(--ease-lux);
+  }
+  .cw[data-anim][data-seen] .cw__bar {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  /* ---------- upright screens: the window across the width, the panel stacked at the foot of the room ---------- */
+  @media (max-aspect-ratio: 13/10), (max-width: 700px) {
+    .cw {
+      min-height: 640px;
+    }
+    .cw__room {
+      inset: 0;
+      width: auto;
+      height: auto;
+    }
+    .cw__plate {
+      object-position: 4% 100%;
+    }
+    /* the window is 0.889 of this box across, and its centre sits 0.349 of the box's width down it: centre it in the
+       room left above the panel */
+    .cw__panel {
+      --pw: min(105.7cqw, 80cqh);
+      width: var(--pw);
+      left: calc(50cqw - var(--pw) / 2);
+      top: calc((100cqh - 310px) / 2 - 0.349 * var(--pw));
+    }
     .cw__bar {
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: stretch;
-      gap: 0.7rem;
-      padding: 0.8rem 1rem;
+      --u: 1px;
+      left: max(12px, 50cqw - 260px);
+      right: max(12px, 50cqw - 260px);
+      top: auto;
+      bottom: 14px;
+      width: auto;
+      height: auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "info actions" "type type" "finish finish" "frame frame";
+      gap: 14px 10px;
+      padding: 18px 18px 14px;
+      border-radius: 26px;
     }
-    .cw__types {
-      flex: none;
-    }
-    .cw-pill {
-      padding: 0.42rem 0.6rem;
-      font-size: 0.66rem;
-    }
-    .cw-pill em {
+    .cw__bar::after,
+    .cw__rule {
       display: none;
     }
+    .cw__sec {
+      width: auto;
+      min-width: 0;
+    }
+    .cw__cap,
+    .cw__title,
+    .cw__sub,
+    .cw-seg,
+    .cw-swatches {
+      position: static;
+    }
+    .cw__cap {
+      line-height: 13px;
+    }
+    .cw__info {
+      grid-area: info;
+      align-self: center;
+    }
+    .cw__info .cw__cap {
+      font-size: 8.5px;
+    }
+    .cw__title {
+      margin-top: 5px;
+      font-size: 21px;
+      line-height: 26px;
+    }
+    .cw__sub {
+      font-size: 12px;
+    }
+    .cw__actions {
+      grid-area: actions;
+      gap: 8px;
+      padding: 0;
+    }
+    .cw-btn {
+      width: 54px;
+      height: 62px;
+      gap: 5px;
+      font-size: 11px;
+    }
+    .cw-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+    .cw__type {
+      grid-area: type;
+    }
+    .cw-seg {
+      position: relative;
+      top: auto;
+      height: 38px;
+      margin-top: 8px;
+      border-radius: 12px;
+    }
+    .cw-seg__thumb,
+    .cw-seg__btn {
+      border-radius: 12px;
+    }
+    .cw-seg__btn {
+      padding: 0 4px;
+      font-size: 12px;
+    }
+    .cw__finish {
+      grid-area: finish;
+    }
+    .cw-swatches {
+      display: flex;
+      justify-content: space-between;
+      max-width: 300px;
+      margin-top: 10px;
+      padding: 0 3px;
+    }
+    .cw-swatch {
+      width: 32px;
+      height: 32px;
+    }
     .cw__frame {
-      flex-basis: auto;
+      grid-area: frame;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+    .cw__figure {
+      position: static;
+      font-size: 14px;
+    }
+    .cw-range {
+      --thumb: 18px;
+      position: static;
+      grid-column: 1 / -1;
+      height: 30px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cw__bar,
+    .cw-seg__thumb {
+      transition: none !important;
     }
   }
 </style>
