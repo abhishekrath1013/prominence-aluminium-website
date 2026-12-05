@@ -45,15 +45,14 @@ const EVERY = 3000;
   </div>
 </section>
 
-<section class="hd" aria-label="21-days delivery">
+<section class="hd" aria-label="21 days delivery">
   <Image src={bgB} alt="" class="hd__bg" data-hm="hd-bg" widths={[1326, 1800]} sizes="100vw" loading="lazy" />
 
   <div class="hd__stage">
-    <div class="hd__graphic" role="img" aria-label="21-days delivery">
+    <div class="hd__graphic" role="img" aria-label="21 days delivery">
     <svg class="hd__svg" viewBox="0 0 1389.18 419.27" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M2.54,224.2c26.87-23.26,52.08-47.05,76.63-72.17l16.9-17.51c8.93-9.25,17.13-18.83,23.84-29.78,5.8-9.48,8.55-20.14,6.57-31.32-2.5-14.1-15.86-22.23-29.87-22.44-14.87-.23-28.8,7-34.45,21.16-1.82,4.54-2.44,9.91-3.54,15.1l-58.62-.08C2.66,38.22,38.14,4.42,84.92.63c21.59-1.75,42.66.08,62.19,9.63,18.15,8.86,32.52,23.48,39.55,42.53,15.8,42.86-7.29,80.23-38.14,109.74l-29.45,28.19-25.2,23.88,23.33.73,79.6-.44.08,50.72-194.39-.03L2.54,224.2Z" fill="#005699" data-hm="hd-21" />
       <polygon points="308.01 266.08 244.06 266.19 244.03 52.45 211.41 52.46 211.44 .04 306.55 .04 307.4 179.38 308.01 266.08" fill="#005699" data-hm="hd-21" />
-      <path d="M336.88 103.05h133.68v52.12h-133.68z" fill="#005699" data-hm="hd-dash" />
       <path d="M721.81,183.84c-17.74,48.9-62.81,80.63-114.25,82.29l-30.53-.27-77.09-.37-.04-265.08,98.65-.1c38.87-.04,75.73,14.21,101.53,43.25C733.03,80.5,738.47,137.89,721.81,183.84ZM656.3,172.43c11.86-23.12,12.04-49,3.91-73.07-9.95-26.12-33.01-43.83-61.3-46.46-13.49-1.25-27.28-.03-41.26-.44l.02,159.51,21.9.4,17.12-.32C622.02,210.13,644.4,195.63,656.3,172.43Z" fill="#005699" data-hm="hd-day" />
       <polygon points="1007.44 260.77 1008.36 262.82 1009.87 266.19 1006.31 265 1001.93 263.51 866.68 217.92 866.68 175.69 894.03 175.69 856.98 103.22 821.56 175.69 848.94 175.69 848.94 217.92 713.69 263.51 709.31 265 705.75 266.19 707.26 262.82 708.18 260.77 856.98 1.45 1007.44 260.77" fill-rule="evenodd" fill="#419a46" data-hm="hd-day" />
       <polygon points="1138.5 97.52 1102.66 158.04 1103.18 249.41 1103.29 265.91 1037.41 266.18 1037.49 252.02 1037.5 158.35 1015.12 120.25 945.25 .15 1014.1 .09 1027.37 22.43 1070.22 95.57 1101.14 42.76 1126.69 .13 1195.03 0 1167.76 47.21 1138.5 97.52" fill="#005699" data-hm="hd-day" />
@@ -197,7 +196,8 @@ const EVERY = 3000;
   }
   /* the "21-DAYS DELIVERY" lockup is the designer's SVG (1389.18 × 419.27); each letterform is its own shape so it can animate.
      It is drawn 538u wide and sits level with the copy beside it. The file colours it for a light page ("DELIVERY" black, the
-     insides of the D and R filled white): on this dark band "DELIVERY" is white and those insides are left open */
+     insides of the D and R filled white): on this dark band "DELIVERY" is white and those insides are left open.
+     The file's hyphen between "21" and "DAYS" is left out; every letter stays where the file puts it */
   .hd__graphic {
     position: absolute;
     left: calc(50% - 571 * var(--u));
