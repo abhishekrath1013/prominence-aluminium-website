@@ -112,10 +112,9 @@ const hasCta = Astro.slots.has("cta");
   }
   .ph__copy {
     position: absolute;
-    left: clamp(1.25rem, 6vw, 7.5rem);
-    right: clamp(1.25rem, 6vw, 7.5rem);
+    left: max(var(--gutter), 50% - var(--content-max) / 2);
+    right: max(var(--gutter), 50% - var(--content-max) / 2);
     bottom: clamp(3rem, 9svh, 6.5rem);
-    max-width: 62rem;
   }
   .ph__copy .label-eyebrow {
     color: var(--color-champagne-soft); /* the brighter green: legible over a photograph */
@@ -165,7 +164,7 @@ const hasCta = Astro.slots.has("cta");
   }
   .ph__pager {
     position: absolute;
-    right: clamp(1.25rem, 6vw, 7.5rem);
+    right: max(var(--gutter), 50% - var(--content-max) / 2);
     bottom: clamp(1.4rem, 4svh, 2.5rem);
     display: flex;
     flex-direction: column;
@@ -213,7 +212,7 @@ const hasCta = Astro.slots.has("cta");
       bottom: 5.5rem;
     }
     .ph__pager {
-      left: clamp(1.25rem, 6vw, 7.5rem);
+      left: var(--gutter);
       right: auto;
       align-items: flex-start;
     }

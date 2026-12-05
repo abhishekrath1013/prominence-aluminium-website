@@ -24,8 +24,11 @@
   --font-poppins: var(--font-poppins-raw), "Poppins", "Segoe UI", system-ui, sans-serif;
 
   --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
-  --container-max: 1680px;
+  /* One width for the whole site: content sits in a centred column this wide, while backgrounds run edge to edge.
+     --container-max adds the side margins that narrower screens keep. */
+  --content-max: 1000px;
   --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  --container-max: calc(var(--content-max) + 2 * var(--gutter));
 }
 
 @layer base {

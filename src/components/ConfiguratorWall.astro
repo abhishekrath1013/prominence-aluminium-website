@@ -6,7 +6,9 @@
 // The room is one photograph with nothing on the wall (assets/home/wall/room.jpg, 2200 x 900; the design is its left
 // 1600). The window is drawn by animations/configurator.ts (shared with the "Tailored to your taste" section), and the
 // landscape (assets/home/wall/view.jpg) sits behind its glass. Everything is placed in the design's own 1600 x 900
-// units, written calc(N * var(--u)). The behaviour that belongs only to this section is in animations/configurator-wall.ts.
+// units: the room covers the screen at one scale (--ub), and the window and panel are drawn at their own (--u), which
+// keeps them inside the site's content column. The behaviour that belongs only to this section is in
+// animations/configurator-wall.ts.
 import { Image } from "astro:assets";
 import { finishes } from "../data/finishes";
 import "./window-scene.css";
@@ -48,7 +50,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
       <div class="wn" data-wn data-time="day" data-light="off">
         <div class="wn__scene">
           <div class="wn__view" data-wn-view aria-hidden="true">
-            <Image src={view} alt="" class="cw__view" widths={[700, 1026]} sizes="(max-aspect-ratio: 13/10) 100vw, 70vw" quality={90} loading="lazy" />
+            <Image src={view} alt="" class="cw__view" widths={[700, 1026]} sizes="(max-aspect-ratio: 13/10) 100vw, 760px" quality={90} loading="lazy" />
           </div>
           <div class="wn__windows" data-wn-windows aria-hidden="true"></div>
         </div>
@@ -112,20 +114,22 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     min-height: 560px;
     background: #6b6b6a;
   }
-  /* one design unit: the 1600 x 900 composition covers the screen, but never grows so far that the window or the panel
-     would leave it. --rx / --ry are where the composition's top-left corner lands */
+  /* --ub: one design unit of the room, which covers the screen with the window's middle (836.5) in the middle of it.
+     --u: one design unit of the window and the panel (1180 across), never wider than the content column.
+     --rx / --ry are where the room's top-left corner lands; both pieces are centred on the same spot of the wall */
   .cw > *,
   .cw__panel {
-    --u: min(max(100cqw / 1600, 100cqh / 900), 100cqh / 800, 100cqw / 1204);
-    --rx: min(0px, 50cqw - 800 * var(--u), 100cqw - 1438 * var(--u));
-    --ry: max(100cqh - 900 * var(--u), min(0px, 50cqh - 440 * var(--u)));
+    --ub: max(100cqw / 1673, 100cqh / 900);
+    --u: min(var(--content-max) / 1180, (100cqw - 2 * var(--gutter)) / 1180, 100cqh / 800);
+    --rx: calc(50cqw - 836.5 * var(--ub));
+    --ry: max(100cqh - 900 * var(--ub), min(0px, 50cqh - 440 * var(--ub)));
   }
   .cw__room {
     position: absolute;
     left: var(--rx);
     top: var(--ry);
-    width: calc(2200 * var(--u));
-    height: calc(900 * var(--u));
+    width: calc(2200 * var(--ub));
+    height: calc(900 * var(--ub));
   }
   .cw__plate {
     position: absolute;
@@ -138,8 +142,8 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
   /* the window drawing: its 3150 x 2300 mm wall, scaled so the 2800 mm window is 963 units wide and centred on (836.5, 339) */
   .cw__panel {
     position: absolute;
-    left: calc(294.8 * var(--u));
-    top: calc(-39.3 * var(--u));
+    left: calc(836.5 * var(--ub) - 541.7 * var(--u));
+    top: calc(452 * var(--ub) - 491.3 * var(--u));
     width: calc(1083.4 * var(--u));
   }
 
@@ -214,8 +218,8 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
   .cw__bar {
     position: absolute;
     z-index: 3;
-    left: calc(var(--rx) + 246 * var(--u));
-    top: calc(var(--ry) + 681 * var(--u));
+    left: calc(50cqw - 590 * var(--u));
+    top: calc(var(--ry) + 452 * var(--ub) + 229 * var(--u));
     width: calc(1180 * var(--u));
     height: calc(124 * var(--u));
     display: flex;
@@ -543,7 +547,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     /* the window is 0.889 of this box across, and its centre sits 0.349 of the box's width down it: centre it in the
        room left above the panel */
     .cw__panel {
-      --pw: min(105.7cqw, 80cqh);
+      --pw: min(105.7cqw, 80cqh, 1.1 * var(--content-max));
       width: var(--pw);
       left: calc(50cqw - var(--pw) / 2);
       top: calc((100cqh - 310px) / 2 - 0.349 * var(--pw));

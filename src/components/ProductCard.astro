@@ -80,6 +80,7 @@ const chips = [product.frame[0], product.glazing[0], product.performance[0]].fil
     flex: 1;
     flex-direction: column;
     padding: 1.75rem 1.75rem 1.9rem;
+    container-type: inline-size;
   }
   .pc__name {
     margin-top: 0.9rem;
@@ -123,6 +124,25 @@ const chips = [product.frame[0], product.glazing[0], product.performance[0]].fil
     font-weight: 400;
     font-size: 0.95rem;
     color: #fff;
+  }
+  /* a narrow card: the three figures become rows, label on the left, value on the right */
+  @container (max-width: 25rem) {
+    .pc__chips {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.4rem;
+    }
+    .pc__chips li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 0.6rem 0.75rem;
+    }
+    .pc__chips strong {
+      margin-top: 0;
+      font-size: 0.85rem;
+      text-align: right;
+    }
   }
   .pc__more {
     margin-top: 1.6rem;

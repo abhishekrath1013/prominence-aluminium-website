@@ -1,7 +1,8 @@
 ---
 // "Looks sleek. Acts tough." — a dark vault corridor, SRK pointing down at a slowly looping row of hardware-test cards.
-// One screen tall. The design is a 1326 × 1086 stage scaled to fit the screen; every length is calc(N * var(--u)).
-// The backdrop and the card row run full-bleed; SRK and the heading sit on the stage.
+// One screen tall (but never much taller than its content). The design is 1086 units tall, scaled to fit the screen and the
+// site's content column; every length is calc(N * var(--u)). The backdrop runs full-bleed; SRK, the heading and the card
+// row stay in the column.
 import { Image } from "astro:assets";
 import bg from "../../assets/home/vault-bg.webp";
 import srk from "../../assets/home/srk-vault.webp";
@@ -98,33 +99,31 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    height: 100svh;
+    height: min(100svh, 56rem);
     min-height: 520px;
     background: #0a0a0d;
   }
-  /* full-bleed children share the stage's scale; the stage's own top is 50% - 543u (half of 1086) */
-  .hv > .hv__bg,
-  .hv > .hv__rail {
-    --u: calc(min(100cqw, 100cqh * 1326 / 1086) / 1326);
+  /* the section's children share one scale; the 1086-tall composition stands on the section's bottom edge */
+  .hv > * {
+    --col: min(100cqw - 2 * var(--gutter), var(--content-max));
+    --u: min(var(--col) / 1300, 100cqh / 1086);
   }
   .hv__bg {
     position: absolute;
     z-index: -2;
     left: 0;
     width: 100%;
-    top: calc(50% + (108 - 543) * var(--u));
-    height: calc(975 * var(--u));
+    top: calc(100% - 978 * var(--u));
+    height: calc(978 * var(--u));
     max-width: none;
     object-fit: cover;
   }
-  /* full-width band, as tall as the design scaled to fit the screen height; the heading and SRK keep the design's composition, centred */
+  /* the heading and SRK keep the design's composition, centred */
   .hv__stage {
-    --u: calc(min(100cqw, 100cqh * 1326 / 1086) / 1326);
     position: absolute;
     left: 0;
     right: 0;
-    top: 50%;
-    translate: 0 -50%;
+    bottom: 0;
     height: calc(1086 * var(--u));
   }
   .hv__srk {
@@ -139,7 +138,7 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
   .hv__title {
     position: absolute;
     z-index: 1;
-    left: max(calc(80 * var(--u)), calc(50% - 785 * var(--u))); /* 260u further left than the design (50% - 525u), but never closer to the edge than the hero's 80u margin */
+    left: calc(50% - var(--col) / 2); /* the left edge of the content column */
     top: calc(232 * var(--u)); /* four lines now (was three at 125u, from 292u), so it starts higher to clear the card rail at 607u */
     font-family: var(--font-poppins);
     font-weight: 700;
@@ -171,17 +170,20 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
   .hv__rail {
     position: absolute;
     z-index: 3;
-    left: 0;
-    right: 0;
-    top: calc(50% + (607 - 543) * var(--u));
+    left: calc(50% - var(--col) / 2);
+    width: var(--col);
+    top: calc(100% - 479 * var(--u));
     height: calc(301 * var(--u));
     overflow: hidden;
+    /* the cards slip in and out at the edges of the column */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   }
   .hv__belt {
     display: flex;
     width: max-content;
     height: 100%;
-    margin-left: calc(-253 * var(--u)); /* first card peeks in from the left, as in the design */
+    margin-left: calc(-90 * var(--u)); /* the first card starts a little way out of the column */
     animation: hv-drift 110s linear infinite;
     will-change: transform;
   }
@@ -258,8 +260,7 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
       position: relative;
       left: auto;
       right: auto;
-      top: auto;
-      translate: none;
+      bottom: auto;
       height: auto;
     }
     .hv__title {
@@ -284,6 +285,10 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
     }
     .hv__rail {
       position: relative;
+      left: auto;
+      width: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
       top: auto;
       height: auto;
       margin-top: clamp(11rem, 52vw, 16rem);

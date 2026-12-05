@@ -15,8 +15,8 @@ gsap.registerPlugin(ScrollTrigger);
               from the start (wide screens); picking one here scrolls the window apart first.
      ready    fully exploded. On phones the list animates in now, as a row of chips. The window can be dragged round,
               all the way.
-     explore  the last explode (the tween E, 0 -> 1): fittings lift, turn green and the frame turns translucent; pick a
-              component on the window or in the list (hovering one turns it dark green). There is no separate
+     explore  the last explode (the tween E, 0 -> 1): fittings lift and the frame turns translucent; pick a component on
+              the window or in the list: it turns green with a halo and the rest dims. There is no separate
               button: pressing a list item from "ready" is what explores, and picks it. "Back to the window" (or Escape, or scrolling back up) returns.
 
    The 3D (three.js, the model, the shaders) is a separate chunk, fetched only when the visitor is nearly there, so it

@@ -1,8 +1,7 @@
 ---
 // Hero — "Exquisite by design. Enduring by nature." over the glass-façade photograph, SRK pointing at the headline.
-// The section is exactly one screen tall. Sizes come from the 1326 × 880 design scaled to fit the screen height
-// (var(--u)); horizontally the content is pinned to the left and right edges, so wide screens stretch instead of
-// leaving empty margins.
+// The section is exactly one screen tall. Sizes come from the 880-tall design scaled to fit the screen height and the
+// site's content column (var(--u)); the photograph runs edge to edge, the content stays in the centred column.
 import { Image } from "astro:assets";
 import bg from "../../assets/home/hero-bg.jpg";
 import srk from "../../assets/home/srk-hero.webp";
@@ -14,7 +13,7 @@ import HomeNav from "./HomeNav.astro";
   <div class="hh__shade" aria-hidden="true"></div>
 
   <div class="hh__stage">
-    <Image src={srk} alt="" class="hh__srk" data-hm="hero-srk" widths={[565, 1130, 1700]} sizes="(max-width: 800px) 60vw, 43vw" loading="eager" />
+    <Image src={srk} alt="" class="hh__srk" data-hm="hero-srk" widths={[565, 1130, 1700]} sizes="(max-width: 800px) 60vw, 520px" loading="eager" />
     <HomeNav />
     <div class="hh__copy">
       <h1 id="hh-title" aria-label="Exquisite by design. Enduring by nature.">
@@ -57,20 +56,22 @@ import HomeNav from "./HomeNav.astro";
       linear-gradient(180deg, rgb(8 10 12 / 0.82) 0%, rgb(8 10 12 / 0.5) 24%, rgb(8 10 12 / 0.5) 70%, rgb(8 10 12 / 0.55) 100%),
       linear-gradient(90deg, rgb(8 10 12 / 0.72) 0%, rgb(8 10 12 / 0.4) 40%, transparent 68%);
   }
-  /* full-width band, as tall as the design scaled to fit the screen height, centred vertically */
+  /* the content column, the full height of the screen; --y0 is where the 880-tall composition starts when centred in it */
   .hh__stage {
-    --u: calc(min(100cqw, 100cqh * 1326 / 880) / 1326);
+    --col: min(100cqw - 2 * var(--gutter), var(--content-max));
+    --u: min(var(--col) / 1180, 100cqh / 880);
+    --y0: (100cqh - 880 * var(--u)) / 2;
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    translate: 0 -50%;
-    height: calc(880 * var(--u));
+    top: 0;
+    bottom: 0;
+    left: calc(50% - var(--col) / 2);
+    width: var(--col);
   }
   .hh__srk {
     position: absolute;
-    right: calc(10 * var(--u));
-    top: calc(150 * var(--u));
+    right: 0;
+    /* where the design puts him; on a screen taller than the composition he comes down to its bottom edge */
+    bottom: min(0px, 50cqh - 516 * var(--u));
     width: calc(565 * var(--u));
     height: calc(806 * var(--u));
     max-width: none;
@@ -86,8 +87,8 @@ import HomeNav from "./HomeNav.astro";
   /* the design: four lines of 84px Poppins, 80px apart; "Exquisite", "Enduring" and the two "by" are light, "design." and "nature." medium */
   .hh h1 {
     position: absolute;
-    left: calc(143 * var(--u));
-    top: calc(164 * var(--u));
+    left: 0;
+    top: calc(var(--y0) + 164 * var(--u));
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 300;
@@ -111,8 +112,8 @@ import HomeNav from "./HomeNav.astro";
   }
   .hh__copy p {
     position: absolute;
-    left: calc(150 * var(--u));
-    top: calc(497 * var(--u));
+    left: calc(7 * var(--u));
+    top: calc(var(--y0) + 497 * var(--u));
     white-space: nowrap;
     font-size: calc(20 * var(--u));
     line-height: calc(30 * var(--u));
@@ -121,8 +122,8 @@ import HomeNav from "./HomeNav.astro";
   }
   .hh__btn {
     position: absolute;
-    left: calc(148 * var(--u));
-    top: calc(591 * var(--u));
+    left: calc(5 * var(--u));
+    top: calc(var(--y0) + 591 * var(--u));
     width: calc(355 * var(--u));
     height: calc(68 * var(--u));
     display: grid;
@@ -149,22 +150,6 @@ import HomeNav from "./HomeNav.astro";
     color: #5db34f;
   }
 
-  /* squarer windows (a tablet held upright, a narrow browser): the scaled stage is shorter than the screen, so it sits at the
-     top with the nav, instead of floating in the middle of it */
-  @container (max-aspect-ratio: 7/5) {
-    .hh__stage {
-      top: 0;
-      translate: none;
-      height: 100cqh;
-    }
-    .hh__srk {
-      top: auto;
-      bottom: 0; /* he stands on the bottom edge of the screen, so the photo's cut needs no fade */
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-  }
-
   /* phone and upright tablet: flow the copy instead of scaling the stage */
   @media (max-width: 800px), (max-aspect-ratio: 1/1) {
     .hh {
@@ -172,15 +157,11 @@ import HomeNav from "./HomeNav.astro";
       height: max(100svh, 640px);
     }
     .hh__stage {
-      position: absolute;
       inset: 0;
-      translate: none;
-      height: auto;
+      width: auto;
     }
     .hh__srk {
-      left: auto;
-      top: auto;
-      right: 1vw;
+      right: max(1vw, 50% - var(--content-max) / 2);
       bottom: 0;
       width: auto;
       height: 54%;
@@ -190,7 +171,7 @@ import HomeNav from "./HomeNav.astro";
     }
     .hh__copy {
       inset: auto;
-      left: 1.25rem;
+      left: max(1.25rem, 50% - var(--content-max) / 2);
       right: 1.25rem;
       top: 17%;
     }

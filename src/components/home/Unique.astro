@@ -1,7 +1,6 @@
 ---
 // "Unique solutions. Unique homes." — the four reasons as numbered rows over the darkened kitchen photograph.
-// One screen tall. Sizes come from the 1326 × 1065 design scaled to fit the screen (var(--u)). The content runs from one
-// side margin to the other (the same margin as the rest of the site), so its two halves widen with the screen.
+// One screen tall. Sizes come from the 1065-tall design scaled to fit the screen and the site's content column (var(--u)).
 // The lower part sits on a frosted panel.
 // The round pictures are our own renders: tools/render_unique_thumbs.py.
 import { Image } from "astro:assets";
@@ -78,7 +77,7 @@ const rows = [
   }
   /* full-width band, as tall as the design scaled to fit the screen, centred vertically */
   .hu__stage {
-    --u: calc(min(100cqw, 100cqh * 1326 / 1065) / 1326);
+    --u: min(min(100cqw - 2 * var(--gutter), var(--content-max)) / 1180, 100cqh / 1065);
     position: absolute;
     left: 0;
     right: 0;
@@ -99,7 +98,7 @@ const rows = [
   }
   .hu__inner {
     position: relative;
-    width: min(100% - 2 * var(--gutter), 2200px);
+    width: min(100% - 2 * var(--gutter), var(--content-max));
     height: 100%;
     margin-inline: auto;
   }
@@ -139,7 +138,7 @@ const rows = [
     position: absolute;
     left: calc(50% + 124 * var(--u));
     top: calc(172 * var(--u));
-    width: calc(490 * var(--u));
+    width: calc(465 * var(--u));
     min-width: 270px;
     font-weight: 400;
     font-size: max(15px, 28 * var(--u));

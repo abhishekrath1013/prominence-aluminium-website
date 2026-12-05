@@ -75,12 +75,12 @@ const social = [
     z-index: 2;
     background: #191919;
     color: #fff;
-    padding: 50px clamp(1.25rem, 4.83vw, 4rem) 0;
+    padding: 50px var(--gutter) 0;
     border-radius: 0 0 22px 22px;
   }
   .uff__grid {
     margin: 0 auto;
-    max-width: 1326px;
+    max-width: var(--content-max);
     display: grid;
     grid-template-columns: 34.2% 23.4% 1fr;
     padding-bottom: 14px;
@@ -145,7 +145,7 @@ const social = [
   }
   .uff__legal {
     margin: 0 auto;
-    max-width: 1326px;
+    max-width: var(--content-max);
     border-top: 1px solid #486266;
     padding: 24px 0 40px;
     display: flex;

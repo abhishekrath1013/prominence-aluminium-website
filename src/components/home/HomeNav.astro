@@ -18,7 +18,7 @@ import { images } from "../../assets/images";
 </header>
 
 <style is:global>
-  /* design coordinates: 1326px-wide stage, 1u = 100cqw / 1326 (set on the hero's children) */
+  /* design coordinates: 1u is set on the hero's content column, whose two edges the bar spans */
   .hn {
     position: absolute;
     z-index: 5;
@@ -34,11 +34,11 @@ import { images } from "../../assets/images";
   }
   .hn__links {
     position: absolute;
-    left: calc(26 * var(--u));
+    left: 0;
     top: calc(24 * var(--u));
     display: flex;
     gap: calc(16 * var(--u));
-    font-size: calc(12 * var(--u));
+    font-size: max(11px, 12 * var(--u));
     line-height: calc(16 * var(--u));
     font-weight: 400;
     letter-spacing: 0.08em;
@@ -61,16 +61,16 @@ import { images } from "../../assets/images";
     height: auto;
   }
   .hn__quote {
-    right: calc(23 * var(--u));
+    right: 0;
     top: calc(19 * var(--u));
-    width: calc(119 * var(--u));
+    width: max(104px, 119 * var(--u));
     height: calc(38 * var(--u));
     display: grid;
     place-items: center;
     /* default: as in the design (thin light outline, nothing behind it); hover: dark with green outline and bold green text */
     border: 1px solid rgb(255 255 255 / 0.6);
     color: rgb(255 255 255 / 0.82);
-    font-size: calc(12 * var(--u));
+    font-size: max(11px, 12 * var(--u));
     font-weight: 400;
     letter-spacing: 0.08em;
     text-transform: uppercase;

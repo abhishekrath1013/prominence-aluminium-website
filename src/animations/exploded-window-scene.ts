@@ -7,6 +7,7 @@ import { mergeVertices, toCreasedNormals } from "three/examples/jsm/utils/Buffer
 import { gsap } from "gsap";
 import { FINISH, studio, type Role } from "./part-viewer";
 import { glossHandle, paintProfiles } from "./exploded-window-finish";
+import { createSpotlight, markable, type Mark } from "./exploded-window-mark";
 
 /* ==========================================================================
    The 3D of "Take the window apart" (the section is src/components/ExplodedWindow.astro, the scroll and the buttons are
@@ -18,7 +19,8 @@ import { glossHandle, paintProfiles } from "./exploded-window-finish";
 
    Once exploded, "explore" (0 -> 1) does the last explode: the fittings lift off the frame and spread a little, glow, and
    the frame parts (profiles, glass) turn translucent. The extra movement is added on top of the clip after it has been
-   evaluated, so it needs no keyframes. `focus` picks one component and pulls the camera toward it.
+   evaluated, so it needs no keyframes. `focus` picks one component and pulls the camera toward it: it turns solid green, is
+   drawn in front of everything with a soft green halo (exploded-window-mark.ts), and the rest of the window dims.
 
    Smoothness: this file owns one draw call per frame, run from gsap's ticker (right after Lenis and the tweens, so scroll,
    tweens and drawing always agree). Nothing is drawn when nothing changed.
@@ -27,6 +29,9 @@ import { glossHandle, paintProfiles } from "./exploded-window-finish";
 /** the nine components of "Inside the frame", by the family name used in the model */
 export const SHOWCASE = ["stay", "valve", "handle", "receiver", "alignment", "raiser", "cleats", "safety", "gasket"] as const;
 export type Family = (typeof SHOWCASE)[number];
+
+/** components too small to find by colour alone: each piece gets a locator ring too */
+const SMALL = new Set<Family>(["valve", "receiver", "alignment", "raiser", "safety"]);
 
 /** how it looks once explored; tune here */
 const LOOK = {
@@ -40,6 +45,7 @@ const LOOK = {
   spread: 0.18, // fittings move this fraction farther from the window's centre
   recede: 0.15, // metres the frame parts move back
   focusZoom: 0.24, // the picked component pulls the camera this fraction closer
+  others: 0.6, // how bright the other fittings stay while one component is picked (the background is black, so: opacity)
   yaw0: 0, // the window starts dead square, as in the product photograph ...
   pitch0: 0,
   yaw: -0.3, // ... and ends turned the other way as it explodes, so its depth shows
@@ -53,6 +59,9 @@ const GLOW_COLOUR = 0x6fd674; // the site's green
 const GREY = new THREE.Color("#9fa1a6");
 const GREEN = new THREE.Color("#429b46");
 const GREEN_DARK = new THREE.Color("#1c5a22");
+/** the highlight itself, as it reaches the screen: the site's green lifted so it carries on black */
+const MARK = new THREE.Color().setStyle("#4cc652", THREE.LinearSRGBColorSpace); // kept as written: used after the colour conversion
+const MARK_DEEP = new THREE.Color().setStyle("#2f9438", THREE.LinearSRGBColorSpace);
 /** a faint light of their own (linear) for the black seals and fittings once they are loose, or they vanish into the black */
 const LOOSE_FLOOR = new THREE.Color(0.026, 0.029, 0.034);
 
@@ -89,6 +98,8 @@ interface Part {
   role: Role;
   mat: THREE.MeshPhysicalMaterial;
   base: { color: THREE.Color; metalness: number; roughness: number; env: number };
+  /** the highlight and dimming of a fitting (the frame and the glass have none) */
+  mark: Mark | null;
   /** where the explore move takes it, in its parent's own units */
   delta: THREE.Vector3;
 }
@@ -522,7 +533,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     const holder = new THREE.Group();
     mesh.parent!.add(holder);
     holder.add(mesh);
-    parts.push({ mesh, holder, fam, role, mat, base: { color: mat.color.clone(), metalness: mat.metalness, roughness: mat.roughness, env: mat.envMapIntensity }, delta: new THREE.Vector3() });
+    parts.push({ mesh, holder, fam, role, mat, mark: null, base: { color: mat.color.clone(), metalness: mat.metalness, roughness: mat.roughness, env: mat.envMapIntensity }, delta: new THREE.Vector3() });
   }
 
   /* ---------------- the clip: set by progress, never played ---------------- */
@@ -561,6 +572,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   inner.position.copy(centreB).negate();
   spin.position.copy(centreB);
   for (const l of rig) {
+    l.layers.enable(1); // the picked component is drawn again on its own layer, under the same lights
     l.position.copy(centreB).add(l.userData.at);
     l.lookAt(centreB);
   }
@@ -592,6 +604,8 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     parts.filter((p) => p.fam === "handle" && (p.role === "plastic" || p.role === "powder")).map((p) => p.mesh as THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>),
     handleGloss
   );
+  for (const p of parts) if (p.fam !== "frame" && p.role !== "glass") p.mark = markable(p.mat); // after the handle's gloss, which it builds on
+  const spotlight = createSpotlight(renderer, scene, camera);
   /* closed, these sit inside the profiles, but slivers of them poke through the artist's faces */
   const inside = parts.filter((p) => !["frame", "handle", "gasket"].includes(p.fam)).map((p) => p.mesh);
   const shadow = handleShadow(
@@ -656,21 +670,35 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     return Math.max(h / 2 / (tanY * fillH), w / 2 / (tanX * fillW)) + size.z / 2;
   }
   const wide = () => W >= 900;
-  /** wide screens: the share of the width left between the introduction and the list (see the section's styles) */
-  function room_() {
-    const side = Math.max(0.059 * W + Math.min(352, 0.26 * W), 0.052 * W + Math.min(248, 0.2 * W)) + 28;
-    return clamp((W - 2 * side) / W, 0.2, 0.42);
+  /* wide screens: the window lives in the gap the page leaves between the text on its left (the introduction, then the picked
+     component's card) and the list on its right. Both gaps are read from the section itself: their width, and how far their
+     middle is from the middle of the screen */
+  const pin = host.parentElement!;
+  const column = (s: string) => pin.querySelector<HTMLElement>(s)!;
+  const sides = { copy: column(".xw-copy"), card: column(".xw-card"), list: column(".xw-index") };
+  function gap(left: HTMLElement) {
+    const a = left.offsetLeft + left.offsetWidth;
+    const b = sides.list.offsetLeft;
+    return { width: b - a, mid: (a + b) / 2 - W / 2 };
   }
+  let intro = { width: 0, mid: 0 };
+  let explore = { width: 0, mid: 0 };
+  let distE = 6;
 
   function resize() {
     W = Math.max(1, host.clientWidth);
     H = Math.max(1, host.clientHeight);
     renderer.setSize(W, H, false);
+    spotlight.resize(W, H);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
     // the window should fill the part of the screen the copy leaves free
-    distA = fitDist(sizeA, wide() ? room_() : 0.8, wide() ? 0.762 : 0.46);
-    distB = fitDist(sizeB, wide() ? Math.min(0.5, room_() + 0.12) : 0.92, wide() ? 0.74 : 0.46);
+    intro = gap(sides.copy);
+    explore = gap(sides.card);
+    const share = (px: number) => clamp(px / W, 0.2, 0.5);
+    distA = fitDist(sizeA, wide() ? share(intro.width - 56) : 0.8, wide() ? 0.762 : 0.46);
+    distB = fitDist(sizeB, wide() ? share(intro.width - 32) : 0.92, wide() ? 0.74 : 0.46);
+    distE = wide() ? Math.max(distB * 1.07, fitDist(sizeB, share(explore.width - 16), 0.74)) : distB * 1.07;
     Object.assign(zoom, { z: 1, x: 0, y: 0, home: false });
     tellZoom();
     dirty = true;
@@ -700,6 +728,14 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
         if (dark) m.emissive.lerp(LOOSE_FLOOR, open * (1 - e));
         m.emissiveIntensity = 1;
         m.envMapIntensity = p.base.env + e * 0.3;
+        if (p.mark) {
+          /* picked: solid green whatever the light does (a deeper green while hovered). Hovered: the same, as a preview.
+             Everything else steps back while one component is picked */
+          const marked = Math.max(pickedAmt, h);
+          p.mark.amount.value = marked;
+          p.mark.colour.value.copy(MARK).lerp(MARK_DEEP, own ? h : 0);
+          p.mark.dim.value = lerp(1, LOOK.others, own ? 0 : fa * (1 - h));
+        }
       }
     }
   }
@@ -723,11 +759,11 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     gunmetal.update(lerp(1, lerp(LOOK.frameOpacity, LOOK.frameOpacityFocus, S.fa), S.e), open, spin.rotation.y - LOOK.yaw0, spin.rotation.x - LOOK.pitch0);
     handleGloss.value = 1 - smooth(S.e);
     aim.lerpVectors(centreA, centreB, u);
-    let dist = lerp(distA, distB, u) * lerp(1, 1.07, smooth(S.e)); // a little farther once exploring, so the card and the list stay clear
+    let dist = lerp(lerp(distA, distB, u), distE, smooth(S.e)); // a little farther once exploring, so the card and the list stay clear
     if (S.fa > 0 && S.focus) {
-      // gentler on wide screens, where the list stands right beside the window
-      aim.lerp(focusPos, (wide() ? 0.38 : 0.6) * smooth(S.fa));
-      dist *= 1 - LOOK.focusZoom * (wide() ? 0.6 : 1) * smooth(S.fa);
+      // gentler on wide screens, where the card and the list stand right beside the window
+      aim.lerp(focusPos, (wide() ? 0.14 : 0.6) * smooth(S.fa));
+      dist *= 1 - LOOK.focusZoom * (wide() ? 0.25 : 1) * smooth(S.fa);
     }
     camera.position.set(aim.x, aim.y, aim.z + dist);
     camera.lookAt(aim);
@@ -738,7 +774,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     camera.updateProjectionMatrix();
     // slide the whole picture sideways (wide screens: out of the way of the copy, then of the list) or up (phones)
     const e = smooth(S.e);
-    const sx = wide() ? lerp(0.01, -0.015, e) * W : 0;
+    const sx = wide() ? lerp(intro.mid, explore.mid, e) : 0;
     // phones: below the intro text while scrolling, then up and clear of the card and the chips
     const sy = wide() ? lerp(0.049, 0.015, u) * H : lerp(-0.1, 0.13, e) * H;
     if (zoom.z > 1.0001) camera.setViewOffset(W, H, zoom.x - sx, zoom.y + sy, W / zoom.z, H / zoom.z);
@@ -805,6 +841,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     frame();
     last = { p: S.p, e: S.e, fa: S.fa };
     renderer.render(scene, camera);
+    if (S.focus && S.fa > 0.001) spotlight.draw(smooth(S.fa), S.clock);
   }
   gsap.ticker.add(tick);
 
@@ -958,7 +995,10 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
       if (id !== S.want) resetZoom(); // the camera goes to the part
       if (id && !S.focus) focusPos.copy(famCentre.get(id) ?? centreB); // first pick: look straight there
       S.want = id;
-      if (id) S.focus = id;
+      if (id) {
+        S.focus = id;
+        spotlight.select(parts.filter((p) => p.fam === id).map((p) => p.mesh), SMALL.has(id));
+      }
       look();
       dirty = true;
     },

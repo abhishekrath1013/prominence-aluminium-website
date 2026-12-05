@@ -1,7 +1,7 @@
 ---
 // Contact section — taken from the Prominance Window Systems site (index.html #contact):
 // slate gradient, brand ambassador, "Better frames make better homes." and the white enquiry card.
-// Design coordinates are a 1326px stage scaled to the viewport (--z); below 1100px it stacks.
+// Design coordinates are a 1167px stage scaled to the site's 1000px content column (--z); below 1100px it stacks.
 import { Image } from "astro:assets";
 import ambassador from "../assets/media/ambassador.webp";
 import { company } from "../data/company";
@@ -25,10 +25,11 @@ const {
       class="cta__man"
       src={ambassador}
       alt=""
-      width={1370}
-      height={2044}
-      widths={[700, 1000, 1370]}
-      sizes="(max-width: 1100px) 0px, 560px"
+      width={2192}
+      height={3270}
+      widths={[700, 1100, 1400, 1800, 2192]}
+      sizes="(max-width: 1100px) 0px, 540px"
+      quality={90}
       loading="lazy"
       decoding="async"
     />
@@ -70,10 +71,11 @@ const {
 
 <style is:global>
   .cta {
+    --z: 0.857; /* the 1167px design in the 1000px content column */
     position: relative;
     z-index: 2;
     color: #fff;
-    height: calc(800px * var(--z, 1)); /* was 914: the character is cut at the shin, so the footer starts higher */
+    height: calc(800px * var(--z)); /* was 914: the character is cut at the shin, so the footer starts higher */
     background: linear-gradient(180deg, #5c5e6d 0%, #5c5e6d 34%, #2f2f37 64%, #1e1e20 88%, #191919 100%);
     clip-path: inset(-300px 0 0 0); /* the character can rise above the section but is cut at the bottom */
     margin-bottom: -1px; /* overlaps the footer, so no hairline of page colour shows between them */
@@ -94,14 +96,14 @@ const {
   }
   .cta__stage {
     position: relative;
-    width: 1326px;
+    width: 1167px;
     height: 800px;
     margin: 0 auto;
-    zoom: var(--z, 1);
+    zoom: var(--z);
   }
   .cta__man {
     position: absolute;
-    left: 225px;
+    left: 145px;
     top: -24px;
     width: auto;
     max-width: none;
@@ -113,13 +115,13 @@ const {
   }
   .cta__copy > * {
     position: absolute;
-    left: 80px;
+    left: 0;
     margin: 0;
   }
   .cta__eyebrow {
     font-weight: 500;
-    font-size: 11px;
-    line-height: 14px;
+    font-size: 12.5px;
+    line-height: 16px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: rgb(255 255 255 / 0.92);
@@ -145,7 +147,7 @@ const {
   .cta__lead {
     top: calc(159px + 60px * var(--cta-lines, 4)); /* sits 40px under the headline (4 lines → 399px) */
     width: 302px;
-    font-size: 16px;
+    font-size: 17px;
     line-height: 25px;
     font-weight: 500;
     color: rgb(255 255 255 / 0.9);
@@ -168,8 +170,8 @@ const {
   }
   .cta__mail {
     margin-top: 8px;
-    font-size: 13px;
-    line-height: 20px;
+    font-size: 15px;
+    line-height: 22px;
     font-weight: 500;
     color: rgb(255 255 255 / 0.5);
   }
@@ -185,7 +187,7 @@ const {
   .cta-card {
     scroll-margin-top: 96px; /* clears the top bar when a link lands on the form */
     position: absolute;
-    left: 754px;
+    left: 674px;
     top: 75px;
     width: 493px;
     height: 659px;
@@ -206,8 +208,8 @@ const {
   }
   .cta-card__sub {
     margin-top: 10px;
-    font-size: 12px;
-    line-height: 17px;
+    font-size: 14px;
+    line-height: 19px;
     font-weight: 500;
     color: #444;
   }
@@ -236,7 +238,7 @@ const {
     border-bottom: 1px solid #d9dcdc;
     border-radius: 0;
     background: transparent;
-    font: 400 13px var(--font-sans);
+    font: 400 15px var(--font-sans);
     color: #222;
     outline: 0;
     appearance: none;
@@ -245,7 +247,7 @@ const {
   }
   .cta-fields select {
     color: #444;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' fill='none' stroke='%23444' stroke-width='1.2'%3E%3Cpath d='M.5.5l4 4 4-4'/%3E%3C/svg%3E") left 106px bottom 33px no-repeat; /* chevron sits right after the label, level with the text */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5' fill='none' stroke='%23444' stroke-width='1.2'%3E%3Cpath d='M.5.5l4 4 4-4'/%3E%3C/svg%3E") left 122px bottom 32px no-repeat; /* chevron sits right after the label, level with the text */
   }
   .cta-fields input::placeholder {
     color: #444;
@@ -259,9 +261,9 @@ const {
     border-bottom-color: #d64545;
   }
   .cta-card__fine {
-    margin-top: 21px;
-    font-size: 11px;
-    line-height: 17px;
+    margin-top: 19px;
+    font-size: 12.5px;
+    line-height: 18px;
     font-weight: 500;
     color: #555;
   }
@@ -277,7 +279,7 @@ const {
     background: var(--color-brand-blue);
     color: #fff;
     font-weight: 700;
-    font-size: 12px;
+    font-size: 13.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
@@ -310,6 +312,7 @@ const {
     .cta__stage {
       zoom: 1;
       width: auto;
+      max-width: 608px; /* the stacked column (the 560px card and its margins), centred */
       height: auto;
       padding: 120px 24px 0;
       display: flex;
@@ -326,6 +329,8 @@ const {
     .cta__copy h2 {
       width: auto;
       max-width: 14em;
+      font-size: clamp(38px, 13vw, 52px);
+      line-height: 1.15;
     }
     .cta__lead {
       width: auto;
@@ -348,17 +353,8 @@ const {
 
 <script>
   import { watchMobile } from "../utils/phone";
-  // scale the 1326px design stage to the width it is shown at
   const cta = document.querySelector<HTMLElement>("[data-cta]");
   if (cta) {
-    const scale = () => {
-      const z = Math.max(0.6, Math.min(1.25, cta.clientWidth / 1326));
-      cta.style.setProperty("--z", z.toFixed(3));
-    };
-    scale();
-    if ("ResizeObserver" in window) new ResizeObserver(scale).observe(document.body);
-    else addEventListener("resize", scale);
-
     // no backend yet: hand the enquiry to the visitor's email app (same behaviour as the rest of the site)
     const form = cta.querySelector<HTMLFormElement>("#lead");
     const ok = cta.querySelector<HTMLElement>(".cta-card__ok");
