@@ -15,7 +15,7 @@ interface Props {
   nav?: "default" | "none";
 }
 
-const { title, description, path, ogImage = "/media/hero-corner.jpg", preloader = false, nav = "default" } = Astro.props;
+const { title, description, path, ogImage = images.pageProducts.src, preloader = false, nav = "default" } = Astro.props;
 const canonical = new URL(path, Astro.site).toString();
 const fullTitle = title.includes("PROMINANCE") ? title : `${title} | PROMINANCE`;
 ---

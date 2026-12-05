@@ -29,7 +29,7 @@ export const insights: Insight[] = [
     "author": "Jegadeesh",
     "date": "December 12, 2025",
     "iso": "2025-12-12",
-    "image": "lifestyleExteriorDusk",
+    "image": "blogDurability",
     "source": "https://uniframe.com/windows/aluminium-durability/"
   },
   {
@@ -42,7 +42,7 @@ export const insights: Insight[] = [
     "author": "Jegadeesh",
     "date": "November 22, 2025",
     "iso": "2025-11-22",
-    "image": "materialExtrusionMacro",
+    "image": "blogQuality",
     "source": "https://uniframe.com/windows/check-quality-of-aluminium-windows/"
   },
   {
@@ -55,7 +55,7 @@ export const insights: Insight[] = [
     "author": "Jegadeesh",
     "date": "November 17, 2025",
     "iso": "2025-11-17",
-    "image": "lifestyleCasementGardenWarm",
+    "image": "blogCasement",
     "source": "https://uniframe.com/windows/casement-window/types-of-casement-windows/"
   }
 ];

@@ -26,7 +26,7 @@ export const solutions: Solution[] = [
       { label: "Wind load resistance", value: "Designed for 2000 Pa" },
       { label: "Sash size range", value: "1m² — 36m²" },
     ],
-    image: images.facadeStructuralGlazing,
+    image: images.solFacade,
   },
   {
     slug: "aluminium-skirting",
@@ -34,7 +34,7 @@ export const solutions: Solution[] = [
     headline: "A modern alternative to stone or tile.",
     description:
       "A sleek skirting system that protects walls from water and dirt, with an optional integrated lighting line for a precise architectural edge.",
-    image: images.detailSkirtingRosegold,
+    image: images.solSkirting,
   },
   {
     slug: "aluminium-shrouds",
@@ -42,7 +42,7 @@ export const solutions: Solution[] = [
     headline: "Shade, privacy and definition.",
     description:
       "Sun shading and glare reduction with enhanced privacy, finished with perimeter lighting that highlights the building's architectural lines after dark.",
-    image: images.lifestyleExteriorDusk,
+    image: images.solShrouds,
   },
   {
     slug: "geometrical-windows",
@@ -50,7 +50,7 @@ export const solutions: Solution[] = [
     headline: "Any angle, any shape, precision-engineered.",
     description:
       "Triangle, hexagon, pentagon and octagon openings, plus glass-to-glass corner joints and bay configurations — engineered case-by-case on the same 6063 T-6 platform as the rest of the range.",
-    image: images.solutionBayWindow,
+    image: images.solGeometric,
   },
 ];
 

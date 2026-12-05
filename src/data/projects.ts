@@ -18,21 +18,21 @@ export const projects: Project[] = [
     title: "Panoramic Hillside Residence",
     system: "graf-73",
     systemName: "GRAF 73",
-    image: images.villa,
+    image: images.projHillside,
   },
   {
     slug: "coastal-cliffside-elevation",
     title: "Coastal Cliffside Elevation",
     system: "graf-32",
     systemName: "GRAF 32",
-    image: images.villa2,
+    image: images.projCliffside,
   },
   {
     slug: "urban-skyline-interior",
     title: "Urban Skyline Interior",
     system: "graf-45",
     systemName: "GRAF 45",
-    image: images.projInterior,
+    image: images.projSkyline,
   },
   {
     slug: "courtyard-fold-and-slide",
@@ -46,7 +46,7 @@ export const projects: Project[] = [
     title: "Multi-Floor Facade Glazing",
     system: "facade-sky-lights",
     systemName: "FACADE SYSTEMS",
-    image: images.fullView,
+    image: images.projFacade,
   },
   {
     slug: "concrete-corner-suite",

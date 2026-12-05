@@ -101,14 +101,15 @@ const hasCta = Astro.slots.has("cta");
     height: 118%;
     object-fit: cover;
   }
-  /* same dark treatment as the homepage hero: heavy at the top and bottom, lighter through the middle, darker at the left where the copy sits */
+  /* the homepage hero's treatment, kept light so the photograph shows: shaded behind the menu, behind the copy at the foot
+     and to the left, and barely at all across the window itself */
   .ph__shade {
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(180deg, rgb(8 10 12 / 0.64) 0%, rgb(8 10 12 / 0.3) 26%, rgb(8 10 12 / 0.4) 62%, rgb(8 10 12 / 0.9) 100%),
-      linear-gradient(90deg, rgb(8 10 12 / 0.6) 0%, rgb(8 10 12 / 0.2) 60%, transparent 100%);
+      linear-gradient(180deg, rgb(8 10 12 / 0.55) 0%, rgb(8 10 12 / 0.1) 24%, rgb(8 10 12 / 0.14) 56%, rgb(8 10 12 / 0.84) 100%),
+      linear-gradient(90deg, rgb(8 10 12 / 0.56) 0%, rgb(8 10 12 / 0.16) 48%, transparent 76%);
   }
   .ph__copy {
     position: absolute;

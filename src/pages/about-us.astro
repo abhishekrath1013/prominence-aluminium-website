@@ -28,7 +28,7 @@ const values = [
   title="About Prominance"
   description="PROMINANCE is a precision-engineered aluminium window and door systems brand, manufactured by PWDS Extrusions Private Limited in Coimbatore, India."
   path="/about-us/"
-  ogImage="/media/villa.jpeg"
+  ogImage={images.pageAbout.src}
 >
   <PageHero eyebrow="About us" slides={factorySlides} interval={3500}>
     Precision, by design.
@@ -63,7 +63,7 @@ const values = [
 
   <!-- values, over a photograph -->
   <section class="ab ab--photo">
-    <Image src={images.aboutBambooCorner} alt="" class="ab__bg" loading="lazy" widths={[900, 1600]} sizes="100vw" />
+    <Image src={images.pageAbout} alt="" class="ab__bg" loading="lazy" widths={[900, 1600]} sizes="100vw" />
     <div class="ab__shade" aria-hidden="true"></div>
     <div class="container-frame relative">
       <p class="label-eyebrow text-champagne" data-reveal="fade">What we stand for</p>

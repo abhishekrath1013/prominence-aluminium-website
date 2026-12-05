@@ -28,10 +28,11 @@ const models = [
 ];
 const first = models.find((m) => m.key === WALL_START.model)!;
 
-// six of the brand finishes, dark to light, then the warm ones, in the quieter tones of this section's design
+// six of the brand finishes, dark to light, then the warm ones, in the quieter tones of this section's design.
+// The window is painted like the one in "Take the window apart"; Slate, shown first, is that gunmetal exactly
 const tones: [name: string, swatch: string][] = [
-  ["Noir", "#2d3133"],
-  ["Slate", "#6d747b"],
+  ["Noir", "#25282b"],
+  ["Slate", "#48515b"],
   ["Urban Mist", "#babab8"],
   ["Frost", "#e2e1dd"],
   ["Caramel", "#a5917b"],
@@ -149,7 +150,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     width: calc(1083.4 * var(--u));
   }
 
-  /* ---------- the window: a smooth powder coat on the grey wall ---------- */
+  /* ---------- the window: painted like the one in "Take the window apart" (animations/studio-finish.ts) ---------- */
   .cw .wn {
     --wall: #5f605f; /* the thin return of the opening, in the photograph's grey */
     --lit: 0.945;
@@ -162,23 +163,16 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
   .cw .wn-reveal::before {
     opacity: 0;
   }
+  .cw .wn__scene .wn-paint {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: brightness(var(--lit));
+  }
   .cw .wn-bar--t { --face: rgb(0 0 0 / 0.28); }
   .cw .wn-bar--b { --face: rgb(255 255 255 / 0.1); }
   .cw .wn-bar--l { --face: rgb(0 0 0 / 0.16); }
   .cw .wn-bar--r { --face: rgb(255 255 255 / 0.03); }
-  .cw .wn-alu,
-  .cw .wn-bead {
-    background-image:
-      linear-gradient(var(--in), rgb(255 255 255 / 0.3) 0, rgb(255 255 255 / 0.07) 12%, rgb(255 255 255 / 0) 30%, rgb(0 0 0 / 0) 80%, rgb(0 0 0 / 0.07) 92%, rgb(0 0 0 / 0.22) 100%),
-      var(--sheen),
-      var(--grain);
-  }
-  .cw .wn[data-tier="premium"] :is(.wn-alu, .wn-bead) {
-    --sheen: linear-gradient(104deg, rgb(255 255 255 / 0) 12%, rgb(255 255 255 / 0.12) 30%, rgb(0 0 0 / 0.06) 50%, rgb(255 255 255 / 0.1) 70%, rgb(0 0 0 / 0.05) 90%);
-  }
-  .cw .wn-bar--r:is(.wn-alu, .wn-bead) {
-    box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.03);
-  }
   .cw .wn-sash {
     box-shadow: 0 0 calc(var(--mm) * 4 * var(--slim)) rgb(0 0 0 / 0.34);
   }
@@ -190,14 +184,41 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     background: #0b0d0e;
     filter: none;
   }
+  /* the pane: the view stays clear, with the key light across it in one soft diagonal wedge, the dark rebate all round
+     and the fine line of the glazing along the bottom */
   .cw .wn-glass {
-    box-shadow: inset 0 0 calc(var(--mm) * 5 * var(--slim)) rgb(0 0 0 / 0.12);
+    background: linear-gradient(180deg, rgb(8 16 24 / 0.03), rgb(8 16 24 / 0.07));
+    box-shadow:
+      inset 0 0 calc(var(--mm) * 16 * var(--slim)) calc(var(--mm) * 2) rgb(0 0 0 / 0.34),
+      inset 0 calc(var(--mm) * -7) 0 calc(var(--mm) * -3) rgb(214 230 244 / 0.55),
+      inset calc(var(--mm) * -7) 0 0 calc(var(--mm) * -4) rgb(214 230 244 / 0.24);
+  }
+  .cw .wn-glass::before {
+    opacity: 1;
+    background: linear-gradient(147deg, rgb(235 244 255 / 0.27) 0, rgb(235 244 255 / 0.13) 19%, rgb(235 244 255 / 0.07) 27%, rgb(235 244 255 / 0) 30%, rgb(235 244 255 / 0) 100%);
   }
   .cw .wn-slot {
-    opacity: 0.22; /* drain slots: barely there on a pale frame */
+    opacity: 0.5;
   }
+  .cw .wn-track {
+    background: linear-gradient(180deg, #aab6c2 0 12%, #333b44 14% 34%, #04060a 36% 62%, #8793a0 64% 76%, #1c2228 78%);
+  }
+  /* the fittings: gloss black, with the highlight the key light leaves on the lever, as on the window below */
   .cw .wn-handle {
-    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 3 * var(--slim)) calc(var(--mm) * 5 * var(--slim)) calc(var(--mm) * 5 * var(--slim)) rgb(0 0 0 / 0.35));
+    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 5 * var(--slim)) calc(var(--mm) * 8 * var(--slim)) calc(var(--mm) * 6 * var(--slim)) rgb(0 0 0 / 0.55));
+  }
+  .cw .wn-handle__plate {
+    background: linear-gradient(90deg, #080b0f, #333c47 28%, #0d1116 62%, #030507);
+    box-shadow: inset 0 calc(var(--mm) * 3) calc(var(--mm) * 2) rgb(222 234 246 / 0.6), 0 0 0 1px rgb(196 214 232 / 0.22);
+  }
+  .cw .wn-handle__lever {
+    background:
+      radial-gradient(ellipse 60% 7% at 40% 5%, rgb(240 247 255 / 0.95), transparent),
+      linear-gradient(90deg, #030507, #6c7885 29%, #151b22 45%, #05070a 80%, #1b2129);
+    box-shadow: 0 0 0 1px rgb(190 208 228 / 0.28);
+  }
+  .cw .wn-hinge {
+    background: linear-gradient(90deg, #07090d, #7d8a98 36%, #1d242c 66%, #05070a);
   }
 
   /* ---------- the view: a little larger than the opening, so it can drift against the frame as the pointer moves ---------- */
@@ -389,7 +410,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     width: calc(28 * var(--u));
     height: calc(28 * var(--u));
     border-radius: 50%;
-    background: linear-gradient(150deg, rgb(255 255 255 / 0.1), rgb(0 0 0 / 0.07)), var(--c);
+    background: linear-gradient(145deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.04) 36%, rgb(0 0 0 / 0.22) 68%, rgb(255 255 255 / 0.18)), var(--c);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 calc(3 * var(--u)) calc(7 * var(--u)) rgb(0 0 0 / 0.25);
     transition: scale 0.4s var(--ease-lux), box-shadow 0.3s ease;
   }
@@ -482,12 +503,11 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     width: calc(52 * var(--u));
     height: calc(70 * var(--u));
     border-radius: calc(11 * var(--u));
-    background: rgb(255 255 255 / 0.07);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26);
     font-size: max(9.5px, 12 * var(--u));
     font-weight: 500;
     color: #fff;
-    transition: background-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, scale 0.3s ease;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    transition: opacity 0.3s ease, scale 0.3s ease;
   }
   .cw-btn svg {
     width: calc(24 * var(--u));
@@ -497,16 +517,14 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.25));
+    transition: translate 0.35s var(--ease-lux);
   }
-  .cw-btn:hover:not(:disabled) {
-    background-color: rgb(255 255 255 / 0.2);
+  .cw-btn:hover:not(:disabled) svg {
+    translate: 0 -2px;
   }
   .cw-btn:active:not(:disabled) {
     scale: 0.95;
-  }
-  .cw-btn[aria-pressed="true"],
-  .cw-btn[aria-pressed="true"]:hover {
-    background-color: rgb(40 46 51 / 0.9);
   }
   .cw-btn:disabled {
     opacity: 0.4;

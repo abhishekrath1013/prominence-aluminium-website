@@ -21,7 +21,7 @@ const headings = body.filter((b) => b.t === "h2").map((b) => (b as { x: string }
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 ---
 
-<BaseLayout title={post.title} description={post.description} path={`/insights/${post.slug}/`} ogImage="/media/hero-corner.jpg">
+<BaseLayout title={post.title} description={post.description} path={`/insights/${post.slug}/`} ogImage={images[post.image].src}>
   <PageHero eyebrow={`Blog · ${post.category}`} image={images[post.image]} imageAlt="" size="lg" compact>
     {post.title}
     <Fragment slot="description">{post.author} · {post.date} · {post.readMinutes} min read</Fragment>

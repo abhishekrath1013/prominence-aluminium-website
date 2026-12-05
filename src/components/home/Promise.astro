@@ -1,6 +1,7 @@
 ---
 // Two one-screen sections from the design's "Frame 238" block:
-//   1. "Built with precision. Delivered with promise. Crafted to endure." + the factory aerial   (design stage 1326 × 968)
+//   1. "Built with precision. Delivered with promise. Crafted to endure." + the factory, four photographs that take
+//      turns (design stage 1326 × 968)
 //   2. "21-DAYS DELIVERY"                             (design stage 1326 × 533)
 // The first is one screen tall. Every length is calc(N * var(--u)), scaled to fit the screen and the site's content column;
 // the backgrounds and the factory photograph run edge to edge.
@@ -8,6 +9,17 @@ import { Image } from "astro:assets";
 import bgA from "../../assets/home/promise-a.jpg";
 import bgB from "../../assets/home/promise-b.jpg";
 import factory from "../../assets/home/factory.jpg";
+import { images } from "../../assets/images";
+
+// the Coimbatore campus and the work inside it (see assets/inner/factory/CREDITS.md)
+const plant = [
+  { image: factory, alt: "Aerial view of the Prominance manufacturing campus", position: "50% 22%" /* as cropped in the design */ },
+  { image: images.factoryShopFloor, alt: "Rows of extrusion lines on the shop floor of the Coimbatore factory", position: "50% 66%" },
+  { image: images.factoryDie, alt: "A profile leaving the extrusion die, fed by cooling and vacuum lines", position: "50% 46%" },
+  { image: images.factoryToolRoom, alt: "Two tooling specialists inspecting and servicing extrusion dies", position: "50% 12%" },
+];
+/** how long each photograph is on screen (ms) */
+const EVERY = 3000;
 ---
 
 <section class="hp" aria-labelledby="hp-title">
@@ -22,8 +34,14 @@ import factory from "../../assets/home/factory.jpg";
   </div>
 
   <!-- full-bleed band, vertically placed by the stage's scale -->
-  <div class="hp__factory" data-hm="hp-factory">
-    <Image src={factory} alt="Aerial view of the Prominance manufacturing campus" widths={[1200, 1800, 2400]} sizes="100vw" loading="lazy" />
+  <div class="hp__factory" data-hm="hp-factory" data-hp-slides={EVERY}>
+    {
+      plant.map((p, i) => (
+        <div class:list={["hp__slide", i === 0 && "is-on"]} aria-hidden={i === 0 ? undefined : "true"}>
+          <Image src={p.image} alt={p.alt} style={`object-position:${p.position}`} widths={[800, 1200, 1800, 2200]} sizes="100vw" quality={84} loading="lazy" />
+        </div>
+      ))
+    }
   </div>
 </section>
 
@@ -129,12 +147,35 @@ import factory from "../../assets/home/factory.jpg";
     overflow: hidden;
     background: #26332a;
   }
+  /* one photograph at a time: the next fades in slowly over the last and settles back from a slight enlargement */
+  .hp__slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    scale: 1.09;
+  }
+  .hp__slide.is-on,
+  .hp__slide.was-on {
+    opacity: 1;
+    scale: 1;
+    transition: opacity 1.5s cubic-bezier(0.45, 0, 0.25, 1), scale 5s cubic-bezier(0.22, 0.5, 0.3, 1);
+  }
+  .hp__slide.was-on {
+    z-index: 1;
+  }
+  .hp__slide.is-on {
+    z-index: 2;
+  }
   .hp__factory img {
     width: 100%;
     height: 100%;
     max-width: none;
     object-fit: cover;
-    object-position: 50% 22%; /* as cropped in the design */
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hp__slide {
+      scale: 1;
+    }
   }
 
   /* ---------- 2. 21-days delivery ---------- */
@@ -238,9 +279,7 @@ import factory from "../../assets/home/factory.jpg";
       height: auto;
       background: none;
     }
-    .hp__factory img {
-      display: block;
-      height: auto;
+    .hp__factory {
       aspect-ratio: 1326 / 515;
     }
     .hd__stage {
@@ -304,3 +343,37 @@ import factory from "../../assets/home/factory.jpg";
     }
   }
 </style>
+
+<script>
+  // the factory photographs take turns while the band is on screen
+  document.querySelectorAll<HTMLElement>("[data-hp-slides]").forEach((band) => {
+    const slides = Array.from(band.querySelectorAll<HTMLElement>(".hp__slide"));
+    const every = Number(band.dataset.hpSlides) || 3000;
+    let on = 0;
+    let timer = 0;
+    let seen = false;
+    const wait = () => {
+      clearTimeout(timer);
+      if (seen && !document.hidden) timer = window.setTimeout(turn, every);
+    };
+    async function turn() {
+      const next = (on + 1) % slides.length;
+      const img = slides[next].querySelector("img")!;
+      img.loading = "eager";
+      await img.decode().catch(() => void 0); // never fade to a photograph that has not arrived
+      if (!seen || document.hidden) return;
+      slides.forEach((s, i) => {
+        s.classList.toggle("was-on", i === on);
+        s.classList.toggle("is-on", i === next);
+        s.toggleAttribute("aria-hidden", i !== next);
+      });
+      on = next;
+      wait();
+    }
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      wait();
+    }).observe(band);
+    document.addEventListener("visibilitychange", wait);
+  });
+</script>

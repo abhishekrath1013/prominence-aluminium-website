@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { drawRing, type Palette, type RingPaint } from "./studio-finish";
 
 /* ==========================================================================
    The opening leaves of the window-in-a-wall, drawn as solid bodies.
@@ -61,6 +62,8 @@ export interface SolidSpec {
   jamb?: { x: number; y: number; w: number; h: number; depth?: number };
   /** the flat drawing that this replaces while open */
   flat: HTMLElement[];
+  /** studio finish only: where the host sits on the closed window, and the window's size */
+  origin?: { x: number; y: number; W: number; H: number };
 }
 
 export interface FinishLook {
@@ -70,6 +73,8 @@ export interface FinishLook {
   grain?: HTMLCanvasElement;
   /** a smooth profile: one soft edge light instead of the stepped cross-section */
   soft?: boolean;
+  /** painted like the closed window of the studio finish (studio-finish.ts) */
+  studio?: Palette;
 }
 
 /** viewer distance, equal to the CSS perspective */
@@ -115,6 +120,17 @@ const SIDE: Stop[] = [
 const FACE_SOFT: Stop[] = [[0, white(0.28)], [0.07, white(0.07)], [0.3, white(0)], [0.8, black(0)], [0.9, black(0.08)], [1, black(0.24)]];
 const SIDE_SOFT: Stop[] = [[0, white(0.24)], [0.1, white(0.04)], [0.6, black(0.06)], [1, black(0.3)]];
 
+/** the side of a studio profile, room edge (top row) to outside edge */
+function studioSide(pal: Palette) {
+  return canvas(512, 128, (c) => {
+    linear(c, 0, 0, 0, 128, [
+      [0, pal.tone(0.8)], [0.05, pal.tone(0.4)], [0.4, pal.tone(0.2)], [0.47, pal.gaps[0]], [0.53, pal.tone(0.5)], [0.6, pal.tone(0.24)],
+      [0.92, pal.tone(0.13)], [1, pal.tone(0.07)],
+    ]);
+    c.fillRect(0, 0, 512, 128);
+  });
+}
+
 /** one metre of profile: the finish's colour or wood, then the section's light and shade */
 function profileCanvas(look: FinishLook, section: Stop[]) {
   const W = 512;
@@ -144,10 +160,19 @@ function profileCanvas(look: FinishLook, section: Stop[]) {
 }
 
 /** clear glass: a faint tint, a soft reflection with no hard lines and the edge of the sealed unit */
-function glassCanvas() {
+function glassCanvas(studio = false) {
   const W = 256;
   const H = 512;
   return canvas(W, H, (c) => {
+    if (studio) {
+      // the pane of the flat drawing: the key light in one soft diagonal wedge from the top left
+      linear(c, 0, 0, W, H * 0.34, [[0, white(0.26)], [0.42, white(0.09)], [0.5, white(0)], [1, white(0.03)]]);
+      c.fillRect(0, 0, W, H);
+      c.strokeStyle = "rgba(204,224,240,0.45)";
+      c.lineWidth = 1.5;
+      c.strokeRect(5, 5, W - 10, H - 10);
+      return;
+    }
     c.fillStyle = "rgba(190,224,222,0.10)";
     c.fillRect(0, 0, W, H);
     linear(c, 0, 0, W, H * 0.62, [
@@ -189,6 +214,16 @@ class Faces {
     }
   }
 
+  /** four corners, each with its own place on the texture */
+  mapped(points: P[], uvs: [number, number][], shade = 1) {
+    const k = Math.pow(shade, 2.2);
+    for (const i of [0, 1, 2, 0, 2, 3]) {
+      this.pos.push(...points[i]);
+      this.uv.push(...uvs[i]);
+      this.col.push(k, k, k);
+    }
+  }
+
   mesh(material: THREE.Material) {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3));
@@ -208,6 +243,19 @@ interface Rect {
 const corners = (r: Rect): [number, number][] => [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]];
 const at = ([x, y]: [number, number], z: number): P => [x, -y, z];
 const METRE = 1 / 1000;
+
+/** the front of a studio leaf: its own painting laid flat over it, as the closed window has it */
+function planar(f: Faces, outer: Rect, inner: Rect, z: number, shade: number) {
+  const o = corners(outer);
+  const n = corners(inner);
+  const u = (p: [number, number]) => (p[0] - outer.x0) / (outer.x1 - outer.x0);
+  const v = (p: [number, number]) => 1 - (p[1] - outer.y0) / (outer.y1 - outer.y0);
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    const quad = [o[i], o[j], n[j], n[i]];
+    f.mapped(quad.map((p) => at(p, z)), quad.map((p): [number, number] => [u(p), v(p)]), shade);
+  }
+}
 
 /** a flat mitred ring between two rectangles */
 function ring(f: Faces, outer: Rect, inner: Rect, z: number, shades = [1, 1, 1, 1]) {
@@ -233,10 +281,14 @@ function walls(f: Faces, r: Rect, z0: number, z1: number, shades: number[]) {
   }
 }
 
+const SILVER = ["#6f737a", "#b9bdc3", "#fbfcfd", "#cdd0d5", "#767a81"];
+/** the studio window's fittings: gloss black with the key light on one side */
+const GLOSS_BLACK = ["#05070a", "#2c343e", "#7d8996", "#171d24", "#06080b"];
+
 /** shades a rounded metal fitting from its surface direction, like the flat handle's gradient */
-function metal(geometry: THREE.BufferGeometry) {
+function metal(geometry: THREE.BufferGeometry, tones: string[]) {
   const n = geometry.getAttribute("normal");
-  const ramp = ["#6f737a", "#b9bdc3", "#fbfcfd", "#cdd0d5", "#767a81"].map((c) => new THREE.Color(c));
+  const ramp = tones.map((c) => new THREE.Color(c));
   const colours: number[] = [];
   const mixed = new THREE.Color();
   for (let i = 0; i < n.count; i++) {
@@ -285,6 +337,17 @@ export function createOpenLeaves(): OpenLeaves {
   let faceMap = texture(profileCanvas(look, FACE));
   let sideMap = texture(profileCanvas(look, SIDE));
   const glassMap = texture(glassCanvas());
+  let studioGlass: THREE.CanvasTexture | null = null;
+  /** studio leaves have a painting each, redone when the finish changes */
+  const paintings = new Map<THREE.MeshBasicMaterial, RingPaint>();
+  function repaint(m: THREE.MeshBasicMaterial, shape: RingPaint) {
+    if (!look.studio) return;
+    const cv = document.createElement("canvas");
+    drawRing(cv, shape, look.studio, 1);
+    m.map?.dispose();
+    m.map = texture(cv);
+    m.map.wrapS = THREE.ClampToEdgeWrapping;
+  }
   const faceMats = new Set<THREE.MeshBasicMaterial>();
   const sideMats = new Set<THREE.MeshBasicMaterial>();
 
@@ -302,7 +365,7 @@ export function createOpenLeaves(): OpenLeaves {
   const gasketMaterial = basic({ color: "#0a0b0c", vertexColors: true });
   const fittingMaterial = basic({ vertexColors: true });
 
-  function leaf(spec: LeafSpec): Body {
+  function leaf(spec: LeafSpec, shape?: RingPaint): Body {
     const group = new THREE.Group();
     const x0 = spec.hinge === "left" ? 0 : -spec.w;
     const outer: Rect = { x0, x1: x0 + spec.w, y0: 0, y1: spec.h };
@@ -310,13 +373,20 @@ export function createOpenLeaves(): OpenLeaves {
     const inner: Rect = { x0: outer.x0 + s.l, x1: outer.x1 - s.r, y0: s.t, y1: spec.h - s.b };
     const depth = spec.depth ?? DEPTH;
     const glazing = Math.min(GLASS, depth * 0.4);
-    const face = faceMaterial();
+    const face = shape ? basic({ vertexColors: true }) : faceMaterial();
     const side = sideMaterial();
 
     const front = new Faces();
-    ring(front, outer, inner, 0, [1, 0.92, 1, 1]);
-    // the outside face, seen on the leaves of a folded stack that turn their backs
-    ring(front, outer, inner, -depth, [0.8, 0.74, 0.8, 0.8]);
+    if (shape) {
+      paintings.set(face, shape);
+      repaint(face, shape);
+      planar(front, outer, inner, 0, 1);
+      planar(front, outer, inner, -depth, 0.8);
+    } else {
+      ring(front, outer, inner, 0, [1, 0.92, 1, 1]);
+      // the outside face, seen on the leaves of a folded stack that turn their backs
+      ring(front, outer, inner, -depth, [0.8, 0.74, 0.8, 0.8]);
+    }
     group.add(front.mesh(face));
 
     // edges: top, right, bottom, left
@@ -337,14 +407,15 @@ export function createOpenLeaves(): OpenLeaves {
       const pane = new Faces();
       const c = corners(inner);
       pane.quad(at(c[0], -glazing), at(c[1], -glazing), at(c[2], -glazing), at(c[3], -glazing));
-      glass = basic({ map: glassMap, transparent: true, depthWrite: false });
+      const pane_ = look.studio ? (studioGlass ??= texture(glassCanvas(true))) : glassMap;
+      glass = basic({ map: pane_, transparent: true, depthWrite: false });
       const mesh = pane.mesh(glass);
       mesh.renderOrder = 1;
       group.add(mesh);
     }
 
     const fitting = (g: THREE.BufferGeometry, x: number, y: number, z: number, flatten = 1) => {
-      const mesh = new THREE.Mesh(metal(g), fittingMaterial);
+      const mesh = new THREE.Mesh(metal(g, look.studio ? GLOSS_BLACK : SILVER), fittingMaterial);
       mesh.position.set(x0 + x, -y, z);
       mesh.scale.z = flatten;
       group.add(mesh);
@@ -388,8 +459,14 @@ export function createOpenLeaves(): OpenLeaves {
       materials.push(m);
       scene.add(depth.mesh(m));
     }
-    const bodies = spec.leaves.map((l) => {
-      const body = leaf(l);
+    const closed = spec.pose(0);
+    const bodies = spec.leaves.map((l, i) => {
+      const o = spec.origin;
+      const shape: RingPaint | undefined =
+        look.studio && o && !l.frameOnly
+          ? { w: l.w, h: l.h, s: l.s, ox: o.x + closed[i].x - (l.hinge === "right" ? l.w : 0), oy: o.y + l.y, W: o.W, H: o.H, part: "sash" }
+          : undefined;
+      const body = leaf(l, shape);
       scene.add(body.group);
       materials.push(...body.skins);
       if (body.glass) materials.push(body.glass);
@@ -415,6 +492,7 @@ export function createOpenLeaves(): OpenLeaves {
       for (const m of model.materials) {
         faceMats.delete(m);
         sideMats.delete(m);
+        if (paintings.delete(m)) m.map?.dispose();
         m.dispose();
       }
       models.delete(spec);
@@ -424,7 +502,8 @@ export function createOpenLeaves(): OpenLeaves {
       faceMap.dispose();
       sideMap.dispose();
       faceMap = texture(profileCanvas(look, look.soft ? FACE_SOFT : FACE));
-      sideMap = texture(profileCanvas(look, look.soft ? SIDE_SOFT : SIDE));
+      sideMap = texture(look.studio ? studioSide(look.studio) : profileCanvas(look, look.soft ? SIDE_SOFT : SIDE));
+      for (const [m, shape] of paintings) repaint(m, shape);
       for (const m of faceMats) m.map = faceMap;
       for (const m of sideMats) m.map = sideMap;
     },

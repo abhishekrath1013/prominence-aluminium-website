@@ -11,6 +11,7 @@
 
 import type { OpenLeaves, SolidSpec, FinishLook } from "./open-leaves";
 import { frameParts, readout, HEX_R, type FrameParts } from "./frame-width";
+import { palette, drawRing, type Palette, type RingPaint } from "./studio-finish";
 
 export interface CfgFinish {
   slug: string;
@@ -35,6 +36,8 @@ export interface CfgOptions {
   finish?: string;
   /** draw open leaves with a smooth profile, to match a calmly shaded closed window */
   soft?: boolean;
+  /** paint the profiles like the window of "Take the window apart" (studio-finish.ts) instead of shading them in CSS */
+  studio?: boolean;
 }
 
 /** Wall panel size and the centre of the window on it (mm). */
@@ -68,8 +71,34 @@ function el(parent: Element, cls: string) {
   return d;
 }
 
+/** where every drawn box sits inside its parent (mm) */
+const placed = new WeakMap<Element, { x: number; y: number; w: number; h: number }>();
+
+/** a ring of profile waiting for its painting */
+interface Painted {
+  canvas: HTMLCanvasElement;
+  ring: HTMLElement;
+  shape: Pick<RingPaint, "w" | "h" | "s" | "part">;
+}
+/** set while a window of the studio finish is being built: its rings are listed here to be painted */
+let easel: Painted[] | null = null;
+
+/** where an element sits on the window it belongs to, and the window's size (mm) */
+function onWindow(e: Element) {
+  let x = 0;
+  let y = 0;
+  for (let n: Element | null = e; n; n = n.parentElement) {
+    const at = placed.get(n);
+    if (n.classList.contains("wn-window")) return { ox: x, oy: y, W: at!.w, H: at!.h };
+    x += at?.x ?? 0;
+    y += at?.y ?? 0;
+  }
+  return null;
+}
+
 function box(parent: Element, cls: string, x: number, y: number, w: number, h: number) {
   const d = el(parent, cls);
+  placed.set(d, { x, y, w, h });
   d.style.left = mm(x);
   d.style.top = mm(y);
   d.style.width = mm(w);
@@ -91,6 +120,14 @@ function ring(parent: Element, kind: string, x: number, y: number, w: number, h:
   back(0, h - s.b - grow, w, s.b + grow);
   back(0, 0, s.l + grow, h);
   back(w - s.r - grow, 0, s.r + grow, h);
+  if (easel && (kind === "alu" || kind === "bead")) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "wn-paint";
+    g.appendChild(canvas);
+    const part = kind === "bead" ? "bead" : parent.classList.contains("wn-sash") ? "sash" : "frame";
+    easel.push({ canvas, ring: g, shape: { w, h, s, part } });
+    return g;
+  }
   const bar = (side: Side, bx: number, by: number, bw: number, bh: number, pts: [number, number][]) => {
     box(g, `wn-bar wn-${kind} wn-bar--${side}`, bx, by, bw, bh).style.clipPath = poly(pts);
   };
@@ -303,6 +340,7 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
     const leaves = widths.map((s, i) => {
       const leaf = sash(p, 0, 0, pw + (i < n - 1 ? 1.5 : 0), ih, s, seal); // 1.5 mm over the next leaf, so rounding can never open a seam
       leaf.style.transformOrigin = "0 50%";
+      placed.get(leaf)!.x = i * pw; // closed, it is moved there by its transform
       if (i === n - 1) grip = handle(leaf, pw - inner / 2, ih / 2 + 30, inner);
       return leaf;
     });
@@ -508,12 +546,41 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
   let frame = frameParts(Number(slider.value));
 
   const built = new Map<ModelKey, Built>();
+
+  /* ---- the studio painting of the profiles ---- */
+  let pal: Palette | null = null;
+  let finishKey = "";
+  const easels = new Map<Built, { rings: Painted[]; done: string }>();
+  /** canvas pixels to the millimetre: a little finer than the screen, so the fine lines stay even */
+  const fineness = () => Math.min(1.3, Math.max(0.35, (wall.clientWidth / WALL_W) * Math.min(devicePixelRatio, 2) * 1.25));
+  function varnish() {
+    const b = built.get(current);
+    const e = b && easels.get(b);
+    if (!e || !pal) return;
+    const scale = fineness();
+    const key = `${finishKey}@${scale.toFixed(1)}`;
+    if (e.done === key) return;
+    e.done = key;
+    for (const p of e.rings) {
+      const at = onWindow(p.ring);
+      if (at) drawRing(p.canvas, { ...p.shape, ...at }, pal, scale);
+    }
+  }
+
   function show(key: ModelKey) {
     let b = built.get(key);
     if (!b) {
       const group = el(layer, "wn-model");
+      const rings: Painted[] = [];
+      easel = options.studio ? rings : null;
       b = { group, ...builders[key](group, frame, options.size) };
+      easel = null;
       built.set(key, b);
+      if (options.studio) {
+        easels.set(b, { rings, done: "" });
+        const at = b.solid && onWindow(b.solid.host);
+        if (b.solid && at) b.solid.origin = { x: at.ox, y: at.oy, W: at.W, H: at.H };
+      }
     }
     built.forEach((x) => {
       x.group.hidden = x !== b;
@@ -525,6 +592,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
     Object.assign(view.style, { left: mm(o.x + k), top: mm(o.y + k), width: mm(o.w - 2 * k), height: mm(o.h - 2 * k), clipPath: o.clip });
     view.style.setProperty("--focus", o.focus ?? "50%");
     current = key;
+    varnish();
     paint();
   }
 
@@ -549,6 +617,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
       b.group.remove();
     });
     built.clear();
+    easels.clear();
     show(current);
   }
   let queued = 0;
@@ -584,7 +653,10 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
   function applyFinish(f: CfgFinish) {
     wall.dataset.tier = f.tier;
     let board: HTMLCanvasElement | undefined;
-    wall.style.setProperty("--frame", f.swatch);
+    pal = options.studio ? palette(f.slug, f.swatch) : null;
+    finishKey = f.slug;
+    // behind the painted rings, a shade of the profile that no seam can show up against
+    wall.style.setProperty("--frame", pal ? pal.tone(0.16) : f.swatch);
     if (f.tier === "natural") {
       if (!grains.has(f.slug)) grains.set(f.slug, [woodGrain(f.swatch, false), woodGrain(f.swatch, true)]);
       const [h, v] = grains.get(f.slug)!.map((g) => g.url);
@@ -592,8 +664,9 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
       wall.style.setProperty("--grain-h", h);
       wall.style.setProperty("--grain-v", v);
     }
-    look = { colour: f.swatch, tier: f.tier, grain: board, soft: options.soft };
+    look = { colour: f.swatch, tier: f.tier, grain: board, soft: options.soft, studio: pal ?? undefined };
     leaves?.setFinish(look);
+    varnish();
     if (openCur > 0) paint();
   }
 
@@ -677,8 +750,11 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
     await loadLeaves(); // start moving only once the leaves can be drawn properly
     animate();
   });
-  // an open window is redrawn when the wall changes size
-  new ResizeObserver(() => openCur > 0 && paint()).observe(wall);
+  // a window is repainted, and an open one redrawn, when the wall changes size
+  new ResizeObserver(() => {
+    varnish();
+    if (openCur > 0) paint();
+  }).observe(wall);
 
   // initial state
   pickFinish(Math.max(0, finishes.findIndex((f) => f.name === (options.finish ?? "Noir"))));
