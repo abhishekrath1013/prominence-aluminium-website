@@ -61,12 +61,12 @@ function init() {
   gsap.set("[data-hm='hp-factory'] img", { scale: 1.3, transformOrigin: "50% 60%" });
   gsap.set(hm("hp-bg"), { scale: 1.12 });
 
-  // the lockup is an SVG: x / y are in its own 382.67 x 101.18 units
-  gsap.set(hm("hd-21"), { opacity: 0, y: 64 });
+  // the lockup is an SVG: x / y are in its own 1389.18 x 419.27 units
+  gsap.set(hm("hd-21"), { opacity: 0, y: 232 });
   gsap.set(hm("hd-dash"), { opacity: 0, scaleX: 0, transformOrigin: "0% 50%" });
-  gsap.set(hm("hd-day"), { opacity: 0, x: -43 });
+  gsap.set(hm("hd-day"), { opacity: 0, x: -156 });
   // DELIVERY starts spread wide around its centre and draws in (the old letter-spacing tighten)
-  gsap.set(hm("hd-delivery"), { opacity: 0, x: (i: number) => (i - 3.5) * 24 });
+  gsap.set(hm("hd-delivery"), { opacity: 0, x: (i: number) => (i - 3.5) * 87 });
   gsap.set(hm("hd-copy"), { opacity: 0, y: 34 });
   gsap.set(hm("hd-bg"), { scale: 1.12 });
 
