@@ -6,27 +6,32 @@
 import { Image } from "astro:assets";
 import bg from "../../assets/home/vault-bg.webp";
 import srk from "../../assets/home/srk-vault.webp";
+// the card icons, taken from the design: each file is the same 102 x 100 window of a card, so one CSS rule places them all
+import iconCorrosion from "../../assets/home/vault-icons/corrosion.svg?url";
+import iconWear from "../../assets/home/vault-icons/wear.svg?url";
+import iconAesthetic from "../../assets/home/vault-icons/aesthetic.svg?url";
+import iconSafety from "../../assets/home/vault-icons/safety.svg?url";
 
 const cards = [
   {
     title: ["Environmental", "Durability"],
     text: "Tested against moisture, UV, temperature extremes and corrosion so the hardware keeps working with minimal maintenance",
-    icon: "shield",
+    icon: iconCorrosion,
   },
   {
     title: ["Durable and", "wear-resistant."],
     text: "Engineered for rock-solid performance. Built to stay scratch-free, take on harsh weather, and handle everyday challenges with ease.",
-    icon: "wear",
+    icon: iconWear,
   },
   {
     title: ["Aesthetic", "Quality"],
     text: "Provides a high quality finish that resists fading, discolouration, and everyday wear and tear",
-    icon: "eye",
+    icon: iconAesthetic,
   },
   {
     title: ["Structural", "Integrity"],
     text: "Assessed for structural strength under load so doors and windows stay true, safe and square",
-    icon: "bolt",
+    icon: iconSafety,
   },
 ];
 // the row is rendered twice, back to back, so the loop never shows a seam
@@ -53,39 +58,7 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
           <article class="hv__card" aria-hidden={c.dup ? "true" : undefined}>
             <h3>{c.title[0]}<br />{c.title[1]}</h3>
             <p>{c.text}</p>
-            <svg class="hv__icon" viewBox="0 0 92 92" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              {c.icon === "shield" && (
-                <>
-                  <path d="M46 6 L16 18 V44 C16 62 29 74 46 82 C63 74 76 62 76 44 V18 Z" />
-                  <path d="M46 28 C46 28 34 44 34 52 a12 12 0 0 0 24 0 C58 44 46 28 46 28 Z" />
-                  <path d="M6 88 Q46 74 86 88" />
-                </>
-              )}
-              {c.icon === "wear" && (
-                <>
-                  <path d="M46 6 C46 6 30 28 30 42 a16 16 0 0 0 32 0 C62 28 46 6 46 6 Z" />
-                  <path d="M30 64 C16 60 12 46 16 38 M16 38 l-1 8 M16 38 l7 3" />
-                  <path d="M62 64 C76 60 80 46 76 38 M76 38 l1 8 M76 38 l-7 3" />
-                  <path d="M6 72 H86 V80 H6 Z" />
-                  <path d="M14 76 H20 M30 76 H36 M46 76 H52 M62 76 H68 M76 76 H80" />
-                </>
-              )}
-              {c.icon === "eye" && (
-                <>
-                  <path d="M6 56 C24 28 68 28 86 56 C68 84 24 84 6 56 Z" />
-                  <circle cx="46" cy="56" r="14" />
-                  <circle cx="46" cy="56" r="6" fill="currentColor" />
-                  <path d="M46 14 V24 M26 20 L32 29 M66 20 L60 29" />
-                </>
-              )}
-              {c.icon === "bolt" && (
-                <>
-                  <path d="M46 8 L76 25 V59 L46 76 L16 59 V25 Z" />
-                  <circle cx="46" cy="42" r="13" />
-                  <path d="M46 76 V88" />
-                </>
-              )}
-            </svg>
+            <img class="hv__icon" src={c.icon} alt="" width="102" height="100" decoding="async" />
           </article>
         ))
       }
@@ -228,11 +201,10 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
   }
   .hv__icon {
     position: absolute;
-    right: calc(28 * var(--u));
-    top: calc(48 * var(--u));
-    width: calc(92 * var(--u));
-    height: calc(92 * var(--u));
-    color: rgb(255 255 255 / 0.55);
+    right: calc(24 * var(--u));
+    top: calc(46 * var(--u));
+    width: calc(102 * var(--u));
+    height: calc(100 * var(--u));
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -316,10 +288,10 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
       max-width: none;
     }
     .hv__icon {
-      width: 3.6rem;
-      height: 3.6rem;
-      right: 1.2rem;
-      top: 1.4rem;
+      width: 4rem;
+      height: 3.92rem;
+      right: 0.9rem;
+      top: 1.2rem;
     }
   }
 
