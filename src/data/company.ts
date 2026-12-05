@@ -13,6 +13,8 @@ export const company = {
   phoneDisplay: "1800 102 106",
   phoneHref: "tel:1800102106",
   email: "enquiry@uniframe.com",
+  // the main Prominance Window Systems site: every clickable logo goes there
+  mainSite: "https://prominence-window-system.vercel.app/",
   social: {
     facebook: "https://www.facebook.com/theuniframe",
     instagram: "https://www.instagram.com/prominance_uniframe",

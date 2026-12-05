@@ -3,6 +3,7 @@
 // three links, centred logo, "Get a Quote".
 import { Image } from "astro:assets";
 import { images } from "../../assets/images";
+import { company } from "../../data/company";
 ---
 
 <header class="hn">
@@ -11,7 +12,7 @@ import { images } from "../../assets/images";
     <a href="/about-us/">About us</a>
     <a href="/insights/">Blog</a>
   </nav>
-  <a href="/" class="hn__logo" aria-label="Prominance — home">
+  <a href={company.mainSite} class="hn__logo" aria-label="Prominance Window Systems — main site">
     <Image src={images.prominanceLogo} alt="Prominance Window Systems" width={1060} height={198} widths={[260, 520]} sizes="250px" loading="eager" />
   </a>
   <a href="/contact-us/" class="hn__quote">Get a Quote</a>

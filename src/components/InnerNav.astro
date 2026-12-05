@@ -3,6 +3,7 @@
 // three links, centred logo, "Get a Quote". On phones it folds into a menu that also lists the rest of the site.
 import { Image } from "astro:assets";
 import { images } from "../assets/images";
+import { company } from "../data/company";
 
 const main = [
   { label: "Products", href: "/products/" },
@@ -22,7 +23,7 @@ const more = [
   <nav class="in-nav__links" aria-label="Primary">
     {main.map((l) => <a href={l.href}>{l.label}</a>)}
   </nav>
-  <a href="/" class="in-nav__logo" aria-label="Prominance — home">
+  <a href={company.mainSite} class="in-nav__logo" aria-label="Prominance Window Systems — main site">
     <Image src={images.prominanceLogo} alt="Prominance Window Systems" width={1060} height={198} widths={[260, 520]} sizes="200px" loading="eager" />
   </a>
   <div class="in-nav__right">
