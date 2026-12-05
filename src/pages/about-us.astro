@@ -243,4 +243,21 @@ const values = [
     transform: translateY(-6px);
     background: rgb(14 14 16 / 0.85);
   }
+
+  /* large desktop: the wider columns take the larger type */
+  @media (min-width: 1800px) {
+    .ab__value {
+      padding: 1.8rem 1.8rem 2.1rem;
+    }
+    .ab__value h3,
+    .ab__brand h3 {
+      font-size: 1.7rem;
+    }
+    .ab__stat {
+      padding: 1.8rem 1.6rem 2rem;
+    }
+    .ab__statval {
+      font-size: 2.8rem;
+    }
+  }
 </style>

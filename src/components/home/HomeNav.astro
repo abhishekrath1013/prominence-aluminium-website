@@ -103,4 +103,17 @@ import { images } from "../../assets/images";
       font-size: 12px;
     }
   }
+
+  /* large desktop: the links and the button sit near the screen's edges */
+  @media (min-width: 1800px) and (min-aspect-ratio: 7/5) {
+    .hn__links {
+      left: calc(26 * var(--u));
+      font-size: calc(12 * var(--u));
+    }
+    .hn__quote {
+      right: calc(23 * var(--u));
+      width: calc(119 * var(--u));
+      font-size: calc(12 * var(--u));
+    }
+  }
 </style>

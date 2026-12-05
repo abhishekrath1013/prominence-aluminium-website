@@ -50,7 +50,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
       <div class="wn" data-wn data-time="day" data-light="off">
         <div class="wn__scene">
           <div class="wn__view" data-wn-view aria-hidden="true">
-            <Image src={view} alt="" class="cw__view" widths={[700, 1026]} sizes="(max-aspect-ratio: 13/10) 100vw, 760px" quality={90} loading="lazy" />
+            <Image src={view} alt="" class="cw__view" widths={[700, 1026]} sizes="(max-aspect-ratio: 13/10) 100vw, (min-width: 1800px) 70vw, 760px" quality={90} loading="lazy" />
           </div>
           <div class="wn__windows" data-wn-windows aria-hidden="true"></div>
         </div>
@@ -668,6 +668,20 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     .cw__bar,
     .cw-seg__thumb {
       transition: none !important;
+    }
+  }
+
+  /* large desktop: room, window and panel share one scale, so they fill the screen together */
+  @media (min-width: 1800px) and (min-aspect-ratio: 13/10) {
+    .cw > *,
+    .cw__panel {
+      --ub: min(max(100cqw / 1600, 100cqh / 900), 100cqh / 800, 100cqw / 1204);
+      --u: var(--ub);
+      --rx: min(0px, 50cqw - 800 * var(--u), 100cqw - 1438 * var(--u));
+      --ry: max(100cqh - 900 * var(--u), min(0px, 50cqh - 440 * var(--u)));
+    }
+    .cw__bar {
+      left: calc(var(--rx) + 246 * var(--u));
     }
   }
 </style>

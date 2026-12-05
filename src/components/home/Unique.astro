@@ -296,4 +296,17 @@ const rows = [
       font-size: 0.95rem;
     }
   }
+
+  /* large desktop: the content runs from one side margin to the other */
+  @media (min-width: 1800px) {
+    .hu__stage {
+      --u: calc(min(100cqw, 100cqh * 1326 / 1065) / 1326);
+    }
+    .hu__inner {
+      width: min(100% - 2 * var(--gutter), 2200px);
+    }
+    .hu__lead {
+      width: calc(490 * var(--u));
+    }
+  }
 </style>

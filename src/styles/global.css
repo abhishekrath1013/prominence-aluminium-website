@@ -31,6 +31,14 @@
   --container-max: calc(var(--content-max) + 2 * var(--gutter));
 }
 
+/* Large desktop screens (wider than any MacBook) keep the full-width layout instead of the centred column. The sections with
+   their own geometry restore it in a block of the same query at the end of their styles. */
+@media (min-width: 1800px) {
+  :root {
+    --container-max: 1680px;
+  }
+}
+
 @layer base {
   :root {
     color-scheme: dark;

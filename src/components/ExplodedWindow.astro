@@ -655,6 +655,35 @@ const STEPS = 5;
       transition-delay: 0s !important;
     }
   }
+
+  /* large desktop: the copy, the component list and the card sit out towards the screen's edges */
+  @media (min-width: 1800px) {
+    .xw-copy {
+      left: 5.9vw;
+      width: 22rem;
+    }
+    .xw-copy h2 {
+      font-size: clamp(1.9rem, 3.05vw, 3.4rem);
+    }
+    .xw-steps {
+      left: calc(50% + 1%);
+    }
+    .xw-card {
+      left: var(--gutter);
+      width: 24rem;
+    }
+    .xw-index {
+      right: 5.2vw;
+      width: 15.5rem;
+    }
+    .xw-back {
+      left: var(--gutter);
+    }
+    .xw-hint,
+    .xw-unzoom {
+      right: var(--gutter);
+    }
+  }
 </style>
 
 <script>

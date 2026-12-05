@@ -227,6 +227,18 @@ const hasCta = Astro.slots.has("cta");
     line-height: 1.5;
     color: #fff;
   }
+
+  /* large desktop: the wider layout */
+  @media (min-width: 1800px) {
+    .ph__copy {
+      left: min(6vw, 7.5rem);
+      right: min(6vw, 7.5rem);
+      max-width: 62rem;
+    }
+    .ph__pager {
+      right: min(6vw, 7.5rem);
+    }
+  }
 </style>
 
 <script>
