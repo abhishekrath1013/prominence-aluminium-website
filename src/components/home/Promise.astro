@@ -38,7 +38,7 @@ const EVERY = 3000;
     {
       plant.map((p, i) => (
         <div class:list={["hp__slide", i === 0 && "is-on"]} aria-hidden={i === 0 ? undefined : "true"}>
-          <Image src={p.image} alt={p.alt} style={`object-position:${p.position}`} widths={[800, 1200, 1800, 2200]} sizes="100vw" quality={84} loading="lazy" />
+          <Image src={p.image} alt={p.alt} style={`object-position:${p.position}`} widths={[800, 1200, 1800, 2200, 2880, 3200]} sizes="100vw" quality={84} loading="lazy" />
         </div>
       ))
     }
