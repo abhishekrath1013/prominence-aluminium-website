@@ -145,7 +145,7 @@ const more = [
   }
 
   /* large desktop: the bar runs from one edge of the screen to the other */
-  @media (min-width: 1800px) {
+  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
     .in-nav {
       padding-inline: 1.625rem;
     }

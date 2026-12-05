@@ -27,9 +27,9 @@ const {
       alt=""
       width={2192}
       height={3270}
-      widths={[700, 1100, 1400, 1800, 2192]}
-      sizes="(max-width: 1100px) 0px, (min-width: 1800px) 790px, 540px"
-      quality={90}
+      widths={[700, 900, 1100, 1400, 1800, 2192]}
+      sizes="(max-width: 1100px) 0px, (min-width: 1800px) 790px, ((min-width: 1280px) and (max-resolution: 1.75dppx)) 790px, 540px"
+      quality={92}
       loading="lazy"
       decoding="async"
     />
@@ -350,8 +350,8 @@ const {
     }
   }
 
-  /* large desktop: the wider 1326px design at its full 1.25 scale */
-  @media (min-width: 1800px) {
+  /* desktop: the wider 1326px design, scaled to the screen (the script below sets --z between 1280 and 1660) */
+  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
     .cta {
       --z: 1.25;
     }
@@ -404,6 +404,16 @@ const {
   import { watchMobile } from "../utils/phone";
   const cta = document.querySelector<HTMLElement>("[data-cta]");
   if (cta) {
+    // desktop layout: the 1326px stage is scaled to the width it is shown at, up to 1.25
+    const desktop = matchMedia("(min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine)");
+    const scale = () => {
+      if (desktop.matches) cta.style.setProperty("--z", Math.min(1.25, cta.clientWidth / 1326).toFixed(3));
+      else cta.style.removeProperty("--z");
+    };
+    scale();
+    new ResizeObserver(scale).observe(cta);
+    desktop.addEventListener("change", scale);
+
     // no backend yet: hand the enquiry to the visitor's email app (same behaviour as the rest of the site)
     const form = cta.querySelector<HTMLFormElement>("#lead");
     const ok = cta.querySelector<HTMLElement>(".cta-card__ok");

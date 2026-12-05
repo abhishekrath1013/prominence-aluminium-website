@@ -276,7 +276,7 @@ import factory from "../../assets/home/factory.jpg";
   }
 
   /* large desktop: both blocks are the 1326-wide design scaled to the screen */
-  @media (min-width: 1800px) {
+  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
     .hp__stage {
       --u: calc(min(100cqw, 100cqh * 1326 / 968) / 1326);
     }

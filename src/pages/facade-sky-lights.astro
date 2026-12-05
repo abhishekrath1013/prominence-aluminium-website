@@ -24,8 +24,8 @@ import { solutions } from "../data/solutions";
   {
     solutions.map((s, i) => (
       <section id={s.slug} class:list={["py-28 md:py-44", i % 2 === 0 ? "bg-ink" : "bg-ink-soft"]}>
-        <div class="container-frame grid grid-cols-1 items-center gap-14 md:grid-cols-12 md:gap-x-4 min-[112.5rem]:gap-20" data-reveal-group>
-          <div class:list={["md:col-span-5", i % 2 === 1 ? "md:order-2 md:pl-8 min-[112.5rem]:pl-0" : "md:pr-8 min-[112.5rem]:pr-0"]}>
+        <div class="container-frame grid grid-cols-1 items-center gap-14 md:grid-cols-12 md:gap-x-4 wide:gap-20" data-reveal-group>
+          <div class:list={["md:col-span-5", i % 2 === 1 ? "md:order-2 md:pl-8 wide:pl-0" : "md:pr-8 wide:pr-0"]}>
             <p class="label-eyebrow text-champagne" data-reveal="fade">{String(i + 1).padStart(2, "0")}</p>
             <h2 class="display-md mt-6 text-balance" data-split>{s.name}</h2>
             <p class="lead mt-6 text-ivory/80" data-reveal="up">{s.headline}</p>

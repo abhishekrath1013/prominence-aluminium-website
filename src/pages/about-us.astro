@@ -245,7 +245,7 @@ const values = [
   }
 
   /* large desktop: the wider columns take the larger type */
-  @media (min-width: 1800px) {
+  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
     .ab__value {
       padding: 1.8rem 1.8rem 2.1rem;
     }

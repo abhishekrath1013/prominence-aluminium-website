@@ -13,7 +13,7 @@ import HomeNav from "./HomeNav.astro";
   <div class="hh__shade" aria-hidden="true"></div>
 
   <div class="hh__stage">
-    <Image src={srk} alt="" class="hh__srk" data-hm="hero-srk" widths={[565, 1130, 1700]} sizes="(max-width: 800px) 60vw, (min-width: 1800px) 43vw, 520px" loading="eager" />
+    <Image src={srk} alt="" class="hh__srk" data-hm="hero-srk" widths={[565, 1130, 1700]} sizes="(max-width: 800px) 60vw, (min-width: 1800px) 43vw, ((min-width: 1280px) and (max-resolution: 1.75dppx)) 43vw, 520px" loading="eager" />
     <HomeNav />
     <div class="hh__copy">
       <h1 id="hh-title" aria-label="Exquisite by design. Enduring by nature.">
@@ -209,7 +209,7 @@ import HomeNav from "./HomeNav.astro";
   }
 
   /* large desktop: the 1326 x 880 design scaled to the screen height, its content pinned to the left and right edges */
-  @media (min-width: 1800px) and (min-aspect-ratio: 7/5) {
+  @media (min-width: 1800px) and (min-aspect-ratio: 7/5), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) and (min-aspect-ratio: 7/5) {
     .hh__stage {
       --u: calc(min(100cqw, 100cqh * 1326 / 880) / 1326);
       left: 0;

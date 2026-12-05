@@ -229,7 +229,7 @@ const hasCta = Astro.slots.has("cta");
   }
 
   /* large desktop: the wider layout */
-  @media (min-width: 1800px) {
+  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
     .ph__copy {
       left: min(6vw, 7.5rem);
       right: min(6vw, 7.5rem);

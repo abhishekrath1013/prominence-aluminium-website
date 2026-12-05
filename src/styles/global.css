@@ -31,9 +31,18 @@
   --container-max: calc(var(--content-max) + 2 * var(--gutter));
 }
 
-/* Large desktop screens (wider than any MacBook) keep the full-width layout instead of the centred column. The sections with
-   their own geometry restore it in a block of the same query at the end of their styles. */
-@media (min-width: 1800px) {
+/* the same query as a Tailwind variant: wide:... */
+@custom-variant wide {
+  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
+    @slot;
+  }
+}
+
+/* Desktop screens keep the full-width layout instead of the centred column: anything wider than a MacBook, and any desktop
+   from 1280px with a mouse and an ordinary (not Retina) screen. The second half is what keeps a 1920 monitor in this layout
+   when the browser is zoomed to 110 - 150% and reports itself as 1280 - 1750px wide. The sections with their own geometry
+   restore the layout in a block of the same query at the end of their styles. */
+@media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
   :root {
     --container-max: 1680px;
   }

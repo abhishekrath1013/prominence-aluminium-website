@@ -106,7 +106,7 @@ import { company } from "../../data/company";
   }
 
   /* large desktop: the links and the button sit near the screen's edges */
-  @media (min-width: 1800px) and (min-aspect-ratio: 7/5) {
+  @media (min-width: 1800px) and (min-aspect-ratio: 7/5), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) and (min-aspect-ratio: 7/5) {
     .hn__links {
       left: calc(26 * var(--u));
       font-size: calc(12 * var(--u));

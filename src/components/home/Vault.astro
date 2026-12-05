@@ -133,12 +133,6 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
   .hv__title .ln:nth-child(2) .ln__t { background-image: linear-gradient(90deg, #c0c0c0 0%, #a7a7a7 42%, #bdbdbd 100%); }
   .hv__title .ln:nth-child(3) .ln__t { background-image: linear-gradient(90deg, #ababab 0%, #d8d8d8 68%, #d8d8d8 100%); }
   .hv__title .ln:nth-child(4) .ln__t { background-image: linear-gradient(90deg, #c4c4c4 0%, #a7a7a7 50%, #d0d0d0 100%); }
-  /* each sentence is a pair of lines, the second one stepped in */
-  .hv__title .ln:nth-child(2),
-  .hv__title .ln:nth-child(4) {
-    margin-left: calc(45 * var(--u));
-  }
-
   /* the cards drift left forever, very slowly; hovering (or focusing) the row holds them still */
   .hv__rail {
     position: absolute;
@@ -243,10 +237,6 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
       font-size: clamp(2.6rem, 13.5vw, 4.2rem);
       line-height: 0.92;
     }
-    .hv__title .ln:nth-child(2),
-    .hv__title .ln:nth-child(4) {
-      margin-left: 0.55em;
-    }
     .hv__srk {
       position: absolute;
       left: auto;
@@ -296,7 +286,7 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
   }
 
   /* large desktop: the 1326 x 1086 design scaled to the screen and centred in it, the card row running edge to edge */
-  @media (min-width: 1800px) and (min-aspect-ratio: 1001/1000) {
+  @media (min-width: 1800px) and (min-aspect-ratio: 1001/1000), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) and (min-aspect-ratio: 1001/1000) {
     .hv {
       height: 100svh;
     }

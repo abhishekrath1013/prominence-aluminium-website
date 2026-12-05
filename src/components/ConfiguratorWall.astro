@@ -50,7 +50,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
       <div class="wn" data-wn data-time="day" data-light="off">
         <div class="wn__scene">
           <div class="wn__view" data-wn-view aria-hidden="true">
-            <Image src={view} alt="" class="cw__view" widths={[700, 1026]} sizes="(max-aspect-ratio: 13/10) 100vw, (min-width: 1800px) 70vw, 760px" quality={90} loading="lazy" />
+            <Image src={view} alt="" class="cw__view" widths={[700, 1026]} sizes="(max-aspect-ratio: 13/10) 100vw, (min-width: 1800px) 70vw, ((min-width: 1280px) and (max-resolution: 1.75dppx)) 70vw, 760px" quality={90} loading="lazy" />
           </div>
           <div class="wn__windows" data-wn-windows aria-hidden="true"></div>
         </div>
@@ -115,12 +115,14 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     background: #6b6b6a;
   }
   /* --ub: one design unit of the room, which covers the screen with the window's middle (836.5) in the middle of it.
-     --u: one design unit of the window and the panel (1180 across), never wider than the content column.
+     --uw: one design unit of the window (1180 across), never wider than the content column. The control panel has its own,
+     larger unit (--u on .cw__bar): it takes 80% of the screen's width.
      --rx / --ry are where the room's top-left corner lands; both pieces are centred on the same spot of the wall */
   .cw > *,
   .cw__panel {
     --ub: max(100cqw / 1673, 100cqh / 900);
-    --u: min(var(--content-max) / 1180, (100cqw - 2 * var(--gutter)) / 1180, 100cqh / 800);
+    --uw: min(var(--content-max) / 1180, (100cqw - 2 * var(--gutter)) / 1180, 100cqh / 800);
+    --u: var(--uw);
     --rx: calc(50cqw - 836.5 * var(--ub));
     --ry: max(100cqh - 900 * var(--ub), min(0px, 50cqh - 440 * var(--ub)));
   }
@@ -219,7 +221,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     position: absolute;
     z-index: 3;
     left: calc(50cqw - 590 * var(--u));
-    top: calc(var(--ry) + 452 * var(--ub) + 229 * var(--u));
+    top: calc(var(--ry) + 452 * var(--ub) + 229 * var(--uw));
     width: calc(1180 * var(--u));
     height: calc(124 * var(--u));
     display: flex;
@@ -237,6 +239,10 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     box-shadow:
       inset 0 0 calc(30 * var(--u)) rgb(255 255 255 / 0.09),
       0 calc(22 * var(--u)) calc(38 * var(--u)) calc(-12 * var(--u)) rgb(0 0 0 / 0.42);
+  }
+  /* 80% of the screen across (as far as the height allows), and never smaller than the window's own scale */
+  .cw > .cw__bar {
+    --u: max(var(--uw), min(80cqw / 1180, 100cqh / 700));
   }
   /* the lit rim of the glass: bright at the upper left and along the bottom, a cool glint on the right */
   .cw__bar::before {
@@ -548,14 +554,18 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
        room left above the panel */
     .cw__panel {
       --pw: min(105.7cqw, 80cqh, 1.1 * var(--content-max));
+      --foot: 310px; /* the room the panel takes at the foot */
       width: var(--pw);
       left: calc(50cqw - var(--pw) / 2);
-      top: calc((100cqh - 310px) / 2 - 0.349 * var(--pw));
+      top: calc((100cqh - var(--foot)) / 2 - 0.349 * var(--pw));
     }
-    .cw__bar {
+  }
+  /* phones and upright tablets: the panel's controls in rows */
+  @media (max-aspect-ratio: 13/10) and (max-width: 1099px), (max-width: 700px) {
+    .cw > .cw__bar {
       --u: 1px;
-      left: max(12px, 50cqw - 260px);
-      right: max(12px, 50cqw - 260px);
+      left: 12px;
+      right: 12px;
       top: auto;
       bottom: 14px;
       width: auto;
@@ -664,6 +674,40 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
       height: 30px;
     }
   }
+  /* tablets: 80% across, the finish and the frame width side by side */
+  @media (max-aspect-ratio: 13/10) and (min-width: 701px) and (max-width: 1099px) {
+    .cw__panel {
+      --foot: 250px;
+    }
+    .cw > .cw__bar {
+      left: 10cqw;
+      right: 10cqw;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "info actions" "type type" "finish frame";
+      column-gap: 32px;
+      padding: 22px 28px 20px;
+    }
+    .cw__actions {
+      justify-self: end;
+    }
+    .cw__frame {
+      align-content: start;
+    }
+    .cw-seg__btn {
+      font-size: 13px;
+    }
+  }
+  /* large upright windows: room for the panel in one row, at 80% across */
+  @media (max-aspect-ratio: 13/10) and (min-width: 1100px) {
+    .cw__panel {
+      --foot: 200px;
+    }
+    .cw > .cw__bar {
+      --u: calc(80cqw / 1180);
+      top: auto;
+      bottom: max(24px, 5cqh);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .cw__bar,
     .cw-seg__thumb {
@@ -671,17 +715,19 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     }
   }
 
-  /* large desktop: room, window and panel share one scale, so they fill the screen together */
-  @media (min-width: 1800px) and (min-aspect-ratio: 13/10) {
+  /* desktop: room and window share one scale, so they fill the screen together */
+  @media (min-width: 1800px) and (min-aspect-ratio: 13/10), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) and (min-aspect-ratio: 13/10) {
     .cw > *,
     .cw__panel {
       --ub: min(max(100cqw / 1600, 100cqh / 900), 100cqh / 800, 100cqw / 1204);
-      --u: var(--ub);
-      --rx: min(0px, 50cqw - 800 * var(--u), 100cqw - 1438 * var(--u));
-      --ry: max(100cqh - 900 * var(--u), min(0px, 50cqh - 440 * var(--u)));
+      --uw: var(--ub);
+      --u: var(--uw);
+      --rx: min(0px, 50cqw - 800 * var(--ub), 100cqw - 1438 * var(--ub));
+      --ry: max(100cqh - 900 * var(--ub), min(0px, 50cqh - 440 * var(--ub)));
     }
-    .cw__bar {
-      left: calc(var(--rx) + 246 * var(--u));
+    .cw > .cw__bar {
+      --u: max(var(--uw), min(80cqw / 1180, 100cqh / 700));
+      left: calc(var(--rx) + 836 * var(--ub) - 590 * var(--u)); /* centred under the window */
     }
   }
 </style>

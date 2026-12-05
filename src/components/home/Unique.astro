@@ -298,7 +298,7 @@ const rows = [
   }
 
   /* large desktop: the content runs from one side margin to the other */
-  @media (min-width: 1800px) {
+  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
     .hu__stage {
       --u: calc(min(100cqw, 100cqh * 1326 / 1065) / 1326);
     }
