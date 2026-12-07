@@ -75,9 +75,6 @@ import HomeNav from "./HomeNav.astro";
     width: calc(565 * var(--u));
     height: calc(806 * var(--u));
     max-width: none;
-    /* the photo ends at the thighs: the last part fades out instead of ending in a hard edge */
-    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 99%);
-    mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 99%);
   }
   .hh__copy {
     position: absolute;
@@ -166,8 +163,6 @@ import HomeNav from "./HomeNav.astro";
       width: auto;
       height: 54%;
       opacity: 0.9;
-      -webkit-mask-image: none; /* it stands on the bottom edge of the screen */
-      mask-image: none;
     }
     .hh__copy {
       inset: auto;
@@ -224,6 +219,10 @@ import HomeNav from "./HomeNav.astro";
       right: calc(10 * var(--u));
       top: calc(150 * var(--u));
       bottom: auto;
+      /* here the photo, which ends at the thighs, can stop short of the screen edge: it fades out instead of ending hard.
+         In the column layout it always reaches the edge, so it stays solid */
+      -webkit-mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 99%);
+      mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 99%);
     }
     .hh h1 {
       left: calc(143 * var(--u));

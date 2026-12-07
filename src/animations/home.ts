@@ -135,7 +135,7 @@ function init() {
   }, "top 62%");
 
   /* ---------------- in-house expertise (taller than one screen: it stays shown once seen) ---------------- */
-  reveal($<HTMLElement>(".hx")[0], (tl) => {
+  reveal($$<HTMLElement>(".hx")[0], (tl) => {
     tl.to(hm("hx-intro"), { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: EASE_SOFT }, 0)
       .to(hm("hx-card"), { opacity: 1, y: 0, duration: 1.4, stagger: 0.12, ease: EASE_SOFT }, 0.2);
   }, "top 72%", "bottom 12%", true);
