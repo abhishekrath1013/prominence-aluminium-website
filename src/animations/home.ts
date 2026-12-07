@@ -51,6 +51,7 @@ function init() {
   gsap.set(lines("uq-line"), { yPercent: 118 });
   gsap.set(hm("uq-fade"), { opacity: 0, y: 24 });
   gsap.set(hm("uq-row"), { opacity: 0, y: 40 });
+  gsap.set(hm("uq-video"), { opacity: 0, y: 50 });
   gsap.set(hm("uq-bg"), { scale: 1.18 });
 
   const cfSection = $$<HTMLElement>(".cf")[0]; // "Tailored to your taste" is hidden on the homepage for now
@@ -106,9 +107,16 @@ function init() {
   reveal($$<HTMLElement>(".hu")[0], (tl) => {
     tl.to(hm("uq-bg"), { scale: 1, duration: 2.6, ease: "power3.out" }, 0)
       .to(lines("uq-line"), { yPercent: 0, duration: 1.5, stagger: 0.13 }, 0.1)
-      .to(hm("uq-fade"), { opacity: 1, y: 0, duration: 1.2, stagger: 0.2, ease: EASE_SOFT }, 0.2)
-      .to(hm("uq-row"), { opacity: 1, y: 0, duration: 1.4, stagger: 0.14, ease: EASE_SOFT }, 0.4);
+      .to(hm("uq-fade"), { opacity: 1, y: 0, duration: 1.2, stagger: 0.2, ease: EASE_SOFT }, 0.2);
   });
+  // the film and the rows sit further down this section, so each comes in as it is reached. The film stays once shown:
+  // it may be playing
+  reveal($$<HTMLElement>(".hu__video")[0], (tl) => {
+    tl.to(hm("uq-video"), { opacity: 1, y: 0, duration: 1.4, ease: EASE_SOFT }, 0);
+  }, "top 88%", "bottom 12%", true);
+  reveal($$<HTMLElement>(".hu__rows")[0], (tl) => {
+    tl.to(hm("uq-row"), { opacity: 1, y: 0, duration: 1.4, stagger: 0.14, ease: EASE_SOFT }, 0);
+  }, "top 82%", "bottom 12%", true);
 
   /* ---------------- typologies: the 3D window glides in (the panel copy uses site.ts data-reveal) ---------------- */
   if (cfSection) {
