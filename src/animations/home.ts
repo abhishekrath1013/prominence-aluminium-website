@@ -77,6 +77,10 @@ function init() {
   gsap.set(hm("hv-rail"), { opacity: 0, y: 90 });
   gsap.set(hm("hv-bg"), { scale: 1.12 });
 
+  gsap.set(hm("np-intro"), { opacity: 0, y: 28 });
+  gsap.set(hm("np-map"), { opacity: 0, y: 40, scale: 0.96 });
+  gsap.set(hm("np-note"), { opacity: 0, y: 20 });
+
   gsap.set(".cta-card", { opacity: 0, y: 70 });
   gsap.set(".cta__copy > *", { opacity: 0, y: 34 });
 
@@ -155,6 +159,13 @@ function init() {
       .to(hm("hv-srk"), { opacity: 1, yPercent: 0, scale: 1, duration: 2.2, ease: EASE_SOFT }, 0.25)
       .to(hm("hv-rail"), { opacity: 1, y: 0, duration: 1.7, ease: EASE_SOFT }, 0.7);
   });
+
+  /* ---------------- nationwide presence ---------------- */
+  reveal($$<HTMLElement>(".np")[0], (tl) => {
+    tl.to(hm("np-intro"), { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: EASE_SOFT }, 0)
+      .to(hm("np-map"), { opacity: 1, y: 0, scale: 1, duration: 1.8, ease: EASE_SOFT }, 0.15)
+      .to(hm("np-note"), { opacity: 1, y: 0, duration: 1.2, stagger: 0.16, ease: EASE_SOFT }, 0.8);
+  }, "top 68%", "bottom 12%", true);
 
   /* ---------------- contact ---------------- */
   reveal($$<HTMLElement>(".cta")[0], (tl) => {

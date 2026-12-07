@@ -2,13 +2,14 @@
 // Aluminium homepage — rebuilt from the design "UNIFRAME · Aluminium homepage".
 // Order, top to bottom:
 //   hero → unique solutions (4 rows) → the window on a full wall (colour, frame width, open / close, a hill-and-lake view) → built with precision / factory / 21-day delivery / in-house expertise
-//   → take the window apart (pinned exploded view) → inside the frame (existing) → built like a vault → contact (CTA) → footer (BaseLayout)
+//   → take the window apart (pinned exploded view) → inside the frame (existing) → built like a vault → nationwide presence → contact (CTA) → footer (BaseLayout)
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/home/Hero.astro";
 import Unique from "../components/home/Unique.astro";
 import PromiseBand from "../components/home/Promise.astro";
 import Vault from "../components/home/Vault.astro";
 import Expertise from "../components/home/Expertise.astro";
+import Presence from "../components/home/Presence.astro";
 // "Tailored to your taste" (Configurator) is hidden for now; the section is kept in src/components/Configurator.astro.
 // import Configurator from "../components/Configurator.astro";
 import ConfiguratorWall from "../components/ConfiguratorWall.astro";
@@ -38,6 +39,7 @@ import StudioInvite from "../components/StudioInvite.astro";
   <ExplodedWindow />
   <!-- <RobusComponents /> -->
   <Vault />
+  <Presence />
   <StudioInvite
     eyebrow="Time to get started"
     title={["Let’s add", "more life", "to your", "space."]}
