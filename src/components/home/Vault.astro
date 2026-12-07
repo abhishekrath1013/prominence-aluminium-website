@@ -1,5 +1,6 @@
 ---
-// "Looks sleek. Acts tough." — a dark vault corridor, SRK pointing down at a slowly looping row of hardware-test cards.
+// "Looks sleek. Acts tough." — a dark vault corridor, SRK pointing down at a slowly looping row of hardware-test cards
+// that the visitor can also drag (mouse or finger), swipe on a trackpad, or move with the arrow keys.
 // One screen tall (but never much taller than its content). The design is 1086 units tall, scaled to fit the screen and the
 // site's content column; every length is calc(N * var(--u)). The backdrop runs full-bleed; SRK, the heading and the card
 // row stay in the column.
@@ -51,14 +52,14 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
     </h2>
   </div>
 
-  <div class="hv__rail" data-hm="hv-rail" aria-label="Hardware durability tests">
+  <div class="hv__rail" data-hm="hv-rail" role="region" tabindex="0" aria-label="Hardware durability tests: drag, or use the arrow keys, to move">
     <div class="hv__belt">
       {
         loop.map((c) => (
           <article class="hv__card" aria-hidden={c.dup ? "true" : undefined}>
             <h3>{c.title[0]}<br />{c.title[1]}</h3>
             <p>{c.text}</p>
-            <img class="hv__icon" src={c.icon} alt="" width="102" height="100" decoding="async" />
+            <img class="hv__icon" src={c.icon} alt="" width="102" height="100" decoding="async" draggable="false" />
           </article>
         ))
       }
@@ -133,7 +134,8 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
   .hv__title .ln:nth-child(2) .ln__t { background-image: linear-gradient(90deg, #c0c0c0 0%, #a7a7a7 42%, #bdbdbd 100%); }
   .hv__title .ln:nth-child(3) .ln__t { background-image: linear-gradient(90deg, #ababab 0%, #d8d8d8 68%, #d8d8d8 100%); }
   .hv__title .ln:nth-child(4) .ln__t { background-image: linear-gradient(90deg, #c4c4c4 0%, #a7a7a7 50%, #d0d0d0 100%); }
-  /* the cards drift left forever, very slowly; hovering (or focusing) the row holds them still */
+  /* the cards drift left forever, very slowly (the script below moves them); the pointer over the row holds them still,
+     and it can be dragged */
   .hv__rail {
     position: absolute;
     z-index: 3;
@@ -145,23 +147,25 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
     /* the cards slip in and out at the edges of the column */
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    cursor: grab;
+    touch-action: pan-y pinch-zoom; /* up and down still scrolls the page; sideways moves the cards */
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .hv__rail.is-dragging {
+    cursor: grabbing;
+  }
+  /* over the row the hand replaces the site's own pointer, to show it can be dragged */
+  html:has(.hv__rail:hover) .uf-cursor,
+  html:has(.hv__rail.is-dragging) .uf-cursor {
+    opacity: 0;
   }
   .hv__belt {
     display: flex;
     width: max-content;
     height: 100%;
     margin-left: calc(-90 * var(--u)); /* the first card starts a little way out of the column */
-    animation: hv-drift 110s linear infinite;
     will-change: transform;
-  }
-  .hv__rail:hover .hv__belt,
-  .hv__rail:focus-within .hv__belt {
-    animation-play-state: paused;
-  }
-  @keyframes hv-drift {
-    to {
-      transform: translateX(-50%); /* exactly one full set of cards */
-    }
   }
   .hv__card {
     position: relative;
@@ -199,15 +203,6 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
     top: calc(46 * var(--u));
     width: calc(102 * var(--u));
     height: calc(100 * var(--u));
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hv__belt {
-      animation: none;
-    }
-    .hv__rail {
-      overflow-x: auto;
-    }
   }
 
   /* phone: stack instead of scaling the stage */
@@ -257,7 +252,6 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
     }
     .hv__belt {
       margin-left: 1.25rem;
-      animation-duration: 90s;
     }
     .hv__card {
       width: min(84vw, 24rem);
@@ -285,3 +279,117 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
     }
   }
 </style>
+
+<script>
+  // The card row: drifts by itself, and follows a drag (then glides on), a sideways trackpad swipe or the arrow keys.
+  // The cards are rendered twice, so the position simply wraps after one set and there is never an end.
+  const rail = document.querySelector<HTMLElement>(".hv__rail");
+  const belt = rail?.querySelector<HTMLElement>(".hv__belt");
+
+  if (rail && belt) {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches; // no drifting or gliding, dragging only
+    const phone = matchMedia("(max-width: 860px)");
+    const GLIDE = 325; // ms: how quickly a flick dies away
+    let x = 0; // how far the row has travelled
+    let set = 0; // width of one set of cards
+    let fling = 0; // px per ms left over from a flick
+    let held = false;
+    let hover = false;
+    let lastX = 0;
+    let lastT = 0;
+    let before = 0;
+    let frame = 0;
+
+    const paint = () => {
+      if (set) x = ((x % set) + set) % set;
+      belt.style.transform = `translate3d(${-x}px, 0, 0)`;
+    };
+    new ResizeObserver(() => {
+      const next = belt.offsetWidth / 2;
+      if (set) x *= next / set; // keep the same card in view after a resize
+      set = next;
+      paint();
+    }).observe(belt);
+
+    const tick = (now: number) => {
+      const dt = Math.min(now - before, 64);
+      before = now;
+      if (!held) {
+        if (Math.abs(fling) > 0.02) {
+          x += fling * dt;
+          fling *= Math.exp(-dt / GLIDE);
+          paint();
+        } else if (!still && !hover && !rail.matches(":focus-visible")) {
+          x += (set / (phone.matches ? 90000 : 110000)) * dt; // one set in 110 s (90 s on a phone)
+          paint();
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    // only runs while the section is on screen
+    new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      before = performance.now();
+      if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+    }).observe(rail);
+
+    rail.addEventListener("pointerenter", (e) => (hover = e.pointerType === "mouse"));
+    rail.addEventListener("pointerleave", () => (hover = false));
+
+    rail.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      held = true;
+      fling = 0;
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+      rail.setPointerCapture(e.pointerId); // the drag carries on even if the pointer slips off the row
+      rail.classList.add("is-dragging");
+    });
+    rail.addEventListener("pointermove", (e) => {
+      if (!held) return;
+      const dx = e.clientX - lastX;
+      const dt = e.timeStamp - lastT;
+      x -= dx;
+      if (dt > 0) fling = 0.8 * (-dx / dt) + 0.2 * fling;
+      lastX = e.clientX;
+      lastT = e.timeStamp;
+      paint();
+    });
+    const release = (e: PointerEvent) => {
+      if (!held) return;
+      held = false;
+      // paused before letting go: no glide
+      fling = still || e.timeStamp - lastT > 80 ? 0 : Math.max(-3, Math.min(3, fling));
+      rail.classList.remove("is-dragging");
+    };
+    rail.addEventListener("pointerup", release);
+    rail.addEventListener("pointercancel", release);
+    rail.addEventListener("lostpointercapture", release);
+
+    // a sideways trackpad swipe moves the cards; up and down is left to the page
+    rail.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        fling = 0;
+        x += e.deltaX;
+        paint();
+      },
+      { passive: false }
+    );
+
+    rail.addEventListener("keydown", (e) => {
+      const way = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!way) return;
+      e.preventDefault();
+      const card = belt.firstElementChild as HTMLElement;
+      const step = card.offsetWidth + parseFloat(getComputedStyle(card).marginRight);
+      if (still) {
+        x += way * step;
+        paint();
+      } else fling = (way * step) / GLIDE;
+    });
+  }
+</script>
