@@ -186,13 +186,6 @@ const cards = [
     object-fit: cover;
   }
 
-  /* large desktop: the 1326-wide design scaled to the screen, like the bands above */
-  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
-    .hx__inner {
-      --u: calc(100cqw / 1326);
-    }
-  }
-
   /* tablet and phone: fixed sizes, the intro above the cards */
   @media (max-width: 860px) {
     .hx__inner {

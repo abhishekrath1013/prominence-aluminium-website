@@ -1,7 +1,7 @@
 ---
 // Contact section — taken from the Prominance Window Systems site (index.html #contact):
 // slate gradient, brand ambassador, "Better frames make better homes." and the white enquiry card.
-// Design coordinates are a 1167px stage scaled to the site's 1000px content column (--z); below 1100px it stacks.
+// Design coordinates are a 1167px stage scaled to the site's content column (--z); below 1100px it stacks.
 import { Image } from "astro:assets";
 import ambassador from "../assets/media/ambassador.webp";
 import { company } from "../data/company";
@@ -28,7 +28,7 @@ const {
       width={2192}
       height={3270}
       widths={[700, 900, 1100, 1400, 1800, 2192]}
-      sizes="(max-width: 1100px) 0px, (min-width: 1800px) 790px, ((min-width: 1280px) and (max-resolution: 1.75dppx)) 790px, 540px"
+      sizes="(max-width: 1100px) 0px, (min-width: 1250px) 41vw, 540px"
       quality={92}
       loading="lazy"
       decoding="async"
@@ -71,7 +71,7 @@ const {
 
 <style is:global>
   .cta {
-    --z: 0.857; /* the 1167px design in the 1000px content column */
+    --z: 0.857; /* the 1167px design in a 1000px column; the script below follows the column as it widens */
     position: relative;
     z-index: 2;
     color: #fff;
@@ -349,70 +349,19 @@ const {
       padding: 31px 26px 30px;
     }
   }
-
-  /* desktop: the wider 1326px design, scaled to the screen (the script below sets --z between 1280 and 1660) */
-  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
-    .cta {
-      --z: 1.25;
-    }
-    .cta__stage {
-      width: 1326px;
-    }
-    .cta__man {
-      left: 225px;
-    }
-    .cta__copy > * {
-      left: 80px;
-    }
-    .cta__eyebrow {
-      font-size: 11px;
-      line-height: 14px;
-    }
-    .cta__lead {
-      font-size: 16px;
-    }
-    .cta__mail {
-      font-size: 13px;
-      line-height: 20px;
-    }
-    .cta-card {
-      left: 754px;
-    }
-    .cta-card__sub {
-      font-size: 12px;
-      line-height: 17px;
-    }
-    .cta-fields input,
-    .cta-fields select {
-      font-size: 13px;
-    }
-    .cta-fields select {
-      background-position: left 106px bottom 33px;
-    }
-    .cta-card__fine {
-      margin-top: 21px;
-      font-size: 11px;
-      line-height: 17px;
-    }
-    .cta-card__btn {
-      font-size: 12px;
-    }
-  }
 </style>
 
 <script>
   import { watchMobile } from "../utils/phone";
   const cta = document.querySelector<HTMLElement>("[data-cta]");
   if (cta) {
-    // desktop layout: the 1326px stage is scaled to the width it is shown at, up to 1.25
-    const desktop = matchMedia("(min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine)");
+    // the 1167px stage fills the content column (--content-max: 80% of the screen, at least 1000px)
     const scale = () => {
-      if (desktop.matches) cta.style.setProperty("--z", Math.min(1.25, cta.clientWidth / 1326).toFixed(3));
+      if (cta.clientWidth > 1100) cta.style.setProperty("--z", (Math.max(1000, cta.clientWidth * 0.8) / 1167).toFixed(3));
       else cta.style.removeProperty("--z");
     };
     scale();
     new ResizeObserver(scale).observe(cta);
-    desktop.addEventListener("change", scale);
 
     // no backend yet: hand the enquiry to the visitor's email app (same behaviour as the rest of the site)
     const form = cta.querySelector<HTMLFormElement>("#lead");

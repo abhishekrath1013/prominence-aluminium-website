@@ -72,7 +72,7 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    height: min(100svh, 56rem);
+    height: min(100svh, max(56rem, 62.5vw));
     min-height: 520px;
     background: #0a0a0d;
   }
@@ -282,39 +282,6 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
       height: 3.92rem;
       right: 0.9rem;
       top: 1.2rem;
-    }
-  }
-
-  /* large desktop: the 1326 x 1086 design scaled to the screen and centred in it, the card row running edge to edge */
-  @media (min-width: 1800px) and (min-aspect-ratio: 1001/1000), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) and (min-aspect-ratio: 1001/1000) {
-    .hv {
-      height: 100svh;
-    }
-    .hv > * {
-      --u: calc(min(100cqw, 100cqh * 1326 / 1086) / 1326);
-    }
-    .hv__bg {
-      top: calc(50% + (108 - 543) * var(--u));
-      height: calc(975 * var(--u));
-    }
-    .hv__stage {
-      top: 50%;
-      bottom: auto;
-      translate: 0 -50%;
-    }
-    .hv__title {
-      left: max(calc(80 * var(--u)), calc(50% - 785 * var(--u)));
-    }
-    .hv__rail {
-      left: 0;
-      right: 0;
-      width: auto;
-      top: calc(50% + (607 - 543) * var(--u));
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-    .hv__belt {
-      margin-left: calc(-253 * var(--u));
     }
   }
 </style>

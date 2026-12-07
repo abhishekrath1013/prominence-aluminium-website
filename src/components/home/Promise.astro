@@ -313,35 +313,6 @@ const EVERY = 3000;
       line-height: 1.3;
     }
   }
-
-  /* large desktop: both blocks are the 1326-wide design scaled to the screen */
-  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
-    .hp__stage {
-      --u: calc(min(100cqw, 100cqh * 1326 / 968) / 1326);
-    }
-    .hp__statement {
-      left: calc(101 * var(--u));
-    }
-    .hp__factory {
-      --u: calc(min(100cqw, 100cqh * 1326 / 968) / 1326);
-      bottom: auto;
-      height: calc(515 * var(--u));
-    }
-    .hd {
-      container-type: inline-size;
-      height: auto;
-      aspect-ratio: 1326 / 533;
-    }
-    .hd__stage {
-      --u: calc(100cqw / 1326);
-    }
-    .hd__graphic {
-      left: calc(127 * var(--u));
-    }
-    .hd__copy {
-      right: calc(57 * var(--u));
-    }
-  }
 </style>
 
 <script>

@@ -38,7 +38,7 @@ const rows = [
       <!-- the film: a still with a play button; the YouTube player is only loaded once asked for -->
       <div class="hu__video" data-hm="uq-video">
         <a class="hu__play" href={`https://youtu.be/${video.id}`} target="_blank" rel="noopener" aria-label={`Play video: ${video.title}`} data-video={video.id} data-title={video.title}>
-          <Image src={poster} alt="" widths={[640, 1000, 1440, 1920]} sizes="(max-width: 860px) 92vw, (min-width: 1800px) 92vw, 1000px" quality={86} loading="lazy" />
+          <Image src={poster} alt="" widths={[640, 1000, 1440, 1920]} sizes="(max-width: 860px) 92vw, (min-width: 1250px) 80vw, 1000px" quality={86} loading="lazy" />
           <span class="hu__button" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
           </span>
@@ -386,20 +386,6 @@ const rows = [
       max-width: none;
       margin-top: 0.4rem;
       font-size: 0.95rem;
-    }
-  }
-
-  /* large desktop: the content runs from one side margin to the other */
-  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
-    .hu__stage {
-      --col: min(100cqw - 2 * var(--gutter), 2200px);
-      --u: calc(min(100cqw, 100svh * 1326 / 1065) / 1326);
-    }
-    .hu__inner {
-      width: min(100% - 2 * var(--gutter), 2200px);
-    }
-    .hu__lead {
-      width: calc(490 * var(--u));
     }
   }
 </style>

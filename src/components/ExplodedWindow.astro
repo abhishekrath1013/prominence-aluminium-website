@@ -643,6 +643,30 @@ const STEPS = 5;
     }
   }
 
+  /* big screens: the words grow with the column they stand in */
+  @media (min-width: 1500px) {
+    .xw-copy {
+      width: clamp(18rem, 19vw, 30rem);
+    }
+    .xw-copy h2 {
+      font-size: clamp(2.5rem, 2.8vw, 4.4rem);
+    }
+    .xw-copy .label-eyebrow {
+      font-size: max(0.75rem, 0.62vw);
+    }
+    .xw-lead {
+      max-width: none;
+      font-size: max(0.94rem, 0.82vw);
+    }
+    .xw-index {
+      width: clamp(14rem, 15vw, 24rem);
+    }
+    .xw-index button,
+    .xw-index button span {
+      font-size: max(0.9rem, 0.78vw);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .xw-copy,
     .xw-card,
@@ -653,35 +677,6 @@ const STEPS = 5;
     .xw-hint {
       transition-duration: 0.01s !important;
       transition-delay: 0s !important;
-    }
-  }
-
-  /* large desktop: the copy, the component list and the card sit out towards the screen's edges */
-  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
-    .xw-copy {
-      left: 5.9vw;
-      width: 22rem;
-    }
-    .xw-copy h2 {
-      font-size: clamp(1.9rem, 3.05vw, 3.4rem);
-    }
-    .xw-steps {
-      left: calc(50% + 1%);
-    }
-    .xw-card {
-      left: var(--gutter);
-      width: 24rem;
-    }
-    .xw-index {
-      right: 5.2vw;
-      width: 15.5rem;
-    }
-    .xw-back {
-      left: var(--gutter);
-    }
-    .xw-hint,
-    .xw-unzoom {
-      right: var(--gutter);
     }
   }
 </style>

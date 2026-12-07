@@ -24,9 +24,10 @@
   --font-poppins: var(--font-poppins-raw), "Poppins", "Segoe UI", system-ui, sans-serif;
 
   --ease-lux: cubic-bezier(0.16, 1, 0.3, 1);
-  /* One width for the whole site: content sits in a centred column this wide, while backgrounds run edge to edge.
-     --container-max adds the side margins that narrower screens keep. */
-  --content-max: 1000px;
+  /* One width for the whole site: content sits in a centred column this wide, while backgrounds run edge to edge. It is 80% of
+     the screen, so laptops and desktops keep the same 10% margin each side; under 1250px wide it holds at 1000px (or the
+     screen less its gutters). --container-max adds the side margins that narrower screens keep. */
+  --content-max: max(1000px, 80vw);
   --gutter: clamp(1.25rem, 4.5vw, 5rem);
   --container-max: calc(var(--content-max) + 2 * var(--gutter));
 }
@@ -35,16 +36,6 @@
 @custom-variant wide {
   @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
     @slot;
-  }
-}
-
-/* Desktop screens keep the full-width layout instead of the centred column: anything wider than a MacBook, and any desktop
-   from 1280px with a mouse and an ordinary (not Retina) screen. The second half is what keeps a 1920 monitor in this layout
-   when the browser is zoomed to 110 - 150% and reports itself as 1280 - 1750px wide. The sections with their own geometry
-   restore the layout in a block of the same query at the end of their styles. */
-@media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
-  :root {
-    --container-max: 1680px;
   }
 }
 
