@@ -34,7 +34,7 @@ import HomeNav from "./HomeNav.astro";
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    height: 100svh;
+    height: calc(100svh - var(--topbar)); /* with the contact bar above it, one screen */
     min-height: 520px;
     background: #0a0a0b;
     color: #fff;
@@ -151,7 +151,7 @@ import HomeNav from "./HomeNav.astro";
   @media (max-width: 800px), (max-aspect-ratio: 1/1) {
     .hh {
       container-type: normal;
-      height: max(100svh, 640px);
+      height: calc(max(100svh, 640px) - var(--topbar));
     }
     .hh__stage {
       inset: 0;
@@ -200,6 +200,17 @@ import HomeNav from "./HomeNav.astro";
   @media (max-width: 520px) and (max-aspect-ratio: 1/1) {
     .hh__srk {
       height: 47%;
+    }
+  }
+  /* the narrowest: the paragraph runs to a third line, so he stands a little smaller again */
+  @media (max-width: 380px) and (max-aspect-ratio: 1/1) {
+    .hh__srk {
+      height: 41%;
+    }
+  }
+  @media (max-width: 340px) {
+    .hh__srk {
+      height: 36%;
     }
   }
 </style>

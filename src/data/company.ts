@@ -12,6 +12,9 @@ export const company = {
     "PWDS Extrusions Private Limited, Airport Rd, Peelamedu, Alagu Nagar, Civil Aerodrome Post, Coimbatore, Tamil Nadu 641014",
   phoneDisplay: "1800 102 106",
   phoneHref: "tel:1800102106",
+  // the enquiry mobile number, from the client's homepage design (also on the Prominance uPVC site)
+  mobileDisplay: "+91 9500895005",
+  mobileHref: "tel:+919500895005",
   email: "enquiry@uniframe.com",
   // the main Prominance Window Systems site: every clickable logo goes there
   mainSite: "https://prominence-window-system.vercel.app/",

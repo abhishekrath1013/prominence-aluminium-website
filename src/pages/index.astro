@@ -1,7 +1,7 @@
 ---
 // Aluminium homepage — rebuilt from the design "UNIFRAME · Aluminium homepage".
 // Order, top to bottom:
-//   hero → unique solutions (4 rows) → the window on a full wall (colour, frame width, open / close, a hill-and-lake view) → built with precision / factory / 21-day delivery / in-house expertise
+//   contact bar → hero → accreditation strip → unique solutions (4 rows) → the window on a full wall (colour, frame width, open / close, a hill-and-lake view) → built with precision / factory / 21-day delivery / in-house expertise
 //   → take the window apart (pinned exploded view) → inside the frame (existing) → built like a vault → nationwide presence → contact (CTA) → footer (BaseLayout)
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/home/Hero.astro";
@@ -10,6 +10,8 @@ import PromiseBand from "../components/home/Promise.astro";
 import Vault from "../components/home/Vault.astro";
 import Expertise from "../components/home/Expertise.astro";
 import Presence from "../components/home/Presence.astro";
+import TopBar from "../components/home/TopBar.astro";
+import TrustStrip from "../components/home/TrustStrip.astro";
 // "Tailored to your taste" (Configurator) is hidden for now; the section is kept in src/components/Configurator.astro.
 // import Configurator from "../components/Configurator.astro";
 import ConfiguratorWall from "../components/ConfiguratorWall.astro";
@@ -26,10 +28,13 @@ import StudioInvite from "../components/StudioInvite.astro";
   ogImage="/media/hero-villa-poster.jpg"
   nav="none"
 >
-  <!-- Stacked scroll ("z-index scroll") only here: the hero stays docked while "Unique solutions" slides over it.
+  <!-- Stacked scroll ("z-index scroll") only here: the hero stays docked while the logo strip and
+       "Unique solutions" slide over it.
        Everything else scrolls normally (smooth scrolling comes from Lenis in site.ts). -->
+  <TopBar />
   <div class="uf-stack">
     <Hero />
+    <TrustStrip />
     <Unique />
   </div>
   <!-- <Configurator /> -->

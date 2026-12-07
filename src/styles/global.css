@@ -28,6 +28,7 @@
      the screen, so laptops and desktops keep the same 10% margin each side; under 1250px wide it holds at 1000px (or the
      screen less its gutters). --container-max adds the side margins that narrower screens keep. */
   --content-max: max(1000px, 80vw);
+  --topbar: 2.25rem; /* the homepage contact bar */
   --gutter: clamp(1.25rem, 4.5vw, 5rem);
   --container-max: calc(var(--content-max) + 2 * var(--gutter));
 }

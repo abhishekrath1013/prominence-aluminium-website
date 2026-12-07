@@ -1,0 +1,97 @@
+---
+// The black contact bar above the homepage hero: email on the left, the two phone numbers on the right, spanning the same
+// column as the navigation under it. Its height is --topbar (global.css); the hero is that much shorter, so the two
+// together fill one screen. Phones keep the two numbers only.
+import { company } from "../../data/company";
+
+const mail = "M3 6h18v12H3zM3 7l9 6.5L21 7";
+const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-1 1.2-1.9 1.1C10 20.300 3.700 14 2.900 6.400 2.800 5.500 3.200 4.800 4 4.500z";
+---
+
+<div class="tb">
+  <div class="tb__in">
+    <a class="tb__mail" href={`mailto:${company.email}`}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={mail}></path></svg>{company.email}
+    </a>
+    <div class="tb__calls">
+      <a href={company.mobileHref}>
+        <span>For enquiries call:</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={phone}></path></svg><b>{company.mobileDisplay}</b>
+      </a>
+      <a href={company.phoneHref}>
+        <span>Toll free</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={phone}></path></svg><b>{company.phoneDisplay}</b>
+      </a>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .tb {
+    position: relative;
+    z-index: 6;
+    height: var(--topbar);
+    background: #000;
+    color: #fff;
+    font-size: 0.78rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .tb__in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(100% - 2 * var(--gutter), var(--content-max));
+    height: 100%;
+    margin: 0 auto;
+  }
+  .tb__calls {
+    display: flex;
+    gap: 1.75rem;
+  }
+  .tb a {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 100%;
+    transition: color 0.25s ease;
+  }
+  .tb a:hover {
+    color: #5db34f;
+  }
+  .tb svg {
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .tb__mail,
+  .tb span {
+    color: #b9b9bc;
+  }
+  .tb span {
+    margin-right: 0.25rem;
+  }
+  .tb b {
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  @media (max-width: 900px) {
+    .tb span {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .tb .tb__mail {
+      display: none;
+    }
+    .tb__calls {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+</style>

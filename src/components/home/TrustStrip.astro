@@ -1,0 +1,161 @@
+---
+// The strip under the hero: "trusted by 700+ Fabricators" beside a row of accreditation logos running off to the right.
+// Wording and logos are those of the uPVC site's strip; the logos are pale one-colour copies for this dark ground
+// (assets/home/certs). They drift slowly past, stop under the pointer, and stand still (wrapped) for reduced motion.
+// It sits inside the homepage stack, so it slides up over the docked hero.
+import { Image } from "astro:assets";
+
+// `h`: height per logo, set so that they look equal in weight
+const certs = [
+  { file: "bsi", name: "BSI, United Kingdom", h: 56 },
+  { file: "skz", name: "SKZ, Germany", h: 56 },
+  { file: "ift", name: "ift Rosenheim", h: 66 },
+  { file: "astm", name: "ASTM International", h: 68 },
+  { file: "sgs", name: "SGS", h: 44 },
+  { file: "rohs", name: "RoHS compliant", h: 68 },
+  { file: "lead-free", name: "Lead-free", h: 64 },
+  { file: "uwdma", name: "Member, uPVC Windows and Doors Manufacturers Association", h: 68 },
+  { file: "igbc", name: "Indian Green Building Council", h: 70 },
+  { file: "cipet", name: "CIPET", h: 70 },
+  { file: "iso", name: "ISO 9001:2015", h: 64 },
+];
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../../assets/home/certs/*.png", { eager: true });
+const logos = certs.map((c) => {
+  const src = files[`../../assets/home/certs/${c.file}.png`].default;
+  return { ...c, src, w: Math.round((src.width / src.height) * c.h) };
+});
+---
+
+<section class="ht" aria-label="Trusted by 700+ Fabricators">
+  <p class="ht__claim">
+    <span>trusted by</span>
+    <b>700<sup>+</sup> Fabricators</b>
+  </p>
+  <div class="ht__rail">
+    <div class="ht__track">
+      {
+        /* the second copy only closes the loop */
+        [false, true].map((copy) => (
+          <ul aria-label={copy ? undefined : "Accreditations, certifications and memberships"} aria-hidden={copy ? "true" : undefined}>
+            {logos.map((l) => (
+              <li style={`--h:${l.h}`}>
+                <Image src={l.src} alt={copy ? "" : l.name} width={l.w} height={l.h} densities={[1.5, 2.5]} loading="eager" fetchpriority="low" />
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .ht {
+    position: relative;
+    z-index: 2; /* over the docked hero */
+    display: flex;
+    align-items: center;
+    gap: 1.5rem clamp(1.5rem, 3.5vw, 4rem);
+    padding: clamp(2rem, 3.4vw, 3.75rem) 0;
+    /* the text starts on the content column's left edge; the logos run to the edge of the screen */
+    padding-left: max(var(--gutter), (100% - var(--content-max)) / 2);
+    background: #171b18;
+    border-block: 1px solid rgb(255 255 255 / 0.14);
+    color: #d9ddd5;
+  }
+  .ht__claim {
+    flex: none;
+    margin: 0;
+  }
+  .ht__claim span {
+    display: block;
+    font-size: clamp(0.85rem, 0.95vw, 1.1rem);
+    color: #a7ada3;
+  }
+  .ht__claim b {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: clamp(1.35rem, 1.7vw, 2.1rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .ht__claim sup {
+    position: relative;
+    top: -0.4em;
+    margin-left: 0.04em;
+    font-size: 0.65em;
+    line-height: 0;
+    vertical-align: baseline;
+  }
+  .ht__rail {
+    container-type: inline-size;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4rem, #000 calc(100% - 4rem), transparent);
+  }
+  .ht__track {
+    display: flex;
+    width: max-content;
+    animation: ht-drift 45s linear infinite;
+  }
+  .ht__rail:hover .ht__track {
+    animation-play-state: paused;
+  }
+  @keyframes ht-drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .ht__track ul {
+    --k: clamp(0.8px, 0.066vw, 1.35px); /* the logos grow with the screen */
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    min-width: 100cqw; /* each copy at least fills the row, so no gap opens in the loop on a wide screen */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ht__track li {
+    flex: none;
+    /* padding, not a gap, so the two copies join without a jump */
+    padding-inline: clamp(1.3rem, 2.3vw, 2.75rem);
+  }
+  .ht__track img {
+    display: block;
+    width: auto;
+    height: calc(var(--h) * var(--k));
+    max-width: none;
+  }
+  @media (max-width: 860px) {
+    .ht {
+      flex-direction: column;
+      align-items: stretch;
+      padding-left: 0;
+    }
+    .ht__claim {
+      padding-inline: 1.25rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ht__rail {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .ht__track {
+      width: auto;
+      animation: none;
+    }
+    .ht__track ul {
+      flex-wrap: wrap;
+      row-gap: 1.5rem;
+    }
+    .ht__track ul[aria-hidden="true"] {
+      display: none;
+    }
+  }
+</style>
