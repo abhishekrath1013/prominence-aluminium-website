@@ -68,6 +68,8 @@ function init() {
   gsap.set(hm("hd-delivery"), { opacity: 0, x: (i: number) => (i - 3.5) * 87 });
   gsap.set(hm("hd-copy"), { opacity: 0, y: 34 });
   gsap.set(hm("hd-bg"), { scale: 1.12 });
+  gsap.set(hm("hx-intro"), { opacity: 0, y: 28 });
+  gsap.set(hm("hx-card"), { opacity: 0, y: 44 });
 
   gsap.set(lines("hv-line"), { yPercent: 118 });
   gsap.set(hm("hv-srk"), { opacity: 0, yPercent: 9, scale: 1.03, transformOrigin: "50% 100%" });
@@ -131,6 +133,12 @@ function init() {
       .to(hm("hd-delivery"), { opacity: 1, x: 0, duration: 2.2, stagger: 0.05, ease: "power3.out" }, 0.6)
       .to(hm("hd-copy"), { opacity: 1, y: 0, duration: 1.3, stagger: 0.14, ease: EASE_SOFT }, 0.75);
   }, "top 62%");
+
+  /* ---------------- in-house expertise (taller than one screen: it stays shown once seen) ---------------- */
+  reveal($<HTMLElement>(".hx")[0], (tl) => {
+    tl.to(hm("hx-intro"), { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: EASE_SOFT }, 0)
+      .to(hm("hx-card"), { opacity: 1, y: 0, duration: 1.4, stagger: 0.12, ease: EASE_SOFT }, 0.2);
+  }, "top 72%", "bottom 12%", true);
 
   /* ---------------- built like a vault ---------------- */
   reveal($$<HTMLElement>(".hv")[0], (tl) => {

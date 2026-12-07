@@ -1,0 +1,225 @@
+---
+// "In-house expertise", under the 21-days delivery band. The layout is the one built for the Prominance Window Systems site
+// (an intro column beside a 2 × 2 of cards, 1068 across on a 1326 stage), set here on the dark ground of this page.
+// Every length is calc(N * var(--u)), scaled to the site's content column; phones stack.
+import { Image } from "astro:assets";
+import blending from "../../assets/home/expertise/blending.png";
+import tooling from "../../assets/home/expertise/tooling.png";
+import extrusion from "../../assets/home/expertise/extrusion.png";
+import lab from "../../assets/home/expertise/lab.png";
+import grain from "../../assets/home/expertise/grain.jpg";
+
+// `flip`: the photograph sits above the words (the lower pair)
+const cards = [
+  {
+    title: ["Precision in", "every blend"],
+    text: "PLC- and SCADA-controlled batching ensures accurate weighing, mixing and temperature control for a consistent blend.",
+    image: blending,
+    alt: "Automated weighing and batching",
+    flip: false,
+  },
+  {
+    title: ["Expert tooling.", "Lasting precision."],
+    text: "In-house die design and specialist maintenance keep high-grade steel tooling production-ready and dimensions precise.",
+    image: tooling,
+    alt: "Tool design and maintenance",
+    flip: false,
+  },
+  {
+    title: ["European technology.", "Consistent output."],
+    text: "Imported extruders, advanced calibration and purified chilled water deliver consistent profiles with accurate dimensions.",
+    image: extrusion,
+    alt: "Extruders and downstream equipment",
+    flip: true,
+  },
+  {
+    title: ["Tested rigorously.", "Developed in-house."],
+    text: "European and Japanese lab equipment supports rigorous testing, backed by in-house R&D, 3D printing and prototyping.",
+    image: lab,
+    alt: "Quality lab and research",
+    flip: true,
+  },
+];
+---
+
+<section class="hx" aria-labelledby="hx-title" style={`--hx-grain:url(${grain.src})`}>
+  <div class="hx__inner">
+    <div class="hx__intro">
+      <p class="hx__eyebrow" data-hm="hx-intro">Our infrastructure</p>
+      <h2 id="hx-title" data-hm="hx-intro">In-house<br />expertise</h2>
+      <p class="hx__lead" data-hm="hx-intro">
+        From precision blending to rigorous testing, our in-house capabilities create aluminium profiles engineered for Indian
+        conditions.
+      </p>
+      <div class="hx__cap" data-hm="hx-intro">
+        <strong>22,000</strong>
+        <span>MT annual production capacity</span>
+        <span>Manufacturing since 2011</span>
+      </div>
+    </div>
+
+    <div class="hx__grid">
+      {
+        cards.map((card) => (
+          <article class:list={["hx__card", card.flip && "hx__card--flip"]} data-hm="hx-card">
+            <div class="hx__txt">
+              <h3>
+                {card.title[0]}
+                <br />
+                {card.title[1]}
+              </h3>
+              <p>{card.text}</p>
+            </div>
+            <div class="hx__photo">
+              <Image src={card.image} alt={card.alt} quality={92} loading="lazy" />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .hx {
+    container-type: inline-size;
+    /* the grain tile, veiled so that its repeat does not show */
+    background: linear-gradient(rgba(30, 31, 34, 0.6), rgba(30, 31, 34, 0.6)), #1e1f22 var(--hx-grain) repeat;
+    color: #fff;
+  }
+  .hx__inner {
+    --u: calc(min(100vw - 2 * var(--gutter), var(--content-max)) / 1068);
+    display: grid;
+    grid-template-columns: calc(302 * var(--u)) 1fr;
+    column-gap: calc(44 * var(--u));
+    align-items: start;
+    width: calc(1068 * var(--u));
+    margin: 0 auto;
+    padding: calc(100 * var(--u)) 0;
+  }
+  .hx__eyebrow {
+    font-size: calc(10 * var(--u));
+    line-height: calc(12 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #d6d6d8;
+  }
+  .hx h2 {
+    margin-top: calc(20 * var(--u));
+    font-family: var(--font-sans);
+    font-weight: 200;
+    font-size: calc(44 * var(--u));
+    line-height: calc(46 * var(--u));
+    letter-spacing: -0.025em;
+    color: #f1f1f1;
+  }
+  .hx__lead {
+    margin-top: calc(20 * var(--u));
+    max-width: calc(270 * var(--u));
+    font-size: calc(15 * var(--u));
+    line-height: calc(24 * var(--u));
+    color: #a9a9ac;
+  }
+  .hx__cap {
+    display: grid;
+    gap: calc(5 * var(--u));
+    margin-top: calc(24 * var(--u));
+    max-width: calc(270 * var(--u));
+    padding-top: calc(6 * var(--u));
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .hx__cap strong {
+    font-weight: 300;
+    font-size: calc(44 * var(--u));
+    line-height: calc(51 * var(--u));
+    letter-spacing: -0.02em;
+    color: #f1f1f1;
+  }
+  .hx__cap span {
+    font-size: calc(12.5 * var(--u));
+    line-height: calc(20 * var(--u));
+    color: #a9a9ac;
+  }
+  .hx__cap span + span {
+    color: #8e8e92;
+  }
+  .hx__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(24 * var(--u));
+  }
+  .hx__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: calc(24 * var(--u));
+    min-height: calc(513 * var(--u));
+    padding: calc(20 * var(--u));
+    background: #1f1f22;
+  }
+  .hx__card--flip .hx__photo {
+    order: -1;
+  }
+  .hx__txt h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: calc(19 * var(--u));
+    line-height: calc(30 * var(--u));
+    letter-spacing: -0.01em;
+    color: #f1f1f1;
+  }
+  .hx__txt p {
+    margin-top: calc(12 * var(--u));
+    font-size: calc(13.5 * var(--u));
+    line-height: calc(21 * var(--u));
+    color: #a9a9ac;
+  }
+  .hx__photo {
+    aspect-ratio: 309 / 264;
+    overflow: hidden;
+    background: #2b2c30;
+  }
+  .hx__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* large desktop: the 1326-wide design scaled to the screen, like the bands above */
+  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
+    .hx__inner {
+      --u: calc(100cqw / 1326);
+    }
+  }
+
+  /* tablet and phone: fixed sizes, the intro above the cards */
+  @media (max-width: 860px) {
+    .hx__inner {
+      --u: 1px;
+      grid-template-columns: 1fr;
+      row-gap: 2.25rem;
+      width: auto;
+      padding: 4rem 1.25rem;
+    }
+    .hx__lead,
+    .hx__cap {
+      max-width: 26rem;
+    }
+    .hx__grid {
+      gap: 1rem;
+    }
+    .hx__card {
+      min-height: 0;
+    }
+  }
+  @media (max-width: 640px) {
+    .hx__grid {
+      grid-template-columns: 1fr;
+    }
+    /* one column: words first on every card, so two photographs never meet */
+    .hx__card--flip .hx__photo {
+      order: 0;
+    }
+  }
+</style>
