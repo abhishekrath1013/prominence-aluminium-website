@@ -1,0 +1,392 @@
+---
+// "The frame collection": every system as a large photograph in a sliding row, filtered by Sliding / Casement.
+// Four to a view on a desktop; arrows, swipe, trackpad or mouse drag move the row. Sizes follow the 1188-wide design (--u).
+import { Image } from "astro:assets";
+import { products } from "../../data/products";
+
+// the design's four lead; the rest follow
+const order = ["graf-26", "graf-73", "livio", "robus-40", "graf-32", "graf-45", "robus-30"];
+const items = order.map((slug) => products.find((p) => p.slug === slug)!);
+
+const filters = [
+  { key: "sliding", label: "Sliding" },
+  { key: "casement", label: "Casement" },
+  { key: "all", label: "All products" },
+];
+---
+
+<section class="fc" aria-labelledby="fc-title">
+  <div class="fc__inner">
+    <p class="fc__eyebrow" data-hm="fc-intro">The frame collection</p>
+    <h2 id="fc-title" data-hm="fc-intro">A Window for Every Way of Living.</h2>
+    <p class="fc__lead" data-hm="fc-intro">
+      From contemporary apartments to spacious independent homes. Prominance offers thoughtfully designed windows and doors to suit
+      different spaces, opening requirements and architectural preferences.
+    </p>
+
+    <div class="fc__tabs" role="group" aria-label="Show systems" data-hm="fc-intro">
+      {filters.map((f) => <button type="button" data-filter={f.key} aria-pressed={f.key === "all" ? "true" : "false"}>{f.label}</button>)}
+    </div>
+
+    <div class="fc__rail">
+      <ul class="fc__track">
+        {
+          items.map((p) => (
+            <li data-family={p.family}>
+              <article class="fc__card" data-hm="fc-card">
+                <a class="fc__pic" href={`/${p.slug}/`} tabindex="-1" aria-hidden="true" draggable="false">
+                  <Image src={p.cardImage} alt="" widths={[420, 640, 900]} sizes="(max-width: 640px) 90vw, (max-width: 960px) 55vw, 28vw" quality={84} loading="lazy" draggable="false" />
+                </a>
+                <h3>{p.name}</h3>
+                <p>{p.headline}</p>
+                <a class="fc__more" href={`/${p.slug}/`} aria-label={`Explore more about ${p.name}`} draggable="false">
+                  Explore more <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+      <button type="button" class="fc__arrow fc__arrow--prev" aria-label="Previous systems" data-step="-1" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg>
+      </button>
+      <button type="button" class="fc__arrow fc__arrow--next" aria-label="More systems" data-step="1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>(".fc");
+  if (section) {
+    const track = section.querySelector<HTMLElement>(".fc__track")!;
+    const items = Array.from(track.querySelectorAll<HTMLElement>(":scope > li"));
+    const tabs = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    const arrows = Array.from(section.querySelectorAll<HTMLButtonElement>("[data-step]"));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const behaviour = (): ScrollBehavior => (calm.matches ? "auto" : "smooth");
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      arrows[0].disabled = track.scrollLeft <= 2;
+      arrows[1].disabled = track.scrollLeft >= max - 2;
+      track.classList.toggle("is-scrollable", max > 2);
+    };
+    track.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(track);
+
+    // one card at a time
+    const step = () => {
+      const shown = items.filter((li) => !li.hidden);
+      return shown.length > 1 ? shown[1].offsetLeft - shown[0].offsetLeft : track.clientWidth;
+    };
+    arrows.forEach((arrow) =>
+      arrow.addEventListener("click", () => track.scrollBy({ left: Number(arrow.dataset.step) * step(), behavior: behaviour() }))
+    );
+
+    tabs.forEach((tab) =>
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.filter!;
+        tabs.forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
+        items.forEach((li) => (li.hidden = key !== "all" && li.dataset.family !== key));
+        track.scrollTo({ left: 0 });
+        update();
+      })
+    );
+
+    // drag with a mouse (touch and trackpads scroll the row natively)
+    let from = 0;
+    let left = 0;
+    let moved = false;
+    track.addEventListener("pointerdown", (e) => {
+      moved = false;
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      from = e.clientX;
+      left = track.scrollLeft;
+      const move = (ev: PointerEvent) => {
+        if (!moved && Math.abs(ev.clientX - from) < 5) return;
+        moved = true;
+        track.classList.add("is-dragging");
+        track.scrollLeft = left - (ev.clientX - from);
+      };
+      const up = () => {
+        removeEventListener("pointermove", move);
+        removeEventListener("pointerup", up);
+        if (!moved) return;
+        // settle on a card, then hand back to scroll snapping
+        const size = step();
+        const dir = track.scrollLeft - left;
+        const index = dir > 0 ? Math.ceil(track.scrollLeft / size - 0.2) : Math.floor(track.scrollLeft / size + 0.2);
+        track.scrollTo({ left: index * size, behavior: behaviour() });
+        setTimeout(() => track.classList.remove("is-dragging"), 500);
+      };
+      addEventListener("pointermove", move);
+      addEventListener("pointerup", up);
+    });
+    // a drag that ends on a link must not follow it
+    track.addEventListener(
+      "click",
+      (e) => {
+        if (!moved) return;
+        e.preventDefault();
+        moved = false;
+      },
+      true
+    );
+  }
+</script>
+
+<style is:global>
+  .fc {
+    background: #1c1d1d;
+    color: #fff;
+  }
+  .fc__inner {
+    --col: min(100vw - 2 * var(--gutter), var(--content-max));
+    --u: min(var(--col) / 1188, 100svh / 880);
+    width: var(--col);
+    margin-inline: auto;
+    padding: max(3.5rem, 62 * var(--u)) 0 max(3.5rem, 86 * var(--u));
+    text-align: center;
+  }
+  .fc__eyebrow {
+    font-size: max(11px, 11.5 * var(--u));
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #a5a39d;
+  }
+  .fc h2 {
+    margin-top: calc(14 * var(--u));
+    padding-bottom: 0.1em; /* the gradient is clipped to the box: keep the descenders in it */
+    font-family: var(--font-poppins);
+    font-weight: 300;
+    font-size: max(1.9rem, 48 * var(--u));
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: transparent;
+    background: linear-gradient(100deg, #b4b4b4, #e2e2e2 55%, #d2d2d2);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .fc__lead {
+    max-width: max(20rem, 580 * var(--u));
+    margin: calc(14 * var(--u)) auto 0;
+    font-size: max(14px, 16 * var(--u));
+    line-height: 1.48;
+    text-wrap: balance;
+    color: #a5a39d;
+  }
+  .fc__tabs {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 max(1.4rem, 33 * var(--u));
+    margin-top: calc(24 * var(--u));
+  }
+  .fc__tabs button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: none;
+    font: inherit;
+    font-size: max(12px, 12.5 * var(--u));
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a5a39d;
+    cursor: pointer;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .fc__tabs button:hover {
+    color: #fff;
+  }
+  .fc__tabs button[aria-pressed="true"] {
+    border-bottom-color: currentColor;
+    color: #ededed;
+  }
+
+  .fc__rail {
+    --gap: max(16px, 26.5 * var(--u));
+    --card: calc((100% - 3 * var(--gap)) / 4);
+    position: relative;
+    margin-top: calc(46 * var(--u));
+  }
+  .fc__track {
+    position: relative;
+    display: flex;
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .fc__track::-webkit-scrollbar {
+    display: none;
+  }
+  .fc__track > li {
+    flex: 0 0 var(--card);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  /* a filter that leaves fewer than four sits in the middle */
+  .fc__track > li:nth-child(1 of :not([hidden])) {
+    margin-left: auto;
+  }
+  .fc__track > li:nth-last-child(1 of :not([hidden])) {
+    margin-right: auto;
+  }
+  .fc__track > li[hidden] {
+    display: none;
+  }
+  .fc__track.is-scrollable {
+    cursor: grab;
+  }
+  .fc__track.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+  .fc__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+  }
+  .fc__pic {
+    display: block;
+    width: 100%;
+    aspect-ratio: 277 / 286;
+    overflow: hidden;
+    background: #111;
+  }
+  .fc__pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .fc__card:hover .fc__pic img {
+    transform: scale(1.06);
+  }
+  .fc__card h3 {
+    margin-top: calc(20 * var(--u));
+    font-family: var(--font-poppins);
+    font-weight: 300;
+    font-size: max(18px, 22 * var(--u));
+    line-height: 1.35;
+    color: #e4e4e4;
+  }
+  .fc__card p {
+    margin-top: calc(7 * var(--u));
+    /* room between the longest description and the button */
+    margin-bottom: max(1.25rem, 40 * var(--u));
+    font-size: max(13px, 13.5 * var(--u));
+    line-height: 1.54;
+    text-wrap: balance;
+    color: #a5a39d;
+  }
+  .fc__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.3em;
+    min-height: max(44px, 44 * var(--u));
+    margin-top: auto;
+    padding: 0 2em;
+    border: 1px solid #555756;
+    border-radius: 999px;
+    font-size: max(11px, 12 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ededed;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+  }
+  .fc__more:hover,
+  .fc__more:focus-visible {
+    border-color: #ededed;
+    background: #ededed;
+    color: #17181a;
+  }
+
+  .fc__arrow {
+    position: absolute;
+    /* level with the middle of the photographs */
+    top: calc(var(--col) * 0.12);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 50%;
+    background: rgb(28 29 29 / 0.82);
+    color: #fff;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: opacity 0.3s, background-color 0.3s;
+  }
+  .fc__arrow:hover {
+    background: #333535;
+  }
+  .fc__arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* just outside the column, or as far out as the page margin allows */
+  .fc__arrow--prev {
+    left: calc(-1 * min(52px, var(--gutter) - 4px));
+  }
+  .fc__arrow--next {
+    right: calc(-1 * min(52px, var(--gutter) - 4px));
+  }
+  .fc__arrow svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+
+  @media (max-width: 960px) {
+    .fc__inner {
+      --u: 1px;
+      --col: calc(100vw - 2.5rem);
+      width: auto;
+      padding: 4rem 1.25rem;
+    }
+    .fc__rail {
+      --card: 46%;
+      margin-top: 2rem;
+    }
+    .fc__arrow {
+      top: calc(var(--col) * 0.24);
+    }
+    .fc__arrow--prev {
+      left: 6px;
+    }
+    .fc__arrow--next {
+      right: 6px;
+    }
+  }
+  @media (max-width: 640px) {
+    .fc h2 {
+      font-size: clamp(1.6rem, 8.2vw, 2.4rem);
+    }
+    .fc__tabs {
+      column-gap: clamp(1rem, 5vw, 1.4rem);
+    }
+    .fc__rail {
+      --card: 80%;
+    }
+    .fc__arrow {
+      top: calc(var(--col) * 0.41);
+    }
+  }
+</style>

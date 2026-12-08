@@ -1,7 +1,8 @@
 ---
-// "Unique solutions. Unique homes." — the heading, the brand film, then the four reasons as numbered rows, over the darkened
-// kitchen photograph. Sizes come from the 1065-tall design scaled to fit the screen and the site's content column (var(--u));
-// the film, as wide as the column, pushes the rows down by its own height (--shift). The rows sit on a frosted panel.
+// "Unique solutions. Unique homes." — the heading and the vertical reel player on the left, the four reasons as numbered
+// rows on the right, over the darkened kitchen photograph with a warm radial glow behind the player.
+// Sizes come from the 1165-wide design scaled to the site's content column and held to one screen tall (--u).
+// The reels are Instagram's own embeds, cropped to the 9:16 video; each loads only when its slide is on screen.
 // The round pictures are our own renders: tools/render_unique_thumbs.py.
 import { Image } from "astro:assets";
 import bg from "../../assets/home/unique-bg.jpg";
@@ -9,15 +10,24 @@ import profiles from "../../assets/home/unique-profiles.webp";
 import hinge from "../../assets/home/unique-hinge.webp";
 import coating from "../../assets/home/unique-coating.webp";
 import shades from "../../assets/home/unique-shades.webp";
-import poster from "../../assets/home/video-poster.jpg";
+import still1 from "../../assets/home/reels/DSBlThJgUNv.jpg";
+import still2 from "../../assets/home/reels/DDjpMhoP41B.jpg";
+import still3 from "../../assets/home/reels/DIWOtawy052.jpg";
+import still4 from "../../assets/home/reels/DCvv4SoxXrV.jpg";
 
-const video = { id: "4js3Kf5gRCk", title: "Shah Rukh Khan x Prominance | Windows for the World You Deserve" };
+// to add or swap a reel: its id from the Instagram link, the account, and a still in assets/home/reels
+const reels = [
+  { id: "DSBlThJgUNv", by: "ridhi.khosla.jalan", still: still1 },
+  { id: "DDjpMhoP41B", by: "prominance_uniframe", still: still2 },
+  { id: "DIWOtawy052", by: "houmeindia", still: still3 },
+  { id: "DCvv4SoxXrV", by: "sathishkumardsatz", still: still4 },
+];
 
 const rows = [
-  { n: "01", title: ["6063 T-6", "Virgin Aluminium"], pic: profiles, text: "Provides excellent strength and great corrosion resistance." },
-  { n: "02", title: ["1,00,000 Cycles Tested"], pic: hinge, text: "Hardware is tested up to 1 lakh cycles for smooth and reliable operations." },
-  { n: "03", title: ["25 Years of Warranty"], pic: coating, text: "Against surface corrosion with the help of our Super-Durable Powders for Coating." },
-  { n: "04", title: ["100+ Colours of Shades to", "Choose"], pic: shades, text: "Choose your colours according to your preferences with a wide range of colour choice." },
+  { n: "01", title: ["6063 T-6", "Virgin", "Aluminium"], pic: profiles, text: "Provides excellent strength and great corrosion resistance." },
+  { n: "02", title: ["1,00,000", "Cycles Tested"], pic: hinge, text: "Hardware is tested up to 1 lakh cycles for smooth and reliable operations." },
+  { n: "03", title: ["25 Years of", "Warranty"], pic: coating, text: "Against surface corrosion with the help of our Super-Durable Powders for Coating." },
+  { n: "04", title: ["100+ Colours", "of Shades to", "Choose"], pic: shades, text: "Choose your colours according to your preferences with a wide range of colour choice." },
 ];
 ---
 
@@ -25,57 +35,144 @@ const rows = [
   <Image src={bg} alt="" class="hu__bg" data-hm="uq-bg" widths={[900, 1600]} sizes="115vw" loading="lazy" />
   <div class="hu__shade" aria-hidden="true"></div>
 
-  <div class="hu__stage">
-    <div class="hu__glass" aria-hidden="true"></div>
-
-    <div class="hu__inner">
+  <div class="hu__inner">
+    <div class="hu__head">
       <p class="hu__eyebrow" data-hm="uq-fade">The difference</p>
       <h2 id="hu-title" class="hu__title" aria-label="Unique solutions. Unique homes.">
         {["Unique solutions.", "Unique homes."].map((line) => <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="uq-line">{line}</span></span>)}
       </h2>
-      <p class="hu__lead" data-hm="uq-fade">Premium aluminium window and door systems.<br />Strength, durability and sleek design for modern spaces.</p>
-
-      <!-- the film: a still with a play button; the YouTube player is only loaded once asked for -->
-      <div class="hu__video" data-hm="uq-video">
-        <a class="hu__play" href={`https://youtu.be/${video.id}`} target="_blank" rel="noopener" aria-label={`Play video: ${video.title}`} data-video={video.id} data-title={video.title}>
-          <Image src={poster} alt="" widths={[640, 1000, 1440, 1920]} sizes="(max-width: 860px) 92vw, (min-width: 1250px) 80vw, 1000px" quality={86} loading="lazy" />
-          <span class="hu__button" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
-          </span>
-        </a>
-      </div>
-
-      <ol class="hu__rows">
-        {
-          rows.map((r) => (
-            <li class="hu__row" data-hm="uq-row">
-              <span class="hu__num" aria-hidden="true">{r.n}</span>
-              <h3>{r.title[0]}{r.title[1] && <> <br />{r.title[1]}</>}</h3>
-              <Image src={r.pic} alt="" class="hu__pic" widths={[160, 320, 480]} sizes="(max-width: 860px) 72px, 9vw" loading="lazy" />
-              <p>{r.text}</p>
-            </li>
-          ))
-        }
-      </ol>
     </div>
+    <p class="hu__lead" data-hm="uq-fade">Premium aluminium window and door systems.<br /> Strength, durability and sleek design for modern spaces.</p>
+
+    <div class="hu__media" data-hm="uq-video" role="group" aria-roledescription="carousel" aria-label="Prominance on Instagram">
+      <div class="hu__player">
+        <div class="hu__track" data-reels>
+          {
+            reels.map((r, i) => (
+              <div class="hu__slide" data-reel={r.id} data-by={r.by} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${reels.length}`}>
+                <div class="hu__embed" />
+                <a class="hu__poster" href={`https://www.instagram.com/reel/${r.id}/`} target="_blank" rel="noopener" aria-label={`Play the reel by ${r.by}`}>
+                  <Image src={r.still} alt="" widths={[360, 455, 720]} sizes="(max-width: 860px) 340px, 30vw" quality={86} loading="lazy" />
+                  <span class="hu__button" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
+                  </span>
+                </a>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <div class="hu__dots">
+        {reels.map((r, i) => <button type="button" aria-label={`Reel ${i + 1}: ${r.by}`} aria-current={i === 0 ? "true" : "false"} />)}
+      </div>
+    </div>
+
+    <ol class="hu__rows">
+      {
+        rows.map((r) => (
+          <li class="hu__row" data-hm="uq-row">
+            <span class="hu__num" aria-hidden="true">{r.n}</span>
+            <h3>{r.title.map((part, i) => <>{i > 0 && <> <br /></>}{part}</>)}</h3>
+            <Image src={r.pic} alt="" class="hu__pic" widths={[160, 320, 480]} sizes="(max-width: 860px) 72px, 9vw" loading="lazy" />
+            <p>{r.text}</p>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLAnchorElement>("a[data-video]").forEach((link) =>
-    link.addEventListener("click", (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let "open in a new tab" work
-      e.preventDefault();
+  const track = document.querySelector<HTMLElement>("[data-reels]");
+  if (track) {
+    const media = track.closest<HTMLElement>(".hu__media")!;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>(".hu__slide"));
+    const dots = Array.from(media.querySelectorAll<HTMLButtonElement>(".hu__dots button"));
+    let active = 0;
+    let onScreen = false;
+
+    // the embed is laid out at a fixed 300px width and scaled to the player, so the crop holds at every size
+    new ResizeObserver(() => track.style.setProperty("--k", String(track.clientWidth / 300))).observe(track);
+
+    const mount = (slide: HTMLElement) => {
+      const box = slide.querySelector<HTMLElement>(".hu__embed")!;
+      if (box.firstChild) return;
       const frame = document.createElement("iframe");
-      frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0&playsinline=1`;
-      frame.title = link.dataset.title ?? "Video";
+      frame.src = `https://www.instagram.com/reel/${slide.dataset.reel}/embed/`;
+      frame.title = `Instagram reel by ${slide.dataset.by}`;
       frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       frame.allowFullscreen = true;
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      link.replaceWith(frame);
-      frame.focus();
-    })
-  );
+      frame.setAttribute("scrolling", "no");
+      // once Instagram has drawn its player, clicks pass through the still to its play button underneath
+      frame.addEventListener("load", () => setTimeout(() => frame.isConnected && slide.classList.add("is-live"), 900));
+      box.append(frame);
+    };
+    const unmount = (slide: HTMLElement) => {
+      slide.querySelector(".hu__embed")!.replaceChildren();
+      slide.classList.remove("is-live", "is-playing");
+    };
+    // only the slide in view holds a player, so moving on (or scrolling away) also stops the sound
+    const sync = () => slides.forEach((slide, i) => (onScreen && i === active ? mount(slide) : unmount(slide)));
+
+    new IntersectionObserver(
+      ([entry]) => {
+        const next = entry.intersectionRatio >= 0.35 ? true : entry.isIntersecting ? onScreen : false;
+        if (next === onScreen) return;
+        onScreen = next;
+        sync();
+      },
+      { threshold: [0, 0.35] }
+    ).observe(track);
+
+    // a click inside the embed cannot be heard from here, but focus moving into it can: take the still away then
+    addEventListener("blur", () =>
+      setTimeout(() => document.activeElement?.closest(".hu__slide.is-live")?.classList.add("is-playing"))
+    );
+
+    // before the player is ready, a click on the still loads it instead of leaving the page
+    slides.forEach((slide) =>
+      slide.querySelector("a")!.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        // keyboard: the still stays an ordinary link once the player is up
+        if (slide.classList.contains("is-live")) return;
+        e.preventDefault();
+        onScreen = true;
+        mount(slide);
+      })
+    );
+
+    let settle = 0;
+    track.addEventListener(
+      "scroll",
+      () => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        dots.forEach((dot, n) => dot.setAttribute("aria-current", String(n === i)));
+        clearTimeout(settle);
+        settle = window.setTimeout(() => {
+          if (i === active) return;
+          active = i;
+          sync();
+        }, 160);
+      },
+      { passive: true }
+    );
+
+    const go = (i: number) => {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      track.scrollTo({ left: i * track.clientWidth, behavior: calm ? "auto" : "smooth" });
+    };
+    dots.forEach((dot, i) => {
+      dot.addEventListener("click", () => go(i));
+      dot.addEventListener("keydown", (e) => {
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = (i + step + dots.length) % dots.length;
+        dots[next].focus();
+        go(next);
+      });
+    });
+  }
 </script>
 
 <style is:global>
@@ -93,63 +190,54 @@ const rows = [
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 45% 50%;
   }
+  /* a warm radial glow around the heading and player, falling away to near black */
   .hu__shade {
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
-      linear-gradient(90deg, rgb(9 8 8 / 0.35), transparent 55%),
-      rgb(10 9 9 / 0.76);
-  }
-  /* full-width band: the design scaled to the column, made taller by the film */
-  .hu__stage {
-    --col: min(100cqw - 2 * var(--gutter), var(--content-max));
-    --u: min(var(--col) / 1180, 100svh / 1065);
-    --film: calc(var(--col) * 958 / 1920); /* the poster's shape */
-    --shift: calc(var(--film) + 53 * var(--u)); /* how far the film moves the rows down */
-    position: relative;
-    height: calc(1065 * var(--u) + var(--shift));
-  }
-  /* the frosted lower part: runs from above the first row to the bottom of the section, edge to edge */
-  .hu__glass {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(367 * var(--u) + var(--shift));
-    bottom: 0;
-    background: linear-gradient(180deg, rgb(16 12 10 / 0.38) 0, rgb(9 8 8 / 0.55) 45%, rgb(6 6 7 / 0.78) 100%);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+      radial-gradient(60% 55% at 22% 38%, rgb(18 12 8 / 0.3) 0, rgb(12 9 8 / 0.58) 50%, rgb(9 8 8 / 0.8) 100%),
+      linear-gradient(90deg, transparent 38%, rgb(8 8 9 / 0.34) 70%),
+      linear-gradient(180deg, rgb(8 8 9 / 0.45), transparent 22%, transparent 62%, rgb(7 7 8 / 0.7)),
+      rgb(10 9 9 / 0.12);
   }
   .hu__inner {
-    position: relative;
-    width: min(100% - 2 * var(--gutter), var(--content-max));
-    height: 100%;
+    --col: min(100cqw - 2 * var(--gutter), var(--content-max));
+    --u: min(var(--col) / 1165, 100svh / 1190);
+    display: grid;
+    grid-template-columns: calc(437 * var(--u)) minmax(0, 1fr);
+    grid-template-areas:
+      "head lead"
+      "media rows";
+    column-gap: calc(75 * var(--u));
+    align-content: center;
+    width: var(--col);
+    min-height: 100svh;
     margin-inline: auto;
+    padding: calc(88 * var(--u)) 0 calc(60 * var(--u));
+  }
+  /* the headline is wider than the player's column and runs into the gap */
+  .hu__head {
+    grid-area: head;
+    width: max-content;
   }
   .hu__eyebrow {
-    position: absolute;
-    left: 0;
-    top: calc(134 * var(--u));
-    font-size: max(11px, 15 * var(--u));
-    line-height: 1.6;
-    font-weight: 600;
+    font-size: max(11px, 12 * var(--u));
+    line-height: 1.4;
+    font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgb(255 255 255 / 0.8);
+    color: rgb(255 255 255 / 0.62);
   }
   .hu__title {
-    position: absolute;
-    left: 0;
-    top: calc(170 * var(--u));
+    margin-top: calc(10 * var(--u));
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 300; /* the design's headline is a light Poppins */
-    font-size: calc(76 * var(--u));
-    line-height: calc(74 * var(--u));
-    letter-spacing: -0.03em;
+    font-size: calc(63 * var(--u));
+    line-height: 1.04;
+    letter-spacing: -0.048em;
     text-transform: uppercase;
   }
   /* each line carries its own slice of the grey gradient (so lines can animate independently) */
@@ -162,66 +250,96 @@ const rows = [
   .hu__title .ln:nth-child(1) .ln__t { background-image: linear-gradient(100deg, #c9c9c9, #e4e4e4 55%, #d6d6d6); }
   .hu__title .ln:nth-child(2) .ln__t { background-image: linear-gradient(100deg, #a9a9a9, #dcdcdc 45%, #d0d0d0); }
   .hu__lead {
-    position: absolute;
-    left: calc(50% + 124 * var(--u));
-    top: calc(172 * var(--u));
-    width: calc(465 * var(--u));
-    min-width: 270px;
-    font-weight: 400;
-    font-size: max(15px, 28 * var(--u));
-    line-height: 1.47;
-    color: rgb(255 255 255 / 0.8);
+    grid-area: lead;
+    align-self: end;
+    padding-left: calc(47 * var(--u));
+    margin-bottom: calc(4 * var(--u));
+    font-size: max(15px, 24 * var(--u));
+    line-height: 1.42;
+    color: #a5a39d;
   }
 
-  .hu__video {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(380 * var(--u));
-    height: var(--film);
-    overflow: hidden;
-    border-radius: calc(6 * var(--u));
+  .hu__media {
+    grid-area: media;
+    min-width: 0;
+    margin-top: calc(72 * var(--u));
+  }
+  .hu__player {
+    padding: max(2px, 3 * var(--u));
+    border-radius: calc(9 * var(--u));
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.2) 45%, rgb(255 255 255 / 0.55));
+  }
+  .hu__track {
+    --k: 1;
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    aspect-ratio: 9 / 16;
+    border-radius: calc(7 * var(--u));
     background: #000;
   }
-  .hu__video iframe {
-    display: block;
-    width: 100%;
+  .hu__track::-webkit-scrollbar {
+    display: none;
+  }
+  .hu__slide {
+    position: relative;
+    flex: 0 0 100%;
     height: 100%;
+    overflow: hidden;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .hu__embed {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 300px;
+    height: 533.33px;
+    transform: scale(var(--k));
+    transform-origin: 0 0;
+  }
+  /* Instagram draws a 54px header, then a 4:5 stage with the 9:16 video centred in it: crop to the video */
+  .hu__embed iframe {
+    position: absolute;
+    top: -54px;
+    left: -63.33px;
+    width: 426.67px;
+    max-width: none;
+    height: 820px;
     border: 0;
   }
-  .hu__play {
+  .hu__poster {
     position: absolute;
     inset: 0;
     display: block;
+    transition: opacity 0.35s, visibility 0.35s;
   }
-  .hu__play img {
+  .hu__poster img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  /* the still is held back a little until it is pointed at */
-  .hu__play::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgb(8 8 10 / 0.28);
-    transition: background-color 0.4s;
+  .hu__slide.is-live .hu__poster {
+    pointer-events: none;
   }
-  .hu__play:hover::after,
-  .hu__play:focus-visible::after {
-    background: rgb(8 8 10 / 0.1);
+  .hu__slide.is-playing .hu__poster {
+    visibility: hidden;
+    opacity: 0;
   }
   .hu__button {
     position: absolute;
     top: 50%;
     left: 50%;
-    z-index: 1;
     display: grid;
     place-items: center;
-    width: clamp(3.5rem, 6vw, 5.5rem);
+    width: max(56px, 77 * var(--u));
     aspect-ratio: 1;
     border-radius: 22%;
-    background: rgb(70 74 80 / 0.82);
+    background: rgb(90 92 96 / 0.62);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     transform: translate(-50%, -50%);
     transition: background-color 0.3s, transform 0.3s;
   }
@@ -229,70 +347,90 @@ const rows = [
     width: 46%;
     fill: #fff;
   }
-  .hu__play:hover .hu__button,
-  .hu__play:focus-visible .hu__button {
+  .hu__slide:hover .hu__button,
+  .hu__poster:focus-visible .hu__button {
     background: #0661a4;
     transform: translate(-50%, -50%) scale(1.06);
   }
+  .hu__dots {
+    display: flex;
+    justify-content: center;
+    margin-top: calc(24 * var(--u));
+  }
+  /* a small dot inside a comfortable target */
+  .hu__dots button {
+    display: grid;
+    place-items: center;
+    width: max(24px, 27 * var(--u));
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .hu__dots button::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.34);
+    transition: background-color 0.3s;
+  }
+  .hu__dots button[aria-current="true"]::before {
+    background: #fff;
+  }
 
+  /* the four rows share the player's height */
   .hu__rows {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: calc(417 * var(--u) + var(--shift));
-    margin: 0;
+    grid-area: rows;
+    display: grid;
+    grid-auto-rows: 1fr;
+    margin: calc(72 * var(--u)) 0 0;
+    /* the dots sit under the player only */
+    margin-bottom: calc(24px + 24 * var(--u));
     padding: 0;
     list-style: none;
   }
   .hu__row {
-    position: relative;
-    height: calc(139 * var(--u));
+    display: grid;
+    /* the pictures stand two fifths of the way across, as in the design */
+    grid-template-columns: calc(47 * var(--u)) calc(41% - 47 * var(--u)) calc(121 * var(--u)) minmax(0, 1fr);
+    align-items: center;
   }
   .hu__row + .hu__row {
-    border-top: 1px solid rgb(255 255 255 / 0.11);
+    border-top: 1px solid rgb(255 255 255 / 0.2);
   }
   .hu__num {
-    position: absolute;
-    left: 0;
-    top: calc(28 * var(--u));
-    font-size: max(11px, 15 * var(--u));
-    line-height: calc(20 * var(--u));
-    color: rgb(255 255 255 / 0.62);
+    align-self: start;
+    margin-top: calc(28 * var(--u));
+    font-size: max(11px, 13 * var(--u));
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.5);
   }
   .hu__row h3 {
-    position: absolute;
-    left: calc(97 * var(--u));
-    top: calc(23 * var(--u));
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 300;
-    font-size: calc(38 * var(--u));
-    line-height: calc(46 * var(--u));
+    font-size: calc(30 * var(--u));
+    line-height: 1.27;
     letter-spacing: -0.02em;
-    color: rgb(255 255 255 / 0.78);
+    color: rgb(217 217 217 / 0.82);
   }
   .hu__pic {
-    position: absolute;
-    left: calc(50% - 6 * var(--u));
-    top: calc(12 * var(--u));
-    width: calc(112 * var(--u));
-    height: calc(112 * var(--u));
+    width: calc(121 * var(--u));
+    height: calc(121 * var(--u));
     border-radius: 50%;
     object-fit: cover;
   }
   .hu__row p {
-    position: absolute;
-    left: calc(50% + 132 * var(--u));
-    right: 0;
-    top: calc(34 * var(--u));
-    max-width: max(300px, 540 * var(--u));
-    font-weight: 400;
-    font-size: max(14px, 21 * var(--u));
-    line-height: 1.55;
-    color: rgb(255 255 255 / 0.76);
+    max-width: calc(320 * var(--u));
+    padding-left: calc(30 * var(--u));
+    font-size: max(13px, 17 * var(--u));
+    line-height: 1.47;
+    color: #a5a39d;
   }
 
-  /* phone: a plain stack instead of the scaled stage */
+  /* phone: a plain stack */
   @media (max-width: 860px) {
     .hu {
       container-type: normal;
@@ -300,70 +438,55 @@ const rows = [
     .hu__shade {
       background: rgb(9 8 8 / 0.82);
     }
-    .hu__stage {
-      height: auto;
-      padding: 5rem 1.25rem 3rem;
-    }
-    .hu__glass {
-      display: none;
-    }
     .hu__inner {
+      --u: 1px;
+      display: block;
       width: auto;
-      height: auto;
+      min-height: 0;
+      padding: 4.5rem 1.25rem 3rem;
     }
-    .hu__eyebrow,
-    .hu__title,
-    .hu__lead,
-    .hu__rows {
-      position: static;
+    .hu__head {
       width: auto;
-      min-width: 0;
     }
     .hu__eyebrow {
-      margin-bottom: 0.9rem;
       font-size: 0.7rem;
     }
     .hu__title {
+      margin-top: 0.8rem;
       white-space: normal;
       font-size: clamp(1.9rem, 9.4vw, 3.2rem);
-      line-height: 1.06;
+      line-height: 1.04;
     }
     .hu__lead {
-      margin-top: 1.1rem;
-      font-size: 1.05rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      font-size: 1.02rem;
     }
-    .hu__video {
-      position: relative;
-      top: auto;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      margin-top: 1.75rem;
-      border-radius: 6px;
+    .hu__lead br {
+      display: none;
+    }
+    .hu__media {
+      max-width: 340px;
+      margin: 1.75rem auto 0;
     }
     .hu__rows {
-      margin-top: 2.25rem;
+      display: block;
+      margin: 1.75rem 0 0;
     }
     .hu__row {
-      display: grid;
-      grid-template-columns: 4.5rem 1fr;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
       grid-template-areas:
         "num num"
         "pic title"
         "pic text";
       grid-template-rows: auto auto 1fr;
       column-gap: 1rem;
-      height: auto;
+      align-items: start;
       padding: 1.25rem 0 1.4rem;
-    }
-    .hu__num,
-    .hu__row h3,
-    .hu__pic,
-    .hu__row p {
-      position: static;
     }
     .hu__num {
       grid-area: num;
-      margin-bottom: 0.6rem;
+      margin: 0 0 0.6rem;
       font-size: 0.72rem;
       line-height: 1;
     }
@@ -371,7 +494,7 @@ const rows = [
       grid-area: title;
       white-space: normal;
       font-size: 1.3rem;
-      line-height: 1.3;
+      line-height: 1.28;
     }
     .hu__row h3 br {
       display: none;
@@ -385,6 +508,7 @@ const rows = [
       grid-area: text;
       max-width: none;
       margin-top: 0.4rem;
+      padding: 0;
       font-size: 0.95rem;
     }
   }

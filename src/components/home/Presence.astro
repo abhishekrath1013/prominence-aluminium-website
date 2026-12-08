@@ -1,6 +1,8 @@
 ---
 // "Nationwide presence", just above the contact form: the copy and figures beside the India map, with three notes on it.
 // The design is an 800-wide stage (--u), also held to the screen's height so the whole map can be seen at once.
+// The map (dotted state lines) is the vector artwork out of the design file. It stands against the right-hand margin, so
+// on a wide screen the spare room falls between it and the copy.
 // The note positions are percentages of the map, so they stay on the same spot at every size; phones list them under it.
 import map from "../../assets/home/presence-map.svg?url";
 
@@ -51,7 +53,7 @@ const notes = [
     </div>
 
     <div class="np__map">
-      <img src={map} alt="Map of India showing Prominance's seven warehouses and the towns and cities it serves" width="4252" height="4747" loading="lazy" decoding="async" data-hm="np-map" />
+      <img src={map} alt="Map of India showing Prominance's seven warehouses and the towns and cities it serves" width="762" height="851" loading="lazy" decoding="async" data-hm="np-map" />
       <ul>
         {
           notes.map((note) => (
@@ -80,8 +82,9 @@ const notes = [
     --col: min(100vw - 2 * var(--gutter), var(--content-max));
     --u: min(var(--col) / 800, 100svh / 640);
     display: grid;
-    grid-template-columns: calc(244 * var(--u)) minmax(0, 1fr);
-    column-gap: calc(16 * var(--u));
+    /* the copy's column is as wide as the figures, with clear space before the map */
+    grid-template-columns: calc(268 * var(--u)) minmax(0, 1fr);
+    column-gap: calc(14 * var(--u));
     align-items: center;
     width: var(--col);
     margin: 0 auto;
@@ -100,19 +103,20 @@ const notes = [
     color: var(--color-champagne);
   }
   .np h2 {
-    margin-top: calc(13 * var(--u));
+    margin-top: calc(7.5 * var(--u));
+    white-space: nowrap;
     font-family: var(--font-sans);
     font-weight: 300;
-    font-size: calc(33 * var(--u));
-    line-height: 1.18;
+    font-size: calc(34 * var(--u));
+    line-height: 1.064;
     letter-spacing: -0.025em;
     color: #f1f1f1;
   }
   .np__lead {
-    margin-top: calc(20 * var(--u));
-    max-width: calc(205 * var(--u));
-    font-size: max(14px, calc(10.4 * var(--u)));
-    line-height: 1.68;
+    margin-top: calc(13 * var(--u));
+    max-width: calc(210 * var(--u));
+    font-size: max(14px, calc(10.2 * var(--u)));
+    line-height: 1.714;
     color: #a9a9ac;
   }
   .np__btn {
@@ -120,9 +124,9 @@ const notes = [
     align-items: center;
     justify-content: center;
     gap: 0.5em;
-    width: calc(184 * var(--u));
-    height: max(44px, calc(36 * var(--u)));
-    margin-top: calc(15 * var(--u));
+    width: calc(191 * var(--u));
+    height: max(44px, calc(37.6 * var(--u)));
+    margin-top: calc(14.5 * var(--u));
     background: var(--color-brand-blue);
     font-size: max(12px, calc(8.6 * var(--u)));
     font-weight: 600;
@@ -134,7 +138,8 @@ const notes = [
     background: #0b82bd;
   }
   .np__figures {
-    margin-top: calc(36 * var(--u));
+    width: calc(268 * var(--u));
+    margin-top: calc(46 * var(--u));
   }
   .np__figures dl {
     display: grid;
@@ -142,9 +147,20 @@ const notes = [
     column-gap: calc(8 * var(--u));
   }
   .np__figures dl + dl {
-    margin-top: calc(24 * var(--u));
-    padding-top: calc(24 * var(--u));
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    position: relative;
+    margin-top: calc(34 * var(--u));
+    padding-top: calc(25 * var(--u));
+  }
+  /* the divider fades out towards the map */
+  .np__figures dl + dl::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(318 * var(--u));
+    max-width: calc(100vw - 2.5rem);
+    height: 1px;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.14) 55%, transparent);
   }
   /* the number is read after its label but sits above it */
   .np__figures dl > div {
@@ -154,7 +170,7 @@ const notes = [
   }
   .np__figures dd {
     font-weight: 200;
-    font-size: calc(27 * var(--u));
+    font-size: calc(29 * var(--u));
     line-height: 1.2;
     letter-spacing: -0.02em;
     color: #f1f1f1;
@@ -169,15 +185,17 @@ const notes = [
   .np__map {
     position: relative;
     container-type: inline-size;
-    justify-self: center;
+    justify-self: end;
+    /* the right-hand note reaches just past the map: keep that on the margin */
+    margin-right: 1.9%;
     /* as wide as the design, but never taller than the screen */
-    width: min(100%, 586 * var(--u), (100svh - 4rem) * 0.8957);
+    width: min(98.1%, 552 * var(--u), (100svh - 4rem) * 0.896);
   }
   .np__map > img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 4252.2 / 4747.04;
+    aspect-ratio: 762.3 / 850.8;
   }
   .np__note {
     position: absolute;
@@ -189,19 +207,19 @@ const notes = [
     background: rgba(27, 49, 53, 0.94);
   }
   .np__note--home {
-    left: 54.3%;
-    top: 15.6%;
-    width: 25%;
+    left: 54.7%;
+    top: 12.3%;
+    width: 26.1%;
   }
   .np__note--build {
-    left: 72%;
-    top: 57.9%;
-    width: 28%;
+    left: 72.4%;
+    top: 58.7%;
+    width: 29.5%;
   }
   .np__note--fab {
-    left: 55%;
-    top: 74.6%;
-    width: 26%;
+    left: 54%;
+    top: 77.1%;
+    width: 25.5%;
   }
   .np__note svg {
     flex: none;
@@ -225,6 +243,13 @@ const notes = [
     color: #b4c2c4;
   }
 
+  /* beside the map each label keeps to one line */
+  @media (min-width: 961px) {
+    .np__figures dt {
+      white-space: nowrap;
+    }
+  }
+
   /* tablet and phone: fixed sizes, the map under the copy */
   @media (max-width: 960px) {
     .np__inner {
@@ -241,9 +266,12 @@ const notes = [
       width: min(100%, 17rem);
     }
     .np__figures {
+      width: auto;
       max-width: 26rem;
     }
     .np__map {
+      justify-self: center;
+      margin-right: 0;
       width: min(100%, 40rem);
     }
   }
