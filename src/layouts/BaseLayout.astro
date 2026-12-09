@@ -1,6 +1,7 @@
 ---
 import { Font, Image } from "astro:assets";
 import InnerNav from "../components/InnerNav.astro";
+import TopBar from "../components/home/TopBar.astro";
 import Footer from "../components/Footer.astro";
 import ExpoPopup from "../components/ExpoPopup.astro";
 import { images } from "../assets/images";
@@ -76,6 +77,7 @@ const fullTitle = title.includes("PROMINANCE") ? title : `${title} | PROMINANCE`
         </div>
       )
     }
+    {nav !== "none" && <TopBar />}
     {nav !== "none" && <InnerNav />}
     <main>
       <slot />

@@ -1,7 +1,7 @@
 ---
-// The black contact bar above the homepage hero: email on the left, the two phone numbers on the right, spanning the same
-// column as the navigation under it. Its height is --topbar (global.css); the hero is that much shorter, so the two
-// together fill one screen. Phones keep the two numbers only.
+// The contact strip above the header, laid out as on the uPVC site: a blue-to-green band the full width of the page, the email
+// on the left and the two phone numbers on the right. It is part of the page, so it scrolls away. Its height is --topbar
+// (global.css); the home hero is that much shorter, so the two together fill one screen. Phones keep the two numbers only.
 import { company } from "../../data/company";
 
 const mail = "M3 6h18v12H3zM3 7l9 6.5L21 7";
@@ -15,11 +15,11 @@ const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-
     </a>
     <div class="tb__calls">
       <a href={company.mobileHref}>
-        <span>For enquiries call:</span>
+        <span>For Enquiries call :</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={phone}></path></svg><b>{company.mobileDisplay}</b>
       </a>
       <a href={company.phoneHref}>
-        <span>Toll free</span>
+        <span>Toll Free</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={phone}></path></svg><b>{company.phoneDisplay}</b>
       </a>
     </div>
@@ -29,11 +29,11 @@ const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-
 <style is:global>
   .tb {
     position: relative;
-    z-index: 6;
+    z-index: 151;
     height: var(--topbar);
-    background: #000;
+    background: linear-gradient(90deg, #09709a, #248f47);
     color: #fff;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     line-height: 1;
     white-space: nowrap;
   }
@@ -41,14 +41,13 @@ const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    width: min(100% - 2 * var(--gutter), var(--content-max));
+    gap: 0.75rem;
     height: 100%;
-    margin: 0 auto;
+    padding-inline: clamp(0.75rem, 2vw, 1.625rem);
   }
   .tb__calls {
     display: flex;
-    gap: 1.75rem;
+    gap: 1.5rem;
   }
   .tb a {
     display: flex;
@@ -58,26 +57,23 @@ const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-
     transition: color 0.25s ease;
   }
   .tb a:hover {
-    color: #5db34f;
+    opacity: 0.78;
   }
   .tb svg {
     flex: none;
-    width: 0.95rem;
-    height: 0.95rem;
+    width: 1.05rem;
+    height: 1.05rem;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.6;
     stroke-linejoin: round;
   }
-  .tb__mail,
   .tb span {
-    color: #b9b9bc;
-  }
-  .tb span {
+    opacity: 0.88;
     margin-right: 0.25rem;
   }
   .tb b {
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.02em;
   }
   @media (max-width: 900px) {

@@ -12,9 +12,11 @@ import HomeNav from "./HomeNav.astro";
   <Image src={bg} alt="" class="hh__bg" data-hm="hero-bg" widths={[1200, 1800, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
   <div class="hh__shade" aria-hidden="true"></div>
 
+  <!-- full width, outside the content column, as on the uPVC site -->
+  <HomeNav />
+
   <div class="hh__stage">
     <Image src={srk} alt="" class="hh__srk" data-hm="hero-srk" widths={[565, 1130, 1700]} sizes="(max-width: 800px) 60vw, (min-width: 1250px) 40vw, 520px" loading="eager" />
-    <HomeNav />
     <div class="hh__copy">
       <h1 id="hh-title" aria-label="Exquisite by design. Enduring by nature.">
         <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__l">Exquisite</span></span></span>
