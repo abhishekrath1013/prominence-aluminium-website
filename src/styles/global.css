@@ -390,6 +390,14 @@ html.lenis body {
     position: sticky;
     top: 0;
   }
+  /* the hero with the expo strip under it is taller than the screen: it docks with its bottom edge on the screen's bottom edge
+     (the strip is 1282 : 143), so the strip stays in view while the next section slides over both */
+  .uf-stack > .uf-first {
+    top: calc(var(--topbar) - 100vw * 143 / 1282);
+  }
+  .uf-stack > .uf-dwell {
+    height: calc(100vw * 143 / 1282);
+  }
 }
 
 /* Homepage reveals (src/animations/home.ts): these start hidden and home.ts brings them in. The class is added as soon

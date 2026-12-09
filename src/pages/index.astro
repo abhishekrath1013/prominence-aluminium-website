@@ -5,6 +5,7 @@
 //   → take the window apart (pinned exploded view) → inside the frame (existing) → built like a vault → nationwide presence → contact (CTA) → footer (BaseLayout)
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/home/Hero.astro";
+import ExpoStrip from "../components/home/ExpoStrip.astro";
 import Unique from "../components/home/Unique.astro";
 import PromiseBand from "../components/home/Promise.astro";
 import Vault from "../components/home/Vault.astro";
@@ -31,8 +32,14 @@ import StudioInvite from "../components/StudioInvite.astro";
   <!-- Stacked scroll ("z-index scroll") only here: the hero stays docked while "Unique solutions" slides over it.
        Everything else scrolls normally (smooth scrolling comes from Lenis in site.ts). -->
   <TopBar />
+  <!-- The hero and the expo strip under it are the first panel; the stacked slide-over starts with the next section. -->
   <div class="uf-stack">
-    <Hero />
+    <div class="uf-panel uf-first" data-panel style="z-index:1">
+      <Hero />
+      <ExpoStrip />
+    </div>
+    <!-- a short hold, so the strip rests in view before the next section slides over -->
+    <div class="uf-dwell" aria-hidden="true"></div>
     <Unique />
   </div>
   <Collection />
