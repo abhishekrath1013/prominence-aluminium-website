@@ -1,6 +1,6 @@
 ---
-// The contact strip above the header, laid out as on the uPVC site: a blue-to-green band the full width of the page, the email
-// on the left and the two phone numbers on the right. It is part of the page, so it scrolls away. Its height is --topbar
+// The black contact bar above the header: the email on the left and the two phone numbers on the right, across the full width of
+// the page with the placement and height of the uPVC site's strip. It is part of the page, so it scrolls away. Its height is --topbar
 // (global.css); the home hero is that much shorter, so the two together fill one screen. Phones keep the two numbers only.
 import { company } from "../../data/company";
 
@@ -15,11 +15,11 @@ const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-
     </a>
     <div class="tb__calls">
       <a href={company.mobileHref}>
-        <span>For Enquiries call :</span>
+        <span>For enquiries call:</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={phone}></path></svg><b>{company.mobileDisplay}</b>
       </a>
       <a href={company.phoneHref}>
-        <span>Toll Free</span>
+        <span>Toll free</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={phone}></path></svg><b>{company.phoneDisplay}</b>
       </a>
     </div>
@@ -31,7 +31,7 @@ const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-
     position: relative;
     z-index: 151;
     height: var(--topbar);
-    background: linear-gradient(90deg, #09709a, #248f47);
+    background: #000;
     color: #fff;
     font-size: 0.8rem;
     line-height: 1;
@@ -57,7 +57,7 @@ const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-
     transition: color 0.25s ease;
   }
   .tb a:hover {
-    opacity: 0.78;
+    color: #5db34f;
   }
   .tb svg {
     flex: none;
@@ -68,12 +68,15 @@ const phone = "M7 3.5 9.8 8 8 9.8a12 12 0 0 0 6.2 6.2L16 14.2l4.5 2.8-1 3c-.3.8-
     stroke-width: 1.6;
     stroke-linejoin: round;
   }
+  .tb__mail,
   .tb span {
-    opacity: 0.88;
+    color: #b9b9bc;
+  }
+  .tb span {
     margin-right: 0.25rem;
   }
   .tb b {
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.02em;
   }
   @media (max-width: 900px) {
