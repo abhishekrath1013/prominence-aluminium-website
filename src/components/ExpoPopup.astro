@@ -44,7 +44,7 @@ const endsAt = EXPO_ENDS;
 
 <script>
   const card = document.querySelector<HTMLElement>("[data-zx]");
-  const live = card && Date.now() < Number(card.dataset.ends) && !/\/contact-us(\/|$)/.test(location.pathname);
+  const live = card && Date.now() < Number(card.dataset.ends) && !/\/contact-us(\/|\.html|$)/.test(location.pathname);
   if (card && live) {
     const hide = () => {
       card.classList.remove("is-in");

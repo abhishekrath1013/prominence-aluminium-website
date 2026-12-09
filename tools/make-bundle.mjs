@@ -24,6 +24,15 @@ const walk = (dir) =>
 const files = walk(out);
 const rel = (f) => path.relative(out, f).split(path.sep).join("/");
 
+// ---------- page names ----------
+// Every page is a file named after the page ("about-us.html", "insights/aluminium-durability.html"), not a folder with an "index.html"
+// inside. Only the home page keeps "index.html": hosts open that name by default.
+const pageName = (r) => (r === "index.html" ? r : r.replace(/\/index\.html$/, ".html"));
+const pageDirs = new Set(files.filter((f) => f.endsWith("/index.html") || rel(f).endsWith("/index.html")).map((f) => rel(f).replace(/\/index\.html$/, "")));
+pageDirs.delete("index.html");
+// "/about-us/" -> "about-us.html", "/" -> "index.html"
+const pageHref = (p) => (p === "/" ? "index.html" : p.slice(1, -1) + ".html");
+
 // ---------- addresses ----------
 /** "/x/y" seen from a page (or file) that sits `depth` folders below the root */
 function relUrl(u, depth) {
@@ -31,7 +40,7 @@ function relUrl(u, depth) {
   const m = u.match(/^([^?#]*)(.*)$/);
   let p = m[1];
   const tail = m[2];
-  if (p.endsWith("/")) p += "index.html"; // a folder link must name the page, or a double-clicked file opens a folder listing
+  if (p.endsWith("/")) p = "/" + pageHref(p); // a link to a page names the page file, which also works from a double-clicked folder
   const prefix = depth ? "../".repeat(depth) : "./";
   return prefix + p.slice(1) + tail;
 }
@@ -81,13 +90,18 @@ const fixAttrs = (html, depth) =>
     return /^\/[^/\s]/.test(val) || val === "/" ? `${name}"${relUrl(val, depth)}"` : all;
   });
 
+// "https://domain/about-us/" (canonical and share addresses, the sitemap) -> "https://domain/about-us.html"
+const absolutePages = (text) =>
+  text.replace(/(https?:\/\/[^\/"'<\s]+)(\/[a-z0-9\/-]*\/)(?=["'<\s])/g, (a, host, p) => (pageDirs.has(p.slice(1, -1)) ? `${host}/${pageHref(p)}` : a));
+
 const tmp = fs.mkdtempSync(path.join(path.dirname(out), ".bundle-tmp-"));
 const bundles = new Map(); // hash -> file name
 let n3d = 0;
 const pages = files.filter((f) => f.endsWith(".html") && rel(f) !== "404.html");
 
 for (const f of pages) {
-  const depth = rel(f).split("/").length - 1;
+  const newRel = pageName(rel(f));
+  const depth = newRel.split("/").length - 1;
   const prefix = depth ? "../".repeat(depth) : "./";
   let html = fs.readFileSync(f, "utf8");
 
@@ -162,7 +176,9 @@ for (const f of pages) {
   const texture = `#131316 url(${prefix}media/pattern-dark.jpg) 50% 0 / 100% auto repeat-y`;
   html = html.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (a, o, css, c) => o + css.replaceAll("var(--pg-texture)", texture) + c);
   html = html.replace(/--hx-grain:url\(\/_astro\//g, "--hx-grain:url(");
+  html = html.replaceAll("/_astro/index.", "/_astro/home."); // the home page's style sheet
   html = fixAttrs(html, depth);
+  html = absolutePages(html);
   html = html.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (a, o, css, c) => o + cssUrls(css, depth) + c);
   html = html.replace(/style="([^"]*)"/g, (a, s) => `style="${cssUrls(s, depth)}"`);
 
@@ -173,8 +189,25 @@ for (const f of pages) {
     n3d++;
   }
   html = html.replace(/<head([^>]*)>/, (m) => m + head);
-  fs.writeFileSync(f, html);
+  const dest = path.join(out, ...newRel.split("/"));
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(dest, html);
+  if (dest !== f) fs.rmSync(f);
 }
+// folders that held only an index.html are empty now
+for (const d of [...pageDirs].sort((a, b) => b.length - a.length)) {
+  const dir = path.join(out, ...d.split("/"));
+  if (fs.existsSync(dir) && fs.readdirSync(dir).length === 0) fs.rmSync(dir, { recursive: true });
+}
+// the style sheet of the home page: "index.xxxx.css" -> "home.xxxx.css"
+for (const f of fs.readdirSync(path.join(out, "_astro"))) if (/^index\..*\.css$/.test(f)) fs.renameSync(path.join(out, "_astro", f), path.join(out, "_astro", f.replace(/^index\./, "home.")));
+
+// the sitemap lists the real addresses
+const sm = path.join(out, "sitemap-0.xml");
+if (fs.existsSync(sm)) fs.writeFileSync(sm, absolutePages(fs.readFileSync(sm, "utf8")));
+// the "page not found" page keeps its root-based links, now pointing at page files
+const nf = path.join(out, "404.html");
+fs.writeFileSync(nf, fs.readFileSync(nf, "utf8").replace(/href="(\/[^"#?]*\/)"/g, (a, h) => `href="${h === "/" ? "/" : "/" + pageHref(h)}"`));
 
 // the "page not found" page: Apache hosts (the usual shared hosting) show it for any missing address with this one line
 fs.writeFileSync(path.join(out, ".htaccess"), "ErrorDocument 404 /404.html\n");
