@@ -1,17 +1,119 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+// A simple, self-contained "page not found" page: one file with its own styles and no scripts, so it still looks right when a server
+// shows it for any address (it is built as 404.html; the handover folder's .htaccess points the host at it).
+import { Image } from "astro:assets";
+import logo from "../assets/media/prominance-logo.png";
+import { company } from "../data/company";
 ---
 
-<BaseLayout title="Page Not Found" description="This page could not be found." path="/404/">
-  <section class="flex min-h-[100svh] flex-col justify-center bg-ink pt-24 pg-pattern">
-    <div class="container-frame" data-reveal-group>
-      <p class="label-eyebrow text-champagne" data-reveal="fade">404</p>
-      <h1 class="display-xl mt-8" data-split>This view doesn’t exist.</h1>
-      <p class="lead mt-10 max-w-md text-ivory/70" data-reveal="up">The page you were looking for may have moved. Explore the collection or return home.</p>
-      <div class="mt-12 flex flex-wrap gap-4" data-reveal="up">
-        <a href="/" class="btn-pg">Return home</a>
-        <a href="/products/" class="btn-pg btn-pg--ghost">The collection</a>
-      </div>
-    </div>
-  </section>
-</BaseLayout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <title>Page not found | PROMINANCE</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:inline>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 2rem 1.25rem;
+        background: #131316 url("/media/pattern-dark.jpg") 50% 0 / 100% auto repeat-y;
+        color: #f2f2f3;
+        font-family: "Poppins", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+        text-align: center;
+        -webkit-font-smoothing: antialiased;
+      }
+      main {
+        width: min(100%, 34rem);
+      }
+      .logo {
+        display: inline-block;
+        margin-bottom: clamp(2rem, 6vh, 3.5rem);
+      }
+      .logo img {
+        display: block;
+        width: 200px;
+        height: auto;
+      }
+      .code {
+        font-size: clamp(5rem, 22vw, 9rem);
+        font-weight: 200;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: #5db34f;
+      }
+      h1 {
+        margin-top: 1rem;
+        font-size: clamp(1.5rem, 5vw, 2rem);
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+      p {
+        margin-top: 0.9rem;
+        font-size: 1rem;
+        line-height: 1.6;
+        color: rgb(255 255 255 / 0.68);
+      }
+      .go {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-top: 2rem;
+      }
+      .go a {
+        padding: 0.8rem 1.5rem;
+        border: 1px solid rgb(255 255 255 / 0.4);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+      }
+      .go a:first-child {
+        border-color: #5db34f;
+        background: #5db34f;
+        color: #0a0a0b;
+      }
+      .go a:hover,
+      .go a:focus-visible {
+        border-color: #5db34f;
+        background: #181818;
+        color: #5db34f;
+      }
+      .help {
+        margin-top: 2.25rem;
+        font-size: 0.875rem;
+      }
+      .help a {
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="logo" href="/" aria-label="Prominance Window Systems, home">
+        <Image src={logo} alt="Prominance Window Systems" width={400} widths={[400, 800]} sizes="200px" loading="eager" />
+      </a>
+      <div class="code" aria-hidden="true">404</div>
+      <h1>This page could not be found.</h1>
+      <p>The address may have been typed wrongly, or the page may have moved. Head back home, or have a look at the collection.</p>
+      <nav class="go" aria-label="Where to next">
+        <a href="/">Back to home</a>
+        <a href="/products/">Our products</a>
+        <a href="/contact-us/">Contact us</a>
+      </nav>
+      <p class="help">Need a hand? Call <a href={company.phoneHref}>{company.phoneDisplay}</a>.</p>
+    </main>
+  </body>
+</html>
