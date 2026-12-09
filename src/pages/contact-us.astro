@@ -98,7 +98,7 @@ const connect = [
   if (form) {
     const phone = watchMobile(form.querySelector<HTMLInputElement>('input[name="phone"]')!);
     // a link such as /contact-us/?topic=architects#lead says what the visitor was reading about
-    const topics: Record<string, string> = { residences: "Residences", architects: "Architects", fabricators: "Fabricators", facade: "Facade & skylights" };
+    const topics: Record<string, string> = { residences: "Residences", architects: "Architects", fabricators: "Fabricators", facade: "Facade & skylights", expo: "ZAK Expo 2026" };
     const key = new URLSearchParams(location.search).get("topic") ?? "";
     const topic = Object.hasOwn(topics, key) ? topics[key] : "";
     const note = form.querySelector<HTMLElement>(".co-topic")!;

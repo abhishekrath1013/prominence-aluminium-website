@@ -1,0 +1,205 @@
+---
+// The ZAK Doors & Windows Expo 2026 card: slides in at the bottom-right corner a few seconds after a page opens, on every page
+// except Contact us (where it leads). It can be closed, and stays closed for the visit. It removes itself once the expo is over.
+// To retire it sooner or change it: the constants below, or delete <ExpoPopup /> from layouts/BaseLayout.astro.
+import { Image } from "astro:assets";
+import poster from "../assets/home/zak-expo-2026.jpg";
+
+const name = "ZAK Doors & Windows Expo 2026";
+const when = "10–12 December 2026";
+const where = "Yashobhoomi (IICC), New Delhi";
+// the end of 12 December 2026, India time (23:59 IST)
+const endsAt = Date.UTC(2026, 11, 12, 18, 29, 59);
+---
+
+<aside class="zx" data-zx data-ends={endsAt} hidden aria-label={name}>
+  <button type="button" class="zx__close" data-zx-close aria-label="Close this notice">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1.500 1.500 9 9m0-9-9 9"></path></svg>
+  </button>
+  <div class="zx__card">
+  <Image
+    src={poster}
+    alt="House of Prominance at the ZAK Doors & Windows Expo: Hall 2, stalls DB1 and DB2. Think 10x growth with uPVC and aluminium windows, home interiors, sofas and ceiling systems. Business partner enquiries: 1800 833 4500 or 9500 895 005."
+    class="zx__poster"
+    width={1200}
+    height={1200}
+    widths={[300, 460, 640, 760]}
+    sizes="(min-width: 1800px) 380px, (min-width: 700px) 21vw, 250px"
+    quality={86}
+    loading="lazy"
+  />
+  <div class="zx__bar">
+    <div>
+      <p class="zx__name">{name}</p>
+      <p class="zx__when">{when}<span class="zx__where"> · {where}</span></p>
+    </div>
+    <a class="zx__go" href="/contact-us/?topic=expo#lead">
+      Meet us
+      <svg viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7h13M8.500 1.500 14 7l-5.500 5.500"></path></svg>
+    </a>
+  </div>
+  </div>
+</aside>
+
+<script>
+  const card = document.querySelector<HTMLElement>("[data-zx]");
+  const key = "zx-2026-closed";
+  const stored = (() => {
+    try {
+      return sessionStorage.getItem(key);
+    } catch {
+      return null; // storage blocked: the card simply shows each time
+    }
+  })();
+  const live = card && Date.now() < Number(card.dataset.ends) && !stored && !location.pathname.startsWith("/contact-us");
+  if (card && live) {
+    const hide = () => {
+      try {
+        sessionStorage.setItem(key, "1");
+      } catch {}
+      card.classList.remove("is-in");
+      card.addEventListener("transitionend", () => card.remove(), { once: true });
+      setTimeout(() => card.remove(), 900); // if no transition runs (reduced motion)
+    };
+    card.querySelector("[data-zx-close]")!.addEventListener("click", hide);
+    addEventListener("keydown", (e) => e.key === "Escape" && card.classList.contains("is-in") && hide());
+    setTimeout(() => {
+      card.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("is-in")));
+    }, 3500);
+  }
+</script>
+
+<style is:global>
+  .zx {
+    --w: min(clamp(250px, 21vw, 380px), 100svh - 150px);
+    position: fixed;
+    right: clamp(12px, 1.6vw, 28px);
+    bottom: clamp(12px, 1.6vw, 28px);
+    z-index: 200;
+    width: var(--w);
+    opacity: 0;
+    transform: translateY(26px) scale(0.97);
+    transform-origin: 100% 100%;
+    transition: opacity 0.6s ease, transform 0.8s var(--ease-lux);
+  }
+  .zx[hidden] {
+    display: none;
+  }
+  .zx.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  /* the card clips its corners; the close button hangs off one, clear of the poster's logos */
+  .zx__card {
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 14px;
+    background: #121317;
+    box-shadow: 0 28px 70px rgb(0 0 0 / 0.5), 0 2px 10px rgb(0 0 0 / 0.3);
+  }
+  .zx__poster {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .zx__close {
+    position: absolute;
+    top: -9px;
+    right: -9px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid rgb(18 19 23 / 0.12);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.4);
+    color: #121317;
+    cursor: pointer;
+    transition: background-color 0.25s, transform 0.25s;
+  }
+  .zx__close::after {
+    content: "";
+    position: absolute;
+    inset: -7px; /* a comfortable target on a phone */
+  }
+  .zx__close:hover {
+    background: #e7e8ea;
+    transform: scale(1.08);
+  }
+  .zx__close svg {
+    width: 11px;
+    height: 11px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+  .zx__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 0.8rem 0.75rem 0.95rem;
+    color: #f2f2f3;
+  }
+  .zx__name {
+    font-family: var(--font-poppins);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .zx__when {
+    margin-top: 0.15rem;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: rgb(255 255 255 / 0.6);
+  }
+  .zx__go {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+  }
+  .zx__go svg {
+    width: 11px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    transition: transform 0.3s var(--ease-lux);
+  }
+  .zx__go:hover {
+    border-color: #5db34f;
+    background: #181818;
+    color: #5db34f;
+  }
+  .zx__go:hover svg {
+    transform: translateX(3px);
+  }
+  /* phones: the date alone, so the line stays short */
+  @media (max-width: 480px) {
+    .zx__where {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zx {
+      transform: none;
+      transition: opacity 0.3s;
+    }
+  }
+</style>
