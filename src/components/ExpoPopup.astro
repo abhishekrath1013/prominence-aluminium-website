@@ -1,6 +1,6 @@
 ---
-// The ZAK Doors & Windows Expo 2026 card: slides in at the bottom-right corner a few seconds after a page opens, on every page
-// except Contact us (where it leads). It can be closed, and stays closed for the visit. It removes itself once the expo is over.
+// The ZAK Doors & Windows Expo 2026 card: slides in at the bottom-right corner a few seconds after a page opens, on every page load
+// except Contact us (where it leads). It can be closed, and shows again on every reload or new page. It removes itself once the expo is over.
 // To retire it sooner or change it: the constants below, or delete <ExpoPopup /> from layouts/BaseLayout.astro.
 import { Image } from "astro:assets";
 import poster from "../assets/home/zak-expo-2026.jpg";
@@ -43,20 +43,9 @@ const endsAt = Date.UTC(2026, 11, 12, 18, 29, 59);
 
 <script>
   const card = document.querySelector<HTMLElement>("[data-zx]");
-  const key = "zx-2026-closed";
-  const stored = (() => {
-    try {
-      return sessionStorage.getItem(key);
-    } catch {
-      return null; // storage blocked: the card simply shows each time
-    }
-  })();
-  const live = card && Date.now() < Number(card.dataset.ends) && !stored && !location.pathname.startsWith("/contact-us");
+  const live = card && Date.now() < Number(card.dataset.ends) && !location.pathname.startsWith("/contact-us");
   if (card && live) {
     const hide = () => {
-      try {
-        sessionStorage.setItem(key, "1");
-      } catch {}
       card.classList.remove("is-in");
       card.addEventListener("transitionend", () => card.remove(), { once: true });
       setTimeout(() => card.remove(), 900); // if no transition runs (reduced motion)

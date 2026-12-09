@@ -48,7 +48,6 @@ function glassShare(model: string, v: number) {
 type Band = [upTo: number, name: string, kind: string];
 
 const SLIDING: Band[] = [
-  [25, "Graf 73", "concealed-frame panoramic"],
   [34, "Graf 32", "slim sliding"],
   [FRAME_MAX, "Graf 45", "sliding doors"],
 ];

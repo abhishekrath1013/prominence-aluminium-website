@@ -5,7 +5,7 @@ import { Image } from "astro:assets";
 import { products } from "../../data/products";
 
 // the design's four lead; the rest follow
-const order = ["graf-26", "graf-73", "livio", "robus-40", "graf-32", "graf-45", "robus-30"];
+const order = ["graf-26", "livio", "robus-40", "graf-32", "graf-45", "robus-30"];
 const items = order.map((slug) => products.find((p) => p.slug === slug)!);
 
 const filters = [

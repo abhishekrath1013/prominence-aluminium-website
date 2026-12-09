@@ -216,7 +216,9 @@ html.js [data-line-draw] {
 /* ---------- Cursor ---------- */
 html.uf-custom-cursor,
 html.uf-custom-cursor a,
-html.uf-custom-cursor button {
+html.uf-custom-cursor button,
+html.uf-custom-cursor dialog,
+html.uf-custom-cursor dialog video {
   cursor: none;
 }
 /* The cursor is the Prominance "A" mark (public/media/cursor-a-mark.png), tilted 45 degrees so that its tip points up and to the
@@ -230,6 +232,10 @@ html.uf-custom-cursor button {
   width: 28px;
   height: 24px;
   margin: 0 0 0 -14px; /* the tip (top middle) is the point */
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: visible;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s ease;

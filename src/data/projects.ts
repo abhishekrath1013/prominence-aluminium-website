@@ -3,6 +3,7 @@
 // client name, address or completion date.
 import type { ImageMetadata } from "astro";
 import { images } from "../assets/images";
+import { hiddenSlugs } from "./products";
 
 export interface Project {
   slug: string;
@@ -12,7 +13,7 @@ export interface Project {
   image: ImageMetadata;
 }
 
-export const projects: Project[] = [
+const allProjects: Project[] = [
   {
     slug: "panoramic-hillside-residence",
     title: "Panoramic Hillside Residence",
@@ -56,3 +57,6 @@ export const projects: Project[] = [
     image: images.projCorner,
   },
 ];
+
+/** residences built on a hidden system are hidden with it */
+export const projects: Project[] = allProjects.filter((p) => !hiddenSlugs.includes(p.system));

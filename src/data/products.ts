@@ -29,7 +29,7 @@ export interface Product {
   applications: string;
 }
 
-export const products: Product[] = [
+const allProducts: Product[] = [
   {
     slug: "graf-26",
     family: "sliding",
@@ -274,6 +274,11 @@ export const products: Product[] = [
     applications: "Windows, doors and fold & slide systems for openings up to 2.4 metres.",
   },
 ];
+
+/** Systems kept in the data but not shown anywhere on the site for now (no page, card, project or readout). Remove a slug to bring it back. */
+export const hiddenSlugs: string[] = ["graf-73"];
+
+export const products: Product[] = allProducts.filter((p) => !hiddenSlugs.includes(p.slug));
 
 export const productFamilies = {
   sliding: {

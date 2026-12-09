@@ -422,7 +422,17 @@ function initChrome() {
     root.classList.add("uf-custom-cursor");
     const c = document.createElement("div");
     c.className = "uf-cursor";
+    // a popover lives in the browser's top layer, so it can be lifted above a modal <dialog> (which is also there)
+    c.setAttribute("popover", "manual");
     document.body.appendChild(c);
+    const raise = () => {
+      try {
+        c.hidePopover();
+        c.showPopover();
+      } catch {}
+    };
+    raise();
+    document.addEventListener("uf:raise-cursor", raise);
     const pos = { x: innerWidth / 2, y: innerHeight / 2 };
     const tgt = { ...pos };
     addEventListener("mousemove", (e) => {
