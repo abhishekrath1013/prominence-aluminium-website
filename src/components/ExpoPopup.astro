@@ -4,12 +4,13 @@
 // To retire it sooner or change it: the constants below, or delete <ExpoPopup /> from layouts/BaseLayout.astro.
 import { Image } from "astro:assets";
 import poster from "../assets/home/zak-expo-2026.jpg";
+import { EXPO_ENDS } from "../data/expo";
 
 const name = "ZAK Doors & Windows Expo 2026";
 const when = "10–12 December 2026";
 const where = "Yashobhoomi (IICC), New Delhi";
-// the end of 12 December 2026, India time (23:59 IST)
-const endsAt = Date.UTC(2026, 11, 12, 18, 29, 59);
+// goes at 12:00 a.m. on 13 December 2026, India time (src/data/expo.ts)
+const endsAt = EXPO_ENDS;
 ---
 
 <aside class="zx" data-zx data-ends={endsAt} hidden aria-label={name}>
@@ -56,6 +57,8 @@ const endsAt = Date.UTC(2026, 11, 12, 18, 29, 59);
       card.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add("is-in")));
     }, 3500);
+    const left = Number(card.dataset.ends) - Date.now();
+    if (left < 2 ** 31 - 1) setTimeout(hide, left); // a page that is open when the time comes
   }
 </script>
 

@@ -1,8 +1,10 @@
 ---
 // The ZAK Doors & Windows Expo 2026 strip, under the hero (design "Frame 296"): House of Prominance, Think 10x growth, the expo mark,
 // Hall 2 · DB1–DB2 and the dates. It is one picture (public/media/expo-strip.svg: the vector text with the three logos shrunk to
-// 3x their display size). It hides itself after the expo, like the pop-up. To remove it sooner, delete <ExpoStrip /> from pages/index.astro.
-const endsAt = Date.UTC(2026, 11, 12, 18, 29, 59); // the end of 12 December 2026, India time
+// 3x their display size). It hides itself at 12:00 a.m. on 13 December 2026, India time (src/data/expo.ts), like the pop-up.
+// To remove it sooner, delete <ExpoStrip /> from pages/index.astro.
+import { EXPO_ENDS } from "../../data/expo";
+const endsAt = EXPO_ENDS;
 ---
 
 <div class="xs" data-xs data-ends={endsAt}>
@@ -18,7 +20,11 @@ const endsAt = Date.UTC(2026, 11, 12, 18, 29, 59); // the end of 12 December 202
 
 <script>
   const strip = document.querySelector<HTMLElement>("[data-xs]");
-  if (strip && Date.now() >= Number(strip.dataset.ends)) strip.remove();
+  if (strip) {
+    const left = Number(strip.dataset.ends) - Date.now();
+    if (left <= 0) strip.remove();
+    else if (left < 2 ** 31 - 1) setTimeout(() => strip.remove(), left); // a page that is open when the time comes
+  }
 </script>
 
 <style is:global>
