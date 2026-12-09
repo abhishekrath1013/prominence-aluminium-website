@@ -1,5 +1,5 @@
 ---
-// "Unique solutions. Unique homes." — the heading and the vertical reel player on the left, the four reasons as numbered
+// "Unique solutions. Unique homes." — the large vertical reel player on the left, the heading and the four reasons as numbered
 // rows on the right, over the darkened kitchen photograph with a warm radial glow behind the player.
 // Sizes come from the 1165-wide design scaled to the site's content column and held to one screen tall (--u).
 // The reels are our own copies of the Instagram videos (data/reels.ts): the one in view plays on its own, muted and looping,
@@ -11,8 +11,10 @@ import profiles from "../../assets/home/unique-profiles.webp";
 import hinge from "../../assets/home/unique-hinge.webp";
 import coating from "../../assets/home/unique-coating.webp";
 import shades from "../../assets/home/unique-shades.webp";
-import { reels, reelVideo, reelLink } from "../../data/reels";
+import { reels as allReels, reelVideo, reelLink } from "../../data/reels";
 
+// the ZAK Expo promo (the newest reel) is not shown in this player
+const reels = allReels.slice(1);
 const posters = await Promise.all(reels.map((r) => getImage({ src: r.still, width: 720, format: "webp", quality: 86 })));
 
 const rows = [
@@ -216,21 +218,22 @@ const rows = [
     --col: min(100cqw - 2 * var(--gutter), var(--content-max));
     --u: min(var(--col) / 1165, 100svh / 1190);
     display: grid;
-    grid-template-columns: calc(437 * var(--u)) minmax(0, 1fr);
+    grid-template-columns: calc(520 * var(--u)) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
-      "head lead"
+      "media head"
+      "media lead"
       "media rows";
-    column-gap: calc(75 * var(--u));
+    column-gap: calc(60 * var(--u));
     align-content: center;
     width: var(--col);
     min-height: 100svh;
     margin-inline: auto;
     padding: calc(88 * var(--u)) 0 calc(60 * var(--u));
   }
-  /* the headline is wider than the player's column and runs into the gap */
   .hu__head {
     grid-area: head;
-    width: max-content;
+    min-width: 0;
   }
   .hu__eyebrow {
     font-size: max(11px, 12 * var(--u));
@@ -245,7 +248,7 @@ const rows = [
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 300; /* the design's headline is a light Poppins */
-    font-size: calc(63 * var(--u));
+    font-size: calc(52 * var(--u));
     line-height: 1.04;
     letter-spacing: -0.048em;
     text-transform: uppercase;
@@ -261,10 +264,8 @@ const rows = [
   .hu__title .ln:nth-child(2) .ln__t { background-image: linear-gradient(100deg, #a9a9a9, #dcdcdc 45%, #d0d0d0); }
   .hu__lead {
     grid-area: lead;
-    align-self: end;
-    padding-left: calc(47 * var(--u));
-    margin-bottom: calc(4 * var(--u));
-    font-size: max(15px, 24 * var(--u));
+    margin-top: calc(26 * var(--u));
+    font-size: max(15px, 20 * var(--u));
     line-height: 1.42;
     color: #a5a39d;
   }
@@ -272,7 +273,6 @@ const rows = [
   .hu__media {
     grid-area: media;
     min-width: 0;
-    margin-top: calc(72 * var(--u));
   }
   .hu__player {
     padding: max(2px, 3 * var(--u));
@@ -434,7 +434,7 @@ const rows = [
     grid-area: rows;
     display: grid;
     grid-auto-rows: 1fr;
-    margin: calc(72 * var(--u)) 0 0;
+    margin: calc(40 * var(--u)) 0 0;
     /* the dots sit under the player only */
     margin-bottom: calc(24px + 24 * var(--u));
     padding: 0;
@@ -443,7 +443,7 @@ const rows = [
   .hu__row {
     display: grid;
     /* the pictures stand two fifths of the way across, as in the design */
-    grid-template-columns: calc(47 * var(--u)) calc(41% - 47 * var(--u)) calc(121 * var(--u)) minmax(0, 1fr);
+    grid-template-columns: calc(38 * var(--u)) calc(40% - 38 * var(--u)) calc(104 * var(--u)) minmax(0, 1fr);
     align-items: center;
   }
   .hu__row + .hu__row {
@@ -451,8 +451,8 @@ const rows = [
   }
   .hu__num {
     align-self: start;
-    margin-top: calc(28 * var(--u));
-    font-size: max(11px, 13 * var(--u));
+    margin-top: calc(24 * var(--u));
+    font-size: max(11px, 12 * var(--u));
     line-height: 1.5;
     color: rgb(255 255 255 / 0.5);
   }
@@ -460,21 +460,21 @@ const rows = [
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 300;
-    font-size: calc(30 * var(--u));
+    font-size: calc(26 * var(--u));
     line-height: 1.27;
     letter-spacing: -0.02em;
     color: rgb(217 217 217 / 0.82);
   }
   .hu__pic {
-    width: calc(121 * var(--u));
-    height: calc(121 * var(--u));
+    width: calc(104 * var(--u));
+    height: calc(104 * var(--u));
     border-radius: 50%;
     object-fit: cover;
   }
   .hu__row p {
-    max-width: calc(320 * var(--u));
-    padding-left: calc(30 * var(--u));
-    font-size: max(13px, 17 * var(--u));
+    max-width: calc(300 * var(--u));
+    padding-left: calc(26 * var(--u));
+    font-size: max(13px, 15 * var(--u));
     line-height: 1.47;
     color: #a5a39d;
   }

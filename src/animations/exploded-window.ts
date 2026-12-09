@@ -58,6 +58,33 @@ export function mountExplodedWindow(root: HTMLElement) {
 
   const state = (v: "scroll" | "ready" | "explore") => (root.dataset.state = v);
 
+  /* ---------------- the components change by themselves ---------------- */
+  // Once the window is apart it opens by itself and walks through the components one by one. A click on a component (in the
+  // list or on the window) shows that one and holds it for a while before the walk goes on; "Back to the window" stops it.
+  const CYCLE_MS = 5500;
+  const IDLE_MS = 12000;
+  const START_MS = 2200;
+  let autoOff = false;
+  let lastUser = -IDLE_MS;
+  let readyAt = Infinity;
+  let nextAt = 0; // when the walk may take its next step
+  const touched = () => (lastUser = performance.now());
+  function autoStep() {
+    if (reduce || autoOff || !scene || !visible || document.hidden || S.p < READY_AT) return;
+    const now = performance.now();
+    if (now - lastUser < IDLE_MS || now < nextAt) return;
+    if (!S.explore) {
+      if (now - readyAt < START_MS) return;
+      startExplore();
+      pick(order[0] as Family);
+    } else {
+      const i = S.pick ? order.indexOf(S.pick) : -1;
+      pick(order[(i + 1) % order.length] as Family);
+    }
+    nextAt = now + CYCLE_MS;
+  }
+  window.setInterval(autoStep, 500);
+
   /* ---------------- the 3D, fetched when the visitor is close ---------------- */
   function load() {
     loading ??= import("./exploded-window-scene")
@@ -69,7 +96,10 @@ export function mountExplodedWindow(root: HTMLElement) {
         sc.setFocus(S.pick);
         sc.setActive(visible && !document.hidden);
         sc.onHover(hover);
-        sc.onPick((id) => pick(id === S.pick ? null : id));
+        sc.onPick((id) => {
+          touched();
+          pick(id);
+        });
         sc.onZoom((zoomed) => (root.dataset.zoom = zoomed ? "on" : ""));
         root.dataset.three = "ready";
         return sc;
@@ -117,7 +147,10 @@ export function mountExplodedWindow(root: HTMLElement) {
 
   /* ---------------- scroll -> explode ---------------- */
   function setProgress(p: number) {
+    const wasReady = S.p >= READY_AT;
     S.p = clamp01(p);
+    if (S.p >= READY_AT && !wasReady) readyAt = performance.now();
+    if (S.p < READY_AT) autoOff = false; // scrolled back up: the show can start again next time
     // the first mark is lit from the start; the other four fill over the five clicks
     pips.forEach((el, i) => el.style.setProperty("--k", String(clamp01(S.p * (STEPS - 1) + 1 - i))));
     const ready = S.p >= READY_AT;
@@ -176,12 +209,20 @@ export function mountExplodedWindow(root: HTMLElement) {
     tweenExplore(0, 1.2);
     state(S.p >= READY_AT ? "ready" : "scroll");
   }
-  $("[data-xw-back]").addEventListener("click", endExplore);
+  $("[data-xw-back]").addEventListener("click", () => {
+    autoOff = true; // the visitor asked for the closed window: no more walking through the parts
+    endExplore();
+  });
   $("[data-xw-unzoom]").addEventListener("click", () => scene?.resetZoom());
   addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || !S.explore) return;
-    if (S.pick) pick(null);
-    else endExplore();
+    if (S.pick) {
+      touched();
+      pick(null);
+    } else {
+      autoOff = true;
+      endExplore();
+    }
   });
 
   /* ---------------- picking a component ---------------- */
@@ -214,7 +255,8 @@ export function mountExplodedWindow(root: HTMLElement) {
   picks.forEach((b) => {
     const id = b.dataset.xwPick as Family;
     b.addEventListener("click", () => {
-      if (S.explore) pick(id === S.pick ? null : id);
+      touched();
+      if (S.explore) pick(id);
       else if (S.p >= READY_AT && scene) {
         startExplore();
         pick(id);

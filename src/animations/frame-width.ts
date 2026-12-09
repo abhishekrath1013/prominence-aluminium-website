@@ -7,7 +7,8 @@
    ========================================================================== */
 
 export const FRAME_MIN = 25;
-export const FRAME_MAX = 100;
+/** the widest frame the slider offers: Prominance frames are 25 – 45 mm */
+export const FRAME_MAX = 45;
 
 /** corner radius of the hexagonal window's frame (mm) */
 export const HEX_R = 850;
@@ -49,22 +50,18 @@ type Band = [upTo: number, name: string, kind: string];
 const SLIDING: Band[] = [
   [25, "Graf 73", "concealed-frame panoramic"],
   [34, "Graf 32", "slim sliding"],
-  [49, "Graf 45", "sliding doors"],
-  [69, "Typical system", "European-style slider"],
-  [FRAME_MAX, "Conventional", "local aluminium slider"],
+  [FRAME_MAX, "Graf 45", "sliding doors"],
 ];
 
 /** the Graf names are sliding systems, so other styles are only described by weight */
 const OTHER: Band[] = [
   [34, "Slimline", "minimal frame"],
-  [49, "Mid-weight", "balanced frame"],
-  [69, "Standard", "everyday frame"],
-  [FRAME_MAX, "Heavy", "thick conventional frame"],
+  [FRAME_MAX, "Mid-weight", "balanced frame"],
 ];
 
 export function readout(model: string, v: number) {
   const bands = model === "sliding" ? SLIDING : OTHER;
-  // a section may let the slider run past FRAME_MAX: those widths read as the heaviest band
+  // a width past FRAME_MAX reads as the heaviest band
   const [, name, kind] = bands.find(([upTo]) => v <= upTo) ?? bands[bands.length - 1];
   const n = PANELS[model];
   return {

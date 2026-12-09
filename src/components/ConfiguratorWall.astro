@@ -12,13 +12,13 @@
 import { Image } from "astro:assets";
 import { finishes } from "../data/finishes";
 import "./window-scene.css";
-import { FRAME_MIN } from "../animations/frame-width";
+import { FRAME_MIN, FRAME_MAX } from "../animations/frame-width";
 import { WALL_START } from "../animations/configurator-wall";
 import room from "../assets/home/wall/room.jpg";
 import view from "../assets/home/wall/view.jpg";
 
 /** the widest frame this slider offers (mm) */
-const WIDEST = 125;
+const WIDEST = FRAME_MAX; // 45 mm
 
 const models = [
   { key: "sliding", label: "Sliding", title: "Graf", sub: "Sliding System" },
