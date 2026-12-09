@@ -2,26 +2,18 @@
 // "Unique solutions. Unique homes." — the heading and the vertical reel player on the left, the four reasons as numbered
 // rows on the right, over the darkened kitchen photograph with a warm radial glow behind the player.
 // Sizes come from the 1165-wide design scaled to the site's content column and held to one screen tall (--u).
-// The reels are Instagram's own embeds, cropped to the 9:16 video; each loads only when its slide is on screen.
+// The reels are our own copies of the Instagram videos (data/reels.ts): the one in view plays on its own, muted and looping,
+// and stops when the visitor moves on. A click pauses it; the speaker button turns its sound on.
 // The round pictures are our own renders: tools/render_unique_thumbs.py.
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import bg from "../../assets/home/unique-bg.jpg";
 import profiles from "../../assets/home/unique-profiles.webp";
 import hinge from "../../assets/home/unique-hinge.webp";
 import coating from "../../assets/home/unique-coating.webp";
 import shades from "../../assets/home/unique-shades.webp";
-import still1 from "../../assets/home/reels/DSBlThJgUNv.jpg";
-import still2 from "../../assets/home/reels/DDjpMhoP41B.jpg";
-import still3 from "../../assets/home/reels/DIWOtawy052.jpg";
-import still4 from "../../assets/home/reels/DCvv4SoxXrV.jpg";
+import { reels, reelVideo, reelLink } from "../../data/reels";
 
-// to add or swap a reel: its id from the Instagram link, the account, and a still in assets/home/reels
-const reels = [
-  { id: "DSBlThJgUNv", by: "ridhi.khosla.jalan", still: still1 },
-  { id: "DDjpMhoP41B", by: "prominance_uniframe", still: still2 },
-  { id: "DIWOtawy052", by: "houmeindia", still: still3 },
-  { id: "DCvv4SoxXrV", by: "sathishkumardsatz", still: still4 },
-];
+const posters = await Promise.all(reels.map((r) => getImage({ src: r.still, width: 720, format: "webp", quality: 86 })));
 
 const rows = [
   { n: "01", title: ["6063 T-6", "Virgin", "Aluminium"], pic: profiles, text: "Provides excellent strength and great corrosion resistance." },
@@ -49,14 +41,21 @@ const rows = [
         <div class="hu__track" data-reels>
           {
             reels.map((r, i) => (
-              <div class="hu__slide" data-reel={r.id} data-by={r.by} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${reels.length}`}>
-                <div class="hu__embed" />
-                <a class="hu__poster" href={`https://www.instagram.com/reel/${r.id}/`} target="_blank" rel="noopener" aria-label={`Play the reel by ${r.by}`}>
-                  <Image src={r.still} alt="" widths={[360, 455, 720]} sizes="(max-width: 860px) 340px, 30vw" quality={86} loading="lazy" />
+              <div class="hu__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${reels.length}`}>
+                <video src={reelVideo(r.id)} poster={posters[i].src} muted loop playsinline preload="none" aria-label={r.text} />
+                <button type="button" class="hu__toggle" aria-label={`Play the reel by ${r.by}`}>
                   <span class="hu__button" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>
                   </span>
-                </a>
+                </button>
+                <a class="hu__by" href={reelLink(r.id)} target="_blank" rel="noopener">@{r.by}</a>
+                <button type="button" class="hu__sound" aria-pressed="false" aria-label="Sound">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="hu__horn" d="M4 9.5h3.5L12 5.5v13l-4.500-4H4z" />
+                    <path class="hu__off" d="m15.500 9.500 5 5m0-5-5 5" />
+                    <path class="hu__on" d="M15.500 9a4.200 4.200 0 0 1 0 6m2.500-8.500a8 8 0 0 1 0 11" />
+                  </svg>
+                </button>
               </div>
             ))
           }
@@ -87,59 +86,68 @@ const rows = [
   if (track) {
     const media = track.closest<HTMLElement>(".hu__media")!;
     const slides = Array.from(track.querySelectorAll<HTMLElement>(".hu__slide"));
+    const videos = slides.map((slide) => slide.querySelector("video")!);
     const dots = Array.from(media.querySelectorAll<HTMLButtonElement>(".hu__dots button"));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let active = 0;
     let onScreen = false;
+    let sound = false;
+    // what the visitor last asked for: with reduced motion nothing starts until they ask
+    let wanted = !calm;
 
-    // the embed is laid out at a fixed 300px width and scaled to the player, so the crop holds at every size
-    new ResizeObserver(() => track.style.setProperty("--k", String(track.clientWidth / 300))).observe(track);
+    // one video plays, the one in view; the others stop and rewind
+    const sync = () =>
+      videos.forEach((video, i) => {
+        video.muted = !(sound && i === active);
+        if (i !== active) {
+          video.pause();
+          if (video.currentTime) video.currentTime = 0;
+        } else if (onScreen && wanted) {
+          // a browser may refuse (data or battery saving): the cover and its play button stay, ready for a tap
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      });
 
-    const mount = (slide: HTMLElement) => {
-      const box = slide.querySelector<HTMLElement>(".hu__embed")!;
-      if (box.firstChild) return;
-      const frame = document.createElement("iframe");
-      frame.src = `https://www.instagram.com/reel/${slide.dataset.reel}/embed/`;
-      frame.title = `Instagram reel by ${slide.dataset.by}`;
-      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      frame.allowFullscreen = true;
-      frame.setAttribute("scrolling", "no");
-      // once Instagram has drawn its player, clicks pass through the still to its play button underneath
-      frame.addEventListener("load", () => setTimeout(() => frame.isConnected && slide.classList.add("is-live"), 900));
-      box.append(frame);
+    const setSound = (on: boolean) => {
+      sound = on;
+      slides.forEach((slide) => slide.querySelector(".hu__sound")!.setAttribute("aria-pressed", String(on)));
+      sync();
     };
-    const unmount = (slide: HTMLElement) => {
-      slide.querySelector(".hu__embed")!.replaceChildren();
-      slide.classList.remove("is-live", "is-playing");
-    };
-    // only the slide in view holds a player, so moving on (or scrolling away) also stops the sound
-    const sync = () => slides.forEach((slide, i) => (onScreen && i === active ? mount(slide) : unmount(slide)));
+
+    slides.forEach((slide, i) => {
+      const video = videos[i];
+      const toggle = slide.querySelector<HTMLButtonElement>(".hu__toggle")!;
+      const by = slide.querySelector(".hu__by")!.textContent!.slice(1);
+      const state = () => {
+        slide.classList.toggle("is-playing", !video.paused);
+        toggle.setAttribute("aria-label", `${video.paused ? "Play" : "Pause"} the reel by ${by}`);
+      };
+      video.addEventListener("play", state);
+      video.addEventListener("pause", state);
+      toggle.addEventListener("click", () => {
+        wanted = video.paused;
+        onScreen = true;
+        sync();
+      });
+      slide.querySelector(".hu__sound")!.addEventListener("click", () => {
+        if (!sound) wanted = true;
+        setSound(!sound);
+      });
+    });
 
     new IntersectionObserver(
       ([entry]) => {
         const next = entry.intersectionRatio >= 0.35 ? true : entry.isIntersecting ? onScreen : false;
         if (next === onScreen) return;
         onScreen = next;
-        sync();
+        // scrolling away also turns the sound off, so it never comes back unasked
+        if (!next && sound) setSound(false);
+        else sync();
       },
       { threshold: [0, 0.35] }
     ).observe(track);
-
-    // a click inside the embed cannot be heard from here, but focus moving into it can: take the still away then
-    addEventListener("blur", () =>
-      setTimeout(() => document.activeElement?.closest(".hu__slide.is-live")?.classList.add("is-playing"))
-    );
-
-    // before the player is ready, a click on the still loads it instead of leaving the page
-    slides.forEach((slide) =>
-      slide.querySelector("a")!.addEventListener("click", (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        // keyboard: the still stays an ordinary link once the player is up
-        if (slide.classList.contains("is-live")) return;
-        e.preventDefault();
-        onScreen = true;
-        mount(slide);
-      })
-    );
 
     let settle = 0;
     track.addEventListener(
@@ -151,16 +159,14 @@ const rows = [
         settle = window.setTimeout(() => {
           if (i === active) return;
           active = i;
+          wanted = !calm;
           sync();
         }, 160);
       },
       { passive: true }
     );
 
-    const go = (i: number) => {
-      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      track.scrollTo({ left: i * track.clientWidth, behavior: calm ? "auto" : "smooth" });
-    };
+    const go = (i: number) => track.scrollTo({ left: i * track.clientWidth, behavior: calm ? "auto" : "smooth" });
     dots.forEach((dot, i) => {
       dot.addEventListener("click", () => go(i));
       dot.addEventListener("keydown", (e) => {
@@ -270,7 +276,6 @@ const rows = [
     background: linear-gradient(160deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.2) 45%, rgb(255 255 255 / 0.55));
   }
   .hu__track {
-    --k: 1;
     display: flex;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -291,42 +296,82 @@ const rows = [
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
-  .hu__embed {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 300px;
-    height: 533.33px;
-    transform: scale(var(--k));
-    transform-origin: 0 0;
-  }
-  /* Instagram draws a 54px header, then a 4:5 stage with the 9:16 video centred in it: crop to the video */
-  .hu__embed iframe {
-    position: absolute;
-    top: -54px;
-    left: -63.33px;
-    width: 426.67px;
-    max-width: none;
-    height: 820px;
-    border: 0;
-  }
-  .hu__poster {
-    position: absolute;
-    inset: 0;
-    display: block;
-    transition: opacity 0.35s, visibility 0.35s;
-  }
-  .hu__poster img {
+  .hu__slide video {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  .hu__slide.is-live .hu__poster {
-    pointer-events: none;
+  /* the whole picture is the play / pause button; the glass square shows while it is paused */
+  .hu__toggle {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
-  .hu__slide.is-playing .hu__poster {
-    visibility: hidden;
+  .hu__toggle:focus-visible {
+    outline-offset: -4px;
+  }
+  .hu__slide.is-playing .hu__button {
     opacity: 0;
+  }
+  .hu__slide.is-playing .hu__toggle:focus-visible .hu__button {
+    opacity: 1;
+  }
+  .hu__by,
+  .hu__sound {
+    position: absolute;
+    bottom: 0.7rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: rgb(10 10 11 / 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    transition: background-color 0.25s;
+  }
+  .hu__by {
+    left: 0.7rem;
+    max-width: calc(100% - 4.4rem);
+    overflow: hidden;
+    padding: 0 0.85rem;
+    font-size: 0.75rem;
+    line-height: 2.25rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .hu__sound {
+    right: 0.7rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+  }
+  .hu__by:hover,
+  .hu__sound:hover {
+    background: #0661a4;
+  }
+  .hu__sound svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hu__sound .hu__horn {
+    fill: currentColor;
+  }
+  .hu__sound .hu__on,
+  .hu__sound[aria-pressed="true"] .hu__off {
+    display: none;
+  }
+  .hu__sound[aria-pressed="true"] .hu__on {
+    display: inline;
   }
   .hu__button {
     position: absolute;
@@ -341,14 +386,14 @@ const rows = [
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     transform: translate(-50%, -50%);
-    transition: background-color 0.3s, transform 0.3s;
+    transition: background-color 0.3s, transform 0.3s, opacity 0.3s;
   }
   .hu__button svg {
     width: 46%;
     fill: #fff;
   }
-  .hu__slide:hover .hu__button,
-  .hu__poster:focus-visible .hu__button {
+  .hu__toggle:hover .hu__button,
+  .hu__toggle:focus-visible .hu__button {
     background: #0661a4;
     transform: translate(-50%, -50%) scale(1.06);
   }

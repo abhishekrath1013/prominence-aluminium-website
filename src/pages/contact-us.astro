@@ -1,98 +1,404 @@
 ---
+// Contact us, built to the client's page design: "Let's talk" with the email, phone and social links → a wide photograph of
+// sliding doors → head office beside the callback form → a one-line footer.
+// Sizes are the design's pixels on its 1280px artboard (56px margins), scaled to the site's content column (--u).
+import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHero from "../components/PageHero.astro";
-import ContactCta from "../components/ContactCta.astro";
-import { images } from "../assets/images";
+import banner from "../assets/inner/about/contact-banner.jpg";
 import { company } from "../data/company";
 
-const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(company.mapAddress)}&output=embed`;
-const cards = [
-  { label: "Toll free", value: company.phoneDisplay, href: company.phoneHref, sub: "" },
-  { label: "Email", value: company.email, href: `mailto:${company.email}`, sub: "" },
-  { label: "Head office", value: company.legalName, href: "", sub: `${company.addressLine1} ${company.addressLine2}` },
+const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.mapAddress)}`;
+const connect = [
+  { label: "Facebook", href: company.social.facebook },
+  { label: "Instagram", href: company.social.instagram },
+  { label: "LinkedIn", href: company.social.linkedin },
 ];
 ---
 
 <BaseLayout
   title="Contact us"
-  description="Contact Prominance in Coimbatore — call 1800 102 106, email enquiry@uniframe.com, or request a free consultation."
+  description="Contact Prominance in Coimbatore — call 1800 102 106, email enquiry@uniframe.com, or request a callback."
   path="/contact-us/"
+  ogImage={banner.src}
+  footer="slim"
 >
-  <PageHero eyebrow="Contact us" image={images.pageContact} imageAlt="" compact position="50% 45%">
-    Let’s build something better.
-    <Fragment slot="description">
-      Whether you are building a villa, renovating a family home, or planning a facade — our team will walk you
-      through every system.
-    </Fragment>
-  </PageHero>
-
-  <section class="ct">
-    <div class="container-frame">
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-        {
-          cards.map((c, i) => (
-            <div class="ct__card pg-glass" data-reveal="up">
-              <span class="pg-num">{String(i + 1).padStart(2, "0")}</span>
-              <p class="label-eyebrow text-champagne">{c.label}</p>
-              {c.href ? <a href={c.href} class="ct__value">{c.value}</a> : <p class="ct__value">{c.value}</p>}
-              {c.sub && <p class="ct__sub">{c.sub}</p>}
-            </div>
-          ))
-        }
+  <div class="co">
+    <section class="co-top">
+      <div class="co-col co-top__grid">
+        <div data-reveal="up">
+          <h1>Let’s talk</h1>
+          <p class="co-lead">Whether you are building a villa, renovating a family home, or planning a facade, our team will walk you through every uPVC and aluminium system.</p>
+        </div>
+        <div class="co-reach" data-reveal="up">
+          <div>
+            <p class="co-label">Email address</p>
+            <a class="co-big" href={`mailto:${company.email}`}>{company.email}</a>
+          </div>
+          <div>
+            <p class="co-label">Phone number</p>
+            <a class="co-big" href={company.phoneHref}>{company.phoneDisplay}</a>
+          </div>
+          <div class="co-connect">
+            <p class="co-label">Let’s connect</p>
+            <ul>
+              {connect.map((l) => <li><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a></li>)}
+            </ul>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <div class="ct__map pg-glass" data-reveal="up">
-        <iframe
-          src={mapSrc}
-          title="Prominance location on Google Maps"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          class="h-full w-full grayscale invert-[0.92] contrast-[0.9]"></iframe>
-      </div>
+    <div class="co-banner">
+      <Image src={banner} alt="Floor-to-ceiling aluminium sliding doors opening onto a stone terrace" widths={[800, 1400, 2000, 2508]} sizes="(max-width: 700px) 190vw, 100vw" loading="eager" fetchpriority="high" quality={86} />
     </div>
-  </section>
 
-  <ContactCta />
+    <section class="co-low">
+      <div class="co-col co-low__grid">
+        <div data-reveal="up">
+          <h2>Head Office</h2>
+          <address>
+            <span>{company.legalName}</span>
+            <span>538/2 Airport Service Road, Alagu Nagar, Civil Aerodrome Post, Coimbatore – 641014</span>
+          </address>
+          <a class="co-directions" href={directions} target="_blank" rel="noopener noreferrer">Get directions</a>
+        </div>
+
+        <form class="co-form" id="lead" novalidate data-endpoint-email={company.email} data-reveal="up">
+          <h2>Request a Callback</h2>
+          <p class="co-topic" hidden></p>
+          <div class="co-fields">
+            <label><span class="co-sr">Full name</span><input name="name" type="text" placeholder="Full name" autocomplete="name" required /></label>
+            <label><span class="co-sr">Mobile number</span><input name="phone" type="tel" inputmode="tel" maxlength="19" placeholder="Mobile number (+91)" autocomplete="tel" required /></label>
+            <label><span class="co-sr">Email</span><input name="email" type="email" placeholder="Email" autocomplete="email" /></label>
+            <label><span class="co-sr">City</span><input name="city" type="text" placeholder="City" autocomplete="address-level2" /></label>
+            <label class="co-wide">
+              <span class="co-sr">I’m interested in</span>
+              <select name="interest">
+                <option value="">I’m interested in</option>
+                <option>uPVC windows &amp; doors</option>
+                <option>Aluminium windows &amp; doors</option>
+                <option>Not sure yet</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="co-send">
+            <i aria-hidden="true"><svg viewBox="0 0 16 14"><path d="M1 7h13M8.500 1.500 14 7l-5.500 5.500"></path></svg></i>
+            <span>Submit request</span>
+          </button>
+          <p class="co-ok" role="status" aria-live="polite" hidden>Opening your email app so you can send this request — our team will call you back shortly.</p>
+        </form>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
+<script>
+  import { watchMobile } from "../utils/phone";
+  const form = document.querySelector<HTMLFormElement>(".co-form");
+  if (form) {
+    const phone = watchMobile(form.querySelector<HTMLInputElement>('input[name="phone"]')!);
+    // a link such as /contact-us/?topic=architects#lead says what the visitor was reading about
+    const topics: Record<string, string> = { residences: "Residences", architects: "Architects", fabricators: "Fabricators", facade: "Facade & skylights" };
+    const key = new URLSearchParams(location.search).get("topic") ?? "";
+    const topic = Object.hasOwn(topics, key) ? topics[key] : "";
+    const note = form.querySelector<HTMLElement>(".co-topic")!;
+    if (topic) {
+      note.textContent = `Enquiry: ${topic}`;
+      note.hidden = false;
+    }
+    // no backend yet: hand the enquiry to the visitor's email app (same behaviour as the rest of the site)
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const d = new FormData(form);
+      const to = form.dataset.endpointEmail ?? "enquiry@uniframe.com";
+      const subject = encodeURIComponent(`Callback request${topic ? ` (${topic})` : ""} — ${d.get("name") ?? "Website"}`);
+      const body = encodeURIComponent(
+        `Name: ${d.get("name")}\nMobile: ${phone.clean()}\nEmail: ${d.get("email") || "-"}\nCity: ${d.get("city") || "-"}\nInterested in: ${d.get("interest") || "-"}${topic ? `\nEnquiry about: ${topic}` : ""}`
+      );
+      window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+      form.querySelector<HTMLElement>(".co-ok")!.hidden = false;
+    });
+  }
+</script>
+
 <style is:global>
-  .ct {
-    padding: clamp(4rem, 8vw, 7rem) 0 clamp(4rem, 8vw, 7rem);
-    background: var(--pg-texture);
+  .co {
+    --col: min(100vw - 2 * var(--gutter), var(--content-max));
+    --u: calc(var(--col) / 1168);
+    background: #0a0a0c;
+    color: #f4f4f2;
   }
-  .ct__card {
-    position: relative;
-    padding: 1.8rem 1.8rem 2.1rem;
-    min-height: 11rem;
+  .co-col {
+    width: var(--col);
+    margin-inline: auto;
   }
-  .ct__card .pg-num {
-    position: absolute;
-    top: 1.2rem;
-    right: 1.4rem;
-  }
-  .ct__value {
-    display: block;
-    margin-top: 1.1rem;
+  .co h1,
+  .co h2 {
     font-family: var(--font-poppins);
-    font-weight: 300;
-    font-size: clamp(1.3rem, 1.9vw, 1.7rem);
-    line-height: 1.2;
-    letter-spacing: -0.03em;
-    color: #f3f3f3;
-    overflow-wrap: anywhere;
+    font-weight: 600;
+    color: #f4f4f2;
   }
-  a.ct__value:hover {
+  .co-top {
+    padding: calc(84px + 20 * var(--u)) 0 calc(50 * var(--u));
+  }
+  .co-top__grid {
+    display: grid;
+    grid-template-columns: calc(555 * var(--u)) minmax(0, 1fr);
+    align-items: start;
+  }
+  .co h1 {
+    font-size: calc(76 * var(--u));
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+  }
+  .co-lead {
+    max-width: max(19rem, 345 * var(--u));
+    margin-top: calc(22 * var(--u));
+    font-size: max(13.5px, 13.5 * var(--u));
+    line-height: 1.72;
+    color: #9b9ba1;
+  }
+  .co-reach {
+    display: grid;
+    /* the phone number stands where the design puts it, and moves over if the email address needs the room */
+    grid-template-columns: minmax(max-content, calc(322 * var(--u) - 24px)) minmax(max-content, 1fr);
+    column-gap: 24px;
+    row-gap: calc(36 * var(--u));
+    padding-top: calc(18 * var(--u));
+  }
+  .co-label {
+    font-size: max(12px, 11.5 * var(--u));
+    line-height: 1.4;
+    color: #8c8c92;
+  }
+  .co-big {
+    display: inline-block;
+    margin-top: calc(8 * var(--u));
+    font-family: var(--font-poppins);
+    font-weight: 600;
+    font-size: max(18px, 22 * var(--u));
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    transition: color 0.25s;
+  }
+  .co-connect {
+    grid-column: 1 / -1;
+  }
+  .co-connect ul {
+    display: grid;
+    grid-template-columns: repeat(3, calc(178 * var(--u)));
+    margin: calc(10 * var(--u)) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: max(13.5px, 13.5 * var(--u));
+  }
+  .co-connect a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    transition: color 0.25s;
+  }
+  .co-big:hover,
+  .co-connect a:hover {
     color: var(--color-champagne-soft);
   }
-  .ct__sub {
-    margin-top: 0.8rem;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: rgb(255 255 255 / 0.55);
-  }
-  .ct__map {
-    margin-top: 1.25rem;
-    height: clamp(18rem, 36vw, 28rem);
+
+  .co-banner {
+    height: clamp(220px, calc(380 * var(--u)), 70svh);
     overflow: hidden;
+  }
+  .co-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 46%;
+  }
+
+  .co-low {
+    padding: calc(66 * var(--u)) 0 calc(70 * var(--u));
+  }
+  .co-low__grid {
+    display: grid;
+    grid-template-columns: calc(513 * var(--u)) minmax(0, 1fr);
+    align-items: start;
+  }
+  .co h2 {
+    font-size: max(19px, 21 * var(--u));
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .co address {
+    display: grid;
+    gap: calc(6 * var(--u));
+    max-width: max(19rem, 320 * var(--u));
+    margin-top: calc(22 * var(--u));
+    font-style: normal;
+    font-size: max(13.5px, 13.5 * var(--u));
+    line-height: 1.72;
+    color: #9b9ba1;
+  }
+  .co-directions {
+    display: inline-block;
+    margin-top: calc(24 * var(--u));
+    font-size: max(12.5px, 12 * var(--u));
+    color: #c79d6d;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .co-directions:hover {
+    color: #e0bd92;
+  }
+
+  .co-form {
+    scroll-margin-top: 90px;
+  }
+  .co-topic {
+    margin-top: 0.5rem;
+    font-size: max(13px, 13 * var(--u));
+    color: var(--color-champagne-soft);
+  }
+  .co-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: calc(26 * var(--u));
+    row-gap: calc(8 * var(--u));
+    margin-top: calc(14 * var(--u));
+  }
+  .co-wide {
+    grid-column: 1 / -1;
+  }
+  .co-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .co-fields label {
+    display: block;
+  }
+  .co-fields input,
+  .co-fields select {
+    width: 100%;
+    height: max(52px, 64 * var(--u));
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #2a2a2e;
+    border-radius: 0;
+    background: transparent;
+    font: 400 max(14px, 13.5 * var(--u)) var(--font-sans);
+    color: #f4f4f2;
+    outline: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.25s;
+  }
+  .co-fields input::placeholder {
+    color: #9b9ba1;
+    opacity: 1;
+  }
+  .co-fields select {
+    cursor: pointer;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%239b9ba1' stroke-width='1.3'%3E%3Cpath d='M.5.5 5 5l4.5-4.5'/%3E%3C/svg%3E") right 14px center no-repeat;
+  }
+  .co-fields option {
+    color: #111;
+    background: #fff;
+  }
+  .co-fields input:focus,
+  .co-fields select:focus {
+    border-bottom-color: var(--color-champagne);
+  }
+  .co-fields input:user-invalid {
+    border-bottom-color: #d64545;
+  }
+  .co-send {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(18 * var(--u));
+    margin-top: calc(36 * var(--u));
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: max(13px, 13 * var(--u));
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #f4f4f2;
+  }
+  .co-send i {
+    display: grid;
+    place-items: center;
+    width: max(40px, 40 * var(--u));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #f4f4f2;
+    color: #0a0a0c;
+    transition: background-color 0.25s, color 0.25s, transform 0.3s var(--ease-lux);
+  }
+  .co-send svg {
+    width: 38%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+  }
+  .co-send:hover i {
+    background: var(--color-champagne);
+    color: #fff;
+    transform: translateX(4px);
+  }
+  .co-ok {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--color-champagne-soft);
+  }
+
+  /* upright tablets and phones: one column */
+  @media (max-width: 860px) {
+    .co {
+      --col: calc(100vw - 2 * var(--gutter));
+      --u: 1px;
+    }
+    .co-top {
+      padding: 104px 0 40px;
+    }
+    .co-top__grid,
+    .co-low__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
+    .co h1 {
+      font-size: clamp(46px, 14vw, 76px);
+    }
+    .co-reach {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px 56px;
+      padding-top: 0;
+    }
+    .co-connect {
+      width: 100%;
+    }
+    .co-connect ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 36px;
+    }
+    .co-banner {
+      height: clamp(240px, 56vw, 420px);
+    }
+    .co-low {
+      padding: 48px 0 56px;
+    }
+    .co-send {
+      margin-top: 30px;
+    }
+  }
+  @media (max-width: 560px) {
+    .co-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

@@ -3,6 +3,7 @@ import { Font, Image } from "astro:assets";
 import InnerNav from "../components/InnerNav.astro";
 import Footer from "../components/Footer.astro";
 import { images } from "../assets/images";
+import { company } from "../data/company";
 import "../styles/global.css";
 
 interface Props {
@@ -13,9 +14,11 @@ interface Props {
   preloader?: boolean;
   /** "none" = the page draws its own top bar (the Aluminium homepage puts it inside the hero); default = the site-wide header with the full menu */
   nav?: "default" | "none";
+  /** "slim" = one line of legal text, as the contact page design has it; default = the full footer */
+  footer?: "default" | "slim";
 }
 
-const { title, description, path, ogImage = images.pageProducts.src, preloader = false, nav = "default" } = Astro.props;
+const { title, description, path, ogImage = images.pageProducts.src, preloader = false, nav = "default", footer = "default" } = Astro.props;
 const canonical = new URL(path, Astro.site).toString();
 const fullTitle = title.includes("PROMINANCE") ? title : `${title} | PROMINANCE`;
 ---
@@ -51,6 +54,7 @@ const fullTitle = title.includes("PROMINANCE") ? title : `${title} | PROMINANCE`
 
     <Font cssVariable="--font-sans-raw" preload />
     <Font cssVariable="--font-poppins-raw" />
+    <slot name="head" />
   </head>
   <body>
     {
@@ -75,7 +79,16 @@ const fullTitle = title.includes("PROMINANCE") ? title : `${title} | PROMINANCE`
     <main>
       <slot />
     </main>
-    <Footer />
+    {
+      footer === "slim" ? (
+        <footer class="uff-slim">
+          <p>© {new Date().getFullYear()} {company.legalName}</p>
+          <p>uPVC &amp; Aluminium Window Systems</p>
+        </footer>
+      ) : (
+        <Footer />
+      )
+    }
     <script src="../animations/site.ts"></script>
   </body>
 </html>

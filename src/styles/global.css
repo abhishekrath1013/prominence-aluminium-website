@@ -318,6 +318,19 @@ html.uf-custom-cursor button {
   transform: scaleX(0.35);
 }
 
+/* ---------- the one-line footer (contact page) ---------- */
+.uff-slim {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 1.5rem max(var(--gutter), 50% - var(--content-max) / 2) 1.7rem;
+  border-top: 1px solid #232326;
+  background: #0a0a0c;
+  font-size: 0.75rem;
+  color: #8c8c92;
+}
+
 /* ---------- Lenis ---------- */
 html.lenis,
 html.lenis body {

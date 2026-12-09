@@ -1,168 +1,372 @@
 ---
-import { Image } from "astro:assets";
+// About us, built to the client's page design: the plant from above → "Designed to frame the world outside" with four
+// figures → mission and vision → the four product series → the latest reels → the four locations → the PWDS brands.
+// The enquiry block and the footer are the site's own.
+// Sizes are the design's pixels on its 1280px artboard (48px margins), scaled to the site's content column (--u).
+import { Image, Font, getImage } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHero from "../components/PageHero.astro";
 import StudioInvite from "../components/StudioInvite.astro";
-import { images } from "../assets/images";
-import factory from "../assets/home/factory.jpg";
-import { sisterBrands, engineeringStats } from "../data/company";
+import plant from "../assets/inner/about/plant.jpg";
+import villa from "../assets/inner/about/villa.jpg";
+import sliding from "../assets/inner/about/sliding.jpg";
+import casement from "../assets/inner/about/casement.jpg";
+import facade from "../assets/inner/about/facade.jpg";
+import geometric from "../assets/inner/about/geometric.jpg";
+import pws from "../assets/inner/about/brands/pws.svg";
+import homworks from "../assets/inner/about/brands/homworks.svg";
+import uniceil from "../assets/inner/about/brands/uniceil.svg";
+import sofas from "../assets/inner/about/brands/sofas.svg";
+import { reels, reelVideo, reelLink } from "../data/reels";
+import { company } from "../data/company";
 
-// the Coimbatore facility, one photograph at a time
-const factorySlides = [
-  { image: images.factoryShopFloor, caption: "The extrusion hall", alt: "Rows of extrusion lines on the shop floor of the Coimbatore factory.", position: "50% 60%" },
-  { image: images.factoryDie, caption: "Profile extrusion", alt: "A white profile leaving the extrusion die, fed by cooling and vacuum lines.", position: "55% 45%" },
-  { image: images.factoryMixing, caption: "The mixing plant", alt: "The automated mixing plant, with its vessels, hoppers and steel stairway.", position: "50% 55%" },
-  { image: images.factoryToolRoom, caption: "The tool room", alt: "Two tooling specialists inspecting and servicing extrusion dies.", position: "50% 22%" },
-  { image: images.factoryTesting, caption: "Quality testing", alt: "Gloved hands measuring a profile section on an optical measuring instrument.", position: "50% 55%" },
+const figures = [
+  { value: "6063 T-6", label: "Virgin Aluminium", text: "Excellent structural strength and natural corrosion resistance." },
+  { value: "1,00,000", label: "Cycles Tested", text: "Rigorously tested hardware for smooth, reliable operation." },
+  { value: "25 Years", label: "Surface Warranty", text: "Super-durable powder coating built against corrosion." },
+  { value: "100%", label: "Recyclable", text: "Sustainable profiles with warrantied gaskets and hardware." },
 ];
 
-const values = [
-  { title: "Sustainability", body: "Naturally corrosion-resistant, 100% recyclable virgin aluminium." },
-  { title: "Quality & Reliability", body: "Rigorously tested hardware, gaskets and finishes, backed by warranty." },
-  { title: "Performance & Security", body: "Vault-like durability engineered into every locking system." },
-  { title: "Customisation", body: "The freedom to specify a finish, configuration and scale for every space." },
+const series = [
+  { title: "Sliding Series Doors & Windows", href: "/sliding/", image: sliding },
+  { title: "Casement Series Doors & Windows", href: "/casement/", image: casement },
+  { title: "Facade & Sky Lights, Skirtings & Shrouds", href: "/facade-sky-lights/", image: facade },
+  { title: "Geometrical Windows", href: "/facade-sky-lights/#geometrical-windows", image: geometric },
+];
+
+const channels = [
+  { label: "Instagram", href: company.social.instagram },
+  { label: "LinkedIn", href: company.social.linkedin },
+  { label: "YouTube", href: company.social.youtube },
+];
+// the newest four of the reels, leaving out last year's expo stand now that this year's is up
+const posts = reels.filter((r) => r.id !== "DDjpMhoP41B").slice(0, 4);
+const covers = await Promise.all(posts.map((p) => getImage({ src: p.still, width: 540, format: "webp", quality: 84 })));
+
+const locations = [
+  { city: "Coimbatore", area: "Head office", hq: true, address: "PWDS Extrusions Private Limited, 538/2 Airport Service Road, Alagu Nagar, Civil Aerodrome Post, Coimbatore – 641014" },
+  { city: "Hyderabad", area: "Kondapur", address: "Rajarajeswara Colony, Kondapur, Hyderabad, Telangana – 500084" },
+  { city: "Puducherry", area: "Kottakuppam", address: "2 ECR Bypass, Auroville Link Road, Kottakuppam, Tamil Nadu – 605104" },
+  { city: "Bharuch", area: "GIDC", address: "Narmadanagar, Phase 1, GIDC, Bharuch – 392015, Gujarat" },
+];
+
+// w = the logo's width on the design
+const brands = [
+  { name: "Prominance Window Systems", logo: pws, w: 240, href: company.mainSite },
+  { name: "Prominance Homworks", logo: homworks, w: 230, href: "https://homworks.com" },
+  { name: "Prominance Uniceil — wall, ceiling, facade", logo: uniceil, w: 204, href: "https://theuniceil.com" },
+  { name: "Prominance Sofas", logo: sofas, w: 148, href: "" },
 ];
 ---
 
 <BaseLayout
   title="About Prominance"
-  description="PROMINANCE is a precision-engineered aluminium window and door systems brand, manufactured by PWDS Extrusions Private Limited in Coimbatore, India."
+  description="PROMINANCE makes premium aluminium window and door systems: 6063 T-6 virgin aluminium, hardware tested to 1 lakh cycles and a 25-year surface warranty. Crafted in Coimbatore."
   path="/about-us/"
-  ogImage={images.pageAbout.src}
+  ogImage={plant.src}
 >
-  <PageHero eyebrow="About us" slides={factorySlides} interval={3500}>
-    Precision, by design.
-    <Fragment slot="description">
-      <blockquote class="ph__quote">
-        “The finest window is decided long before it reaches your wall: in the blend, in the die, and in the hands that check it.”
-      </blockquote>
-    </Fragment>
-    <Fragment slot="cta">
-      <a href="/products/" class="btn-pg">Explore products</a>
-      <a href="/contact-us/" class="btn-pg btn-pg--ghost">Contact us</a>
-    </Fragment>
-  </PageHero>
+  <Fragment slot="head">
+    <Font cssVariable="--font-jakarta-raw" />
+    <Font cssVariable="--font-montserrat-raw" />
+  </Fragment>
 
-  <!-- mission + vision -->
-  <section class="ab ab--pattern pg-pattern">
-    <div class="container-frame">
-      <p class="label-eyebrow text-champagne" data-reveal="fade">Our mission</p>
-      <h2 class="display-lg ab__mission" data-split>
-        To craft precision-engineered aluminium window systems, customisable and vault-like in quality, backed by
-        service that makes Prominance a trusted partner in framing every space.
-      </h2>
-      <div class="ab__vision pg-glass" data-reveal="up">
-        <p class="label-eyebrow text-champagne">Our vision</p>
-        <p>
-          To become the global standard for premium aluminium window systems — recognised for quality, aesthetics and
-          sustainable innovation, and trusted by architects and homeowners to beautifully frame every space.
-        </p>
+  <div class="au">
+    <!-- hero -->
+    <section class="au-hero">
+      <Image src={plant} alt="The Prominance manufacturing campus in Coimbatore, seen from above" class="au-hero__img" widths={[900, 1600, 2200, 2880]} sizes="(max-width: 700px) 220vw, 100vw" loading="eager" fetchpriority="high" quality={84} />
+      <div class="au-col au-hero__copy" data-reveal="up">
+        <p class="au-eyebrow">About Prominance</p>
+        <h1>Prominance Your View</h1>
+        <p>Premium aluminium window and door systems.</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- values, over a photograph -->
-  <section class="ab ab--photo">
-    <Image src={images.pageAbout} alt="" class="ab__bg" loading="lazy" widths={[900, 1600]} sizes="100vw" />
-    <div class="ab__shade" aria-hidden="true"></div>
-    <div class="container-frame relative">
-      <p class="label-eyebrow text-champagne" data-reveal="fade">What we stand for</p>
-      <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          values.map((v, i) => (
-            <div class="ab__value pg-glass" data-reveal="up">
-              <span class="pg-num">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{v.title}</h3>
-              <p>{v.body}</p>
+    <!-- the story and its four figures -->
+    <section class="au-story">
+      <div class="au-col">
+        <div class="au-story__grid">
+          <p class="au-pill" data-reveal="fade">Architectural Precision</p>
+          <div>
+            <h2 data-reveal="up">Designed to frame the world outside</h2>
+            <div class="au-story__row">
+              <figure data-reveal="up">
+                <Image src={villa} alt="A hillside villa with floor-to-ceiling glazing above an infinity pool" widths={[600, 900, 1024]} sizes="(max-width: 860px) 92vw, 40vw" loading="lazy" quality={86} />
+              </figure>
+              <div data-reveal="up">
+                <p>
+                  Prominance is a premier provider of high-quality aluminium window and door systems, engineered to enhance modern
+                  spaces with durability, strength and elegant design. Slim profiles and expansive glass areas maximize your
+                  connection with the outside world. Our aluminium is naturally corrosion-resistant and 100% recyclable, with
+                  rigorously tested, warrantied gaskets and hardware.
+                </p>
+                <ul class="au-chips">
+                  <li>100+ Colours of Shades</li>
+                  <li>Warrantied Hardware</li>
+                </ul>
+              </div>
             </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+          </div>
+        </div>
 
-  <!-- by the numbers -->
-  <section class="ab ab--dark">
-    <div class="container-frame">
-      <p class="label-eyebrow text-champagne" data-reveal="fade">By the numbers</p>
-      <h2 class="display-lg ab__title" data-split>Engineered, tested, guaranteed.</h2>
-      <div class="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <ul class="au-figures">
+          {
+            figures.map((f) => (
+              <li data-reveal="up">
+                <p class="au-figures__value">{f.value}</p>
+                <h3>{f.label}</h3>
+                <p>{f.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- mission and vision -->
+    <section class="au-aim">
+      <div class="au-col">
+        <div class="au-aim__row" data-reveal="up">
+          <div>
+            <p class="au-aim__tag"><span>01</span>Purpose</p>
+            <h2>Mission</h2>
+          </div>
+          <div>
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 5.500v5.800c0 4.400 3 7.900 7 9.700 4-1.800 7-5.300 7-9.700V5.500z"></path></svg>
+              Vault-like quality &amp; lasting durability
+            </h3>
+            <p>Precision-engineered aluminium window systems designed to be <b>vault-like</b>, combining <b>lasting durability</b> and <b>superior security</b> with modern aesthetics. The trusted partner in framing your world, with the freedom to customize and the peace of mind of <b>vault-like quality</b>.</p>
+          </div>
+        </div>
+        <div class="au-aim__row" data-reveal="up">
+          <div>
+            <p class="au-aim__tag"><span>02</span>Direction</p>
+            <h2>Vision</h2>
+          </div>
+          <div>
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              Global standard for effortless aesthetics
+            </h3>
+            <p>To be the <b>global standard</b> for premium aluminium window systems, recognized for <b>vault-like quality</b>, <b>effortless aesthetics</b> and <b>sustainable innovation</b>. The brand architects and homeowners trust to frame every space.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- the four series -->
+    <section class="au-series">
+      <div class="au-col">
+        <div class="au-series__head" data-reveal="up">
+          <div>
+            <p class="au-eyebrow">Architectural systems</p>
+            <h2>Our Products</h2>
+          </div>
+          <p>Slim-profile fenestration engineered for expansive glass spans and bespoke architectural openings.</p>
+        </div>
+        <ul class="au-series__grid">
+          {
+            series.map((s, i) => (
+              <li data-reveal="up">
+                <a href={s.href}>
+                  <Image src={s.image} alt="" widths={[420, 640, 1000]} sizes="(max-width: 560px) 92vw, (max-width: 860px) 45vw, 22vw" loading="lazy" quality={86} />
+                  <span class="au-series__panel">
+                    <span class="au-series__no">Series 0{i + 1}</span>
+                    <span class="au-series__title">{s.title}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- the latest reels -->
+    <section class="au-social">
+      <div class="au-social__wrap">
+        <div class="au-social__head" data-reveal="up">
+          <div>
+            <p class="au-social__eyebrow">Social activity</p>
+            <h2>Latest from our channels.</h2>
+          </div>
+          <ul>
+            {
+              channels.map((c) => (
+                <li>
+                  <a href={c.href} target="_blank" rel="noopener noreferrer">
+                    {c.label}
+                    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M3.500 2H10v6.500"></path></svg>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <ul class="au-social__grid">
+          {
+            posts.map((p, i) => (
+              <li data-reveal="up">
+                <a class="au-post" href={reelLink(p.id)} target="_blank" rel="noopener noreferrer" data-play={reelVideo(p.id)} aria-label={`Play the reel by ${p.by}: ${p.text}`}>
+                  <img src={covers[i].src} alt="" width="540" height="960" loading="lazy" decoding="async" />
+                  <span class="au-post__top"><span>Instagram</span><span>{p.length}</span></span>
+                  <span class="au-post__play" aria-hidden="true"><svg viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z"></path></svg></span>
+                  <span class="au-post__foot">
+                    <span class="au-post__text">{p.text}</span>
+                    <span class="au-post__by">@{p.by}</span>
+                    <span class="au-post__by">{p.date}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- locations -->
+    <section class="au-loc">
+      <div class="au-col">
+        <div class="au-loc__head" data-reveal="up">
+          <h2>Our locations</h2>
+          <p>{locations.length} locations</p>
+        </div>
+        <ul class="au-loc__grid">
+          {
+            locations.map((l) => (
+              <li data-reveal="up">
+                <h3>{l.city}</h3>
+                <p class:list={["au-loc__area", l.hq && "is-hq"]}>{l.area}</p>
+                <address>{l.address}</address>
+                {l.hq && (
+                  <p class="au-loc__phone">
+                    Toll-free: <a href={company.phoneHref}>{company.phoneDisplay}</a>
+                  </p>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+        <a class="au-loc__btn" href="/contact-us/">
+          Find a dealer near you
+          <svg viewBox="0 0 16 14" aria-hidden="true"><path d="M1 7h13M8.500 1.500 14 7l-5.500 5.500"></path></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- our creative brands -->
+    <section class="au-brands">
+      <p class="au-brands__kicker">PWDS Group</p>
+      <h2>Our Creative <strong>Brands</strong></h2>
+      <ul>
         {
-          engineeringStats.map((s) => (
-            <div class="ab__stat pg-glass" data-reveal="up">
-              <p class="ab__statval">{s.value}</p>
-              {s.unit && <p class="label-eyebrow text-champagne">{s.unit}</p>}
-              <p class="ab__statlabel">{s.label}</p>
-            </div>
+          brands.map((b) => (
+            <li style={`--w:${b.w}`}>
+              {b.href ? (
+                <a href={b.href} target="_blank" rel="noopener noreferrer">
+                  <img src={b.logo.src} alt={b.name} width={b.logo.width} height={b.logo.height} loading="lazy" />
+                </a>
+              ) : (
+                <img src={b.logo.src} alt={b.name} width={b.logo.width} height={b.logo.height} loading="lazy" />
+              )}
+            </li>
           ))
         }
-      </div>
-    </div>
-  </section>
+      </ul>
+    </section>
+  </div>
 
-  <!-- the factory -->
-  <section class="ab ab--factory">
-    <Image src={factory} alt="Aerial view of the Prominance manufacturing campus" class="ab__bg" loading="lazy" widths={[1200, 1800, 2400]} sizes="100vw" />
-    <div class="ab__shade ab__shade--factory" aria-hidden="true"></div>
-    <div class="container-frame relative">
-      <p class="label-eyebrow text-champagne" data-reveal="fade">Crafted in Coimbatore</p>
-      <h2 class="display-lg ab__title" data-split>Where every great view begins.</h2>
-      <p class="ab__text" data-reveal="up">
-        Every Prominance system is made at our facility in Coimbatore, Tamil Nadu. Here extrusion, tooling and quality
-        testing work side by side, so each profile is shaped with patience, measured with rigour and proven long before
-        it frames your horizon.
-      </p>
-    </div>
-  </section>
-
-  <!-- sister brands -->
-  <section class="ab ab--dark">
-    <div class="container-frame">
-      <p class="label-eyebrow text-champagne" data-reveal="fade">Our creative brands</p>
-      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-        {
-          sisterBrands.map((b, i) => (
-            <a href={b.href} target="_blank" rel="noopener noreferrer" class="ab__brand pg-glass" data-reveal="up">
-              <span class="pg-num">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{b.name}</h3>
-              <p>{b.line}</p>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+  <!-- a reel pressed above plays here, with sound -->
+  <dialog class="au-player" data-player aria-label="Reel">
+    <button type="button" data-player-close aria-label="Close video">×</button>
+    <video controls playsinline></video>
+  </dialog>
 
   <StudioInvite />
 </BaseLayout>
 
+<script>
+  const player = document.querySelector<HTMLDialogElement>("[data-player]");
+  const video = player?.querySelector("video");
+  if (player && video && typeof player.showModal === "function") {
+    const lenis = () => (window as any).__lenis;
+    document.querySelectorAll<HTMLAnchorElement>("[data-play]").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        // a modified click still opens the reel on Instagram in a new tab
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        video.src = card.dataset.play!;
+        player.showModal();
+        video.play().catch(() => {});
+        lenis()?.stop();
+        document.documentElement.style.overflow = "hidden";
+      });
+    });
+    player.querySelector("[data-player-close]")?.addEventListener("click", () => player.close());
+    player.addEventListener("click", (e) => e.target === player && player.close()); // a press on the dimmed page
+    player.addEventListener("close", () => {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      lenis()?.start();
+      document.documentElement.style.overflow = "";
+    });
+  }
+</script>
+
 <style is:global>
-  .ab {
+  .au {
+    --jakarta: var(--font-jakarta-raw), "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+    --montserrat: var(--font-montserrat-raw), "Montserrat", "Segoe UI", system-ui, sans-serif;
+    --col: min(100vw - 2 * var(--gutter), var(--content-max));
+    --u: calc(var(--col) / 1184);
+    --gold: #c3a368;
+    --grey: #96979d;
+    padding-top: 66px; /* the header floats over the page; the design starts below it */
+    background: #121317;
+    font-family: var(--jakarta);
+    font-weight: 400;
+    color: #f2f2f3;
+  }
+  .au-col {
+    width: var(--col);
+    margin-inline: auto;
+  }
+  .au h1,
+  .au h2,
+  .au h3 {
+    font-family: var(--jakarta);
+    font-weight: 400;
+    color: #f2f2f3;
+  }
+  .au ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .au address {
+    font-style: normal;
+  }
+  .au-eyebrow {
+    font-size: max(11px, 12 * var(--u));
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* ---------------- hero ---------------- */
+  .au-hero {
     position: relative;
     isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: clamp(420px, calc(600 * var(--u)), 100svh - 66px);
     overflow: hidden;
-    padding: clamp(4.5rem, 9vw, 8rem) 0;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
   }
-  .ab--dark {
-    background: var(--pg-texture);
-  }
-  .ab__mission {
-    margin-top: 1.6rem;
-    max-width: 62rem;
-    text-wrap: balance;
-  }
-  .ab__vision {
-    margin-top: clamp(3rem, 6vw, 5rem);
-    max-width: 46rem;
-    padding: 2rem 2.2rem 2.2rem;
-  }
-  .ab__vision p:last-child {
-    margin-top: 1rem;
-    font-size: 1.1rem;
-    line-height: 1.65;
-    color: rgb(255 255 255 / 0.78);
-  }
-  .ab__bg {
+  .au-hero__img {
     position: absolute;
     inset: 0;
     z-index: -2;
@@ -170,94 +374,744 @@ const values = [
     height: 100%;
     object-fit: cover;
   }
-  .ab__shade {
+  .au-hero::after {
+    content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, rgb(10 10 11 / 0.8), rgb(10 10 11 / 0.55) 50%, rgb(10 10 11 / 0.85));
+    background: linear-gradient(90deg, rgb(16 18 24 / 0.7), rgb(16 18 24 / 0.5));
   }
-  .ab__shade--factory {
-    background: linear-gradient(90deg, rgb(10 10 11 / 0.85) 0%, rgb(10 10 11 / 0.45) 55%, rgb(10 10 11 / 0.2) 100%);
-  }
-  .ab__value {
-    padding: 1.6rem 1.4rem 1.9rem;
-    min-height: 15rem;
-  }
-  .ab__value h3,
-  .ab__brand h3 {
-    margin-top: 2.2rem;
-    font-family: var(--font-poppins);
+  .au h1 {
+    margin-top: calc(14 * var(--u));
     font-weight: 300;
-    font-size: 1.4rem;
-    line-height: 1.2;
-    letter-spacing: -0.03em;
-    color: #f3f3f3;
-  }
-  .ab__value p,
-  .ab__brand p {
-    margin-top: 0.9rem;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: rgb(255 255 255 / 0.55);
-  }
-  .ab__title {
-    margin-top: 1.2rem;
-    max-width: 48rem;
-    text-wrap: balance;
-  }
-  .ab__stat {
-    padding: 1.8rem 1.4rem 2rem;
-  }
-  .ab__statval {
-    font-family: var(--font-poppins);
-    font-weight: 300;
-    font-size: clamp(1.55rem, 2vw, 1.8rem);
-    white-space: nowrap;
-    line-height: 1;
+    font-size: calc(62 * var(--u));
+    line-height: 1.14;
     letter-spacing: -0.035em;
-    color: #f3f3f3;
-    margin-bottom: 0.7rem;
   }
-  .ab__statlabel {
-    margin-top: 1.1rem;
-    font-size: 0.9rem;
-    line-height: 1.45;
-    color: rgb(255 255 255 / 0.6);
-  }
-  .ab--factory {
-    padding: clamp(7rem, 16vw, 14rem) 0;
-  }
-  .ab__text {
-    margin-top: 1.6rem;
-    max-width: 34rem;
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: rgb(255 255 255 / 0.75);
-  }
-  .ab__brand {
-    display: block;
-    padding: 1.8rem 1.8rem 2.1rem;
-    transition: transform 0.6s var(--ease-lux), background-color 0.4s ease;
-  }
-  .ab__brand:hover {
-    transform: translateY(-6px);
-    background: rgb(14 14 16 / 0.85);
+  .au-hero__copy > p:last-child {
+    margin-top: calc(14 * var(--u));
+    font-size: max(15px, 17 * var(--u));
+    line-height: 1.55;
+    color: rgb(255 255 255 / 0.85);
   }
 
-  /* large desktop: the wider columns take the larger type */
-  @media (min-width: 1800px), (min-width: 1280px) and (max-resolution: 1.75dppx) and (pointer: fine) {
-    .ab__value {
-      padding: 1.8rem 1.8rem 2.1rem;
+  /* ---------------- story ---------------- */
+  .au-story {
+    padding: calc(96 * var(--u)) 0 calc(98 * var(--u));
+    background: #1c1d21;
+  }
+  .au-story__grid {
+    display: grid;
+    grid-template-columns: calc(308 * var(--u)) minmax(0, 1fr);
+    align-items: start;
+  }
+  .au-pill {
+    justify-self: start;
+    padding: calc(7 * var(--u)) calc(17 * var(--u));
+    border: 1px solid #2c2e34;
+    border-radius: 999px;
+    background: #212329;
+    font-size: max(11px, 11.5 * var(--u));
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+  }
+  .au-story h2 {
+    font-size: calc(38 * var(--u));
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .au-story__row {
+    display: grid;
+    grid-template-columns: calc(422 * var(--u)) minmax(0, 1fr);
+    column-gap: calc(32 * var(--u));
+    align-items: center;
+    margin-top: calc(34 * var(--u));
+  }
+  .au-story figure {
+    height: calc(321 * var(--u));
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #33353c;
+    border-radius: calc(20 * var(--u));
+  }
+  .au-story figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+  .au-story__row p {
+    font-size: max(14px, 15 * var(--u));
+    line-height: 1.62;
+    color: #a4a5ab;
+  }
+  .au .au-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(12 * var(--u));
+    margin-top: calc(20 * var(--u));
+  }
+  .au-chips li {
+    padding: calc(7 * var(--u)) calc(14 * var(--u));
+    border: 1px solid #31333a;
+    border-radius: calc(6 * var(--u));
+    background: #22242a;
+    font-size: max(11.5px, 12 * var(--u));
+    letter-spacing: 0.04em;
+  }
+  .au .au-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: calc(32 * var(--u));
+    margin-top: calc(48 * var(--u));
+    padding-top: calc(48 * var(--u));
+    border-top: 1px solid #2d2f35;
+  }
+  .au-figures__value {
+    font-size: calc(39 * var(--u));
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  .au .au-figures h3 {
+    margin-top: calc(8 * var(--u));
+    font-size: max(13px, 15 * var(--u));
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--gold);
+  }
+  .au-figures p:last-child {
+    max-width: calc(280 * var(--u));
+    margin-top: calc(10 * var(--u));
+    font-size: max(12.5px, 13 * var(--u));
+    line-height: 1.6;
+    color: var(--grey);
+  }
+
+  /* ---------------- mission and vision ---------------- */
+  .au-aim {
+    padding: calc(112 * var(--u)) 0 calc(112 * var(--u));
+    border-block: 1px solid #25262c;
+  }
+  .au-aim__row {
+    display: grid;
+    grid-template-columns: calc(411 * var(--u)) minmax(0, 1fr);
+    align-items: start;
+  }
+  .au-aim__row + .au-aim__row {
+    margin-top: calc(50 * var(--u));
+    padding-top: calc(50 * var(--u));
+    border-top: 1px solid #292b31;
+  }
+  .au-aim__row > div:last-child {
+    padding-left: calc(33 * var(--u));
+    border-left: 1px solid #292b31;
+  }
+  .au-aim__tag {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    font-size: max(11px, 12 * var(--u));
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+  .au-aim__tag span {
+    color: var(--gold);
+  }
+  .au-aim__tag span::after {
+    content: "";
+    display: inline-block;
+    width: calc(24 * var(--u));
+    height: 1px;
+    margin-left: calc(12 * var(--u));
+    vertical-align: middle;
+    background: #33353c;
+  }
+  .au-aim h2 {
+    margin-top: calc(14 * var(--u));
+    font-weight: 300;
+    font-size: calc(62 * var(--u));
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .au .au-aim h3 {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--u));
+    font-size: max(16px, 19 * var(--u));
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  .au-aim svg {
+    flex: none;
+    width: max(17px, 19 * var(--u));
+    height: max(17px, 19 * var(--u));
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+  }
+  .au-aim__row p:not(.au-aim__tag) {
+    max-width: calc(690 * var(--u));
+    margin-top: calc(18 * var(--u));
+    font-size: max(14.5px, 17 * var(--u));
+    line-height: 1.82;
+    color: var(--grey);
+  }
+  .au-aim b {
+    font-weight: 500;
+    color: #e6d3a6;
+  }
+
+  /* ---------------- the four series ---------------- */
+  .au-series {
+    padding: calc(70 * var(--u)) 0 calc(96 * var(--u));
+    border-bottom: 1px solid #25262c;
+  }
+  .au-series__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: calc(26 * var(--u));
+    border-bottom: 1px solid #2d2f35;
+  }
+  .au-series h2,
+  .au-social h2,
+  .au-loc h2 {
+    margin-top: calc(6 * var(--u));
+    font-size: calc(39 * var(--u));
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+  }
+  .au-series__head > p {
+    max-width: calc(448 * var(--u));
+    font-size: max(13.5px, 15 * var(--u));
+    line-height: 1.62;
+    color: var(--grey);
+  }
+  .au .au-series__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(25 * var(--u));
+    margin-top: calc(48 * var(--u));
+  }
+  .au-series__grid a {
+    position: relative;
+    display: block;
+    height: calc(306 * var(--u));
+    overflow: hidden;
+    border: 1px solid #33353c;
+    border-radius: calc(22 * var(--u));
+  }
+  .au-series__grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1s var(--ease-lux);
+  }
+  .au-series__grid a:hover img,
+  .au-series__grid a:focus-visible img {
+    transform: scale(1.05);
+  }
+  .au-series__panel {
+    position: absolute;
+    inset: auto 0 0;
+    display: block;
+    min-height: calc(98 * var(--u));
+    padding: calc(20 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)) calc(21 * var(--u));
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(18 19 23 / 0.68);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .au-series__no {
+    display: block;
+    font-size: max(11px, 12 * var(--u));
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .au-series__title {
+    display: block;
+    margin-top: calc(6 * var(--u));
+    font-size: max(13px, 14.5 * var(--u));
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+  }
+
+  /* ---------------- social ---------------- */
+  .au-social {
+    padding: calc(60 * var(--u)) 0 calc(80 * var(--u));
+    border-bottom: 1px solid #25262c;
+  }
+  .au-social__wrap {
+    width: calc(1008 * var(--u));
+    margin-inline: auto;
+  }
+  .au-social__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .au-social__eyebrow {
+    font-size: max(11px, 12 * var(--u));
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b4673d;
+  }
+  .au .au-social__head ul {
+    display: flex;
+    gap: calc(12 * var(--u));
+  }
+  .au-social__head a {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    height: max(34px, 35 * var(--u));
+    padding-inline: calc(18 * var(--u));
+    border-radius: 999px;
+    background: #fff;
+    font-size: max(12px, 12.5 * var(--u));
+    font-weight: 500;
+    color: #121317;
+    transition: background-color 0.25s;
+  }
+  .au-social__head a:hover {
+    background: #dcdde0;
+  }
+  .au-social svg {
+    width: max(10px, 11 * var(--u));
+    height: max(10px, 11 * var(--u));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .au .au-social__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(25 * var(--u));
+    margin-top: calc(42 * var(--u));
+  }
+  .au-post {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    height: calc(440 * var(--u));
+    overflow: hidden;
+    padding: calc(20 * var(--u)) calc(18 * var(--u));
+    border: 1px solid rgb(255 238 232 / 0.65);
+    border-radius: calc(22 * var(--u));
+    font-size: max(12px, 12.5 * var(--u));
+    transition: transform 0.5s var(--ease-lux), border-color 0.3s;
+  }
+  .au-post img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .au-post::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(18 19 23 / 0.55), rgb(18 19 23 / 0.05) 24%, rgb(18 19 23 / 0.1) 46%, rgb(18 19 23 / 0.82) 70%, #121317);
+  }
+  .au-post:hover {
+    transform: translateY(-6px);
+    border-color: #fff;
+  }
+  .au-post__top {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: calc(4 * var(--u));
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.7);
+  }
+  .au-post__play {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: max(44px, 48 * var(--u));
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 8px 18px rgb(0 0 0 / 0.35);
+  }
+  .au-post__play svg {
+    margin-left: 3px;
+    stroke: none;
+    fill: #121317;
+  }
+  .au-post__text {
+    display: block;
+    font-size: max(12.5px, 13 * var(--u));
+    line-height: 1.6;
+  }
+  .au-post__text + .au-post__by {
+    margin-top: calc(6 * var(--u));
+  }
+  .au-post__by {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: rgb(255 255 255 / 0.65);
+  }
+
+  .au-player {
+    width: min(92vw, (88svh) * 0.5625);
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 12px;
+    background: #000;
+  }
+  .au-player::backdrop {
+    background: rgb(6 8 12 / 0.88);
+  }
+  .au-player video {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 12px;
+  }
+  .au-player button {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+    font-size: 22px;
+    line-height: 1;
+    color: #111;
+    cursor: pointer;
+  }
+
+  /* ---------------- locations ---------------- */
+  .au-loc {
+    padding: calc(76 * var(--u)) 0 calc(84 * var(--u));
+  }
+  .au-loc__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: calc(22 * var(--u));
+    border-bottom: 1px solid #2d2f35;
+  }
+  .au-loc__head p {
+    font-size: max(11px, 11 * var(--u));
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+  .au .au-loc__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: calc(56 * var(--u));
+    margin-top: calc(40 * var(--u));
+  }
+  .au-loc__grid li {
+    padding: calc(24 * var(--u)) 0 calc(28 * var(--u));
+    border-bottom: 1px solid #2d2f35;
+  }
+  .au .au-loc h3 {
+    font-weight: 300;
+    font-size: max(21px, 26 * var(--u));
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .au-loc__area {
+    margin-top: calc(5 * var(--u));
+    font-size: max(11px, 11 * var(--u));
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+  .au-loc__area.is-hq {
+    color: #45a9d6;
+  }
+  .au-loc address {
+    margin-top: calc(12 * var(--u));
+    font-size: max(13px, 13.5 * var(--u));
+    line-height: 1.55;
+    color: #9096a4;
+  }
+  .au-loc__phone {
+    margin-top: calc(10 * var(--u));
+    font-size: max(13px, 13.5 * var(--u));
+  }
+  .au-loc__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    width: max(230px, 228 * var(--u));
+    height: max(44px, 45 * var(--u));
+    margin: calc(48 * var(--u)) auto 0;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    border-radius: 5px;
+    font-size: max(13px, 13.5 * var(--u));
+    font-weight: 500;
+    transition: border-color 0.25s;
+  }
+  .au-loc__btn svg {
+    width: 15px;
+    height: 13px;
+    fill: none;
+    stroke: #45a9d6;
+    stroke-width: 1.8;
+    transition: transform 0.3s var(--ease-lux);
+  }
+  .au-loc__btn:hover {
+    border-color: #45a9d6;
+  }
+  .au-loc__btn:hover svg {
+    transform: translateX(4px);
+  }
+
+  /* ---------------- our creative brands ---------------- */
+  .au-brands {
+    padding: calc(86 * var(--u)) var(--gutter) calc(92 * var(--u));
+    background: #06111f;
+    font-family: var(--montserrat);
+    text-align: center;
+  }
+  .au-brands__kicker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(22 * var(--u));
+    font-size: max(12px, 15 * var(--u));
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #e2bd74;
+  }
+  .au-brands__kicker::before,
+  .au-brands__kicker::after {
+    content: "";
+    width: min(22vw, 230 * var(--u));
+    height: 1px;
+    background: linear-gradient(90deg, rgb(226 189 116 / 0), #e2bd74);
+  }
+  .au-brands__kicker::after {
+    rotate: 180deg;
+  }
+  .au .au-brands h2 {
+    margin-top: calc(8 * var(--u));
+    font-family: var(--montserrat);
+    font-weight: 300;
+    font-size: max(30px, 52 * var(--u));
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  .au-brands strong {
+    font-weight: 700;
+  }
+  .au .au-brands ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: calc(34 * var(--u));
+  }
+  .au-brands li {
+    padding-inline: calc(27 * var(--u));
+  }
+  .au-brands li + li {
+    border-left: 1px solid rgb(255 255 255 / 0.22);
+  }
+  .au-brands img {
+    width: calc(var(--w) * var(--u));
+    height: auto;
+  }
+  .au-brands a {
+    display: block;
+    transition: opacity 0.25s;
+  }
+  .au-brands a:hover {
+    opacity: 0.75;
+  }
+
+  /* ---------------- upright tablets and phones: real pixels, stacked ---------------- */
+  @media (max-width: 860px) {
+    .au {
+      --col: calc(100vw - 2 * var(--gutter));
+      --u: 1px;
+      padding-top: 72px;
     }
-    .ab__value h3,
-    .ab__brand h3 {
-      font-size: 1.7rem;
+    .au-hero {
+      height: clamp(380px, 74vw, 560px);
     }
-    .ab__stat {
-      padding: 1.8rem 1.6rem 2rem;
+    .au h1 {
+      font-size: clamp(34px, 9vw, 56px);
     }
-    .ab__statval {
-      font-size: 2.8rem;
+    .au-story,
+    .au-aim,
+    .au-series,
+    .au-loc {
+      padding: 56px 0;
+    }
+    .au-story__grid,
+    .au-story__row,
+    .au-aim__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .au-story__grid,
+    .au-story__row {
+      gap: 24px;
+    }
+    .au-story h2 {
+      font-size: clamp(27px, 6.4vw, 38px);
+    }
+    .au-story figure {
+      height: auto;
+      aspect-ratio: 422 / 321;
+      border-radius: 18px;
+    }
+    .au .au-figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 30px 20px;
+      margin-top: 40px;
+      padding-top: 36px;
+    }
+    .au-figures__value {
+      font-size: clamp(25px, 7vw, 39px);
+    }
+    .au-aim__row {
+      gap: 22px;
+    }
+    .au-aim__row + .au-aim__row {
+      margin-top: 40px;
+      padding-top: 40px;
+    }
+    .au-aim__row > div:last-child {
+      padding: 0;
+      border: 0;
+    }
+    .au-aim h2 {
+      font-size: clamp(40px, 11vw, 60px);
+    }
+    .au-series__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 22px;
+    }
+    .au-series h2,
+    .au-social h2,
+    .au-loc h2 {
+      font-size: clamp(28px, 7vw, 39px);
+    }
+    .au .au-series__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+    .au-series__grid a {
+      height: auto;
+      aspect-ratio: 277 / 306;
+      border-radius: 18px;
+    }
+    .au-series__panel {
+      padding: 14px;
+    }
+    .au-social {
+      padding: 52px 0 44px;
+    }
+    .au-social__wrap {
+      width: auto;
+    }
+    .au-social__head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      padding-inline: var(--gutter);
+    }
+    .au .au-social__head ul {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .au-social__head a {
+      gap: 10px;
+      padding-inline: 16px;
+    }
+    /* the four reels become a row to swipe */
+    .au .au-social__grid {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 240px;
+      gap: 14px;
+      margin-top: 28px;
+      padding: 8px var(--gutter);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+    }
+    .au-social__grid li {
+      scroll-snap-align: start;
+    }
+    .au-post {
+      height: 426px;
+      border-radius: 20px;
+    }
+    .au .au-loc__grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+      column-gap: 40px;
+      margin-top: 8px;
+    }
+    .au-loc__btn {
+      margin-top: 32px;
+    }
+    .au-brands {
+      padding-block: 56px;
+    }
+    .au-brands__kicker::before,
+    .au-brands__kicker::after {
+      width: min(18vw, 160px);
+    }
+    .au .au-brands ul {
+      flex-wrap: wrap;
+      gap: 28px 12px;
+      margin-top: 30px;
+    }
+    .au-brands li {
+      display: flex;
+      justify-content: center;
+      width: calc(50% - 6px);
+      padding: 0;
+    }
+    .au-brands li + li {
+      border: 0;
+    }
+    .au-brands img {
+      width: min(100%, var(--w) * 0.8px);
+    }
+  }
+  @media (max-width: 480px) {
+    .au .au-series__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .au-player button {
+      top: -44px;
+      right: 0;
     }
   }
 </style>

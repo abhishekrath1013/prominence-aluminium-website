@@ -1,6 +1,6 @@
 ---
 // Transparent top bar of the Aluminium homepage (lives inside the hero so it scales with it):
-// three links, centred logo, "Get a Quote".
+// four links, centred logo, "Get a Quote".
 import { Image } from "astro:assets";
 import { images } from "../../assets/images";
 import { company } from "../../data/company";
@@ -11,6 +11,7 @@ import { company } from "../../data/company";
     <a href="/products/">Products</a>
     <a href="/about-us/">About us</a>
     <a href="/insights/">Blog</a>
+    <a href="/contact-us/">Contact us</a>
   </nav>
   <a href={company.mainSite} class="hn__logo" aria-label="Prominance Window Systems — main site">
     <Image src={images.prominanceLogo} alt="Prominance Window Systems" width={1060} height={198} widths={[260, 520]} sizes="250px" loading="eager" />

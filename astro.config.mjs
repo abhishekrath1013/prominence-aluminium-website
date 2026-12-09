@@ -45,5 +45,8 @@ export default defineConfig({
       cssVariable: '--font-poppins-raw',
       weights: ['200', '300', '400', '500', '600', '700', '800'],
     },
+    // the About us page's two faces, from its design; loaded on that page only
+    { provider: fontProviders.google(), name: 'Plus Jakarta Sans', cssVariable: '--font-jakarta-raw', weights: ['300', '400', '500', '600'], styles: ['normal'] },
+    { provider: fontProviders.google(), name: 'Montserrat', cssVariable: '--font-montserrat-raw', weights: ['300', '500', '700'], styles: ['normal'] },
   ],
 });

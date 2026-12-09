@@ -1,6 +1,6 @@
 ---
 // Top bar for every page except the homepage (which draws the same bar inside its hero):
-// three links, centred logo, "Get a Quote". On phones it folds into a menu that also lists the rest of the site.
+// four links, centred logo, "Get a Quote". On phones it folds into a menu that also lists the rest of the site.
 import { Image } from "astro:assets";
 import { images } from "../assets/images";
 import { company } from "../data/company";
@@ -9,13 +9,13 @@ const main = [
   { label: "Products", href: "/products/" },
   { label: "About us", href: "/about-us/" },
   { label: "Blog", href: "/insights/" },
+  { label: "Contact us", href: "/contact-us/" },
 ];
 const more = [
   { label: "Residences", href: "/projects/" },
   { label: "Architects", href: "/architects/" },
   { label: "Fabricators", href: "/fabricators/" },
   { label: "Facade & skylights", href: "/facade-sky-lights/" },
-  { label: "Contact us", href: "/contact-us/" },
 ];
 ---
 
@@ -92,6 +92,17 @@ const more = [
   .in-nav__burger,
   .in-nav__menu {
     display: none;
+  }
+  /* upright tablets: the four links draw closer, so they stay clear of the logo */
+  @media (min-width: 801px) and (max-width: 960px) {
+    .in-nav__links {
+      gap: 0.7rem;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+    .in-nav__logo img {
+      width: 172px;
+    }
   }
   @media (max-width: 800px) {
     .in-nav {

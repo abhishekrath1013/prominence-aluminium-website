@@ -15,7 +15,7 @@ import { mountConfigurator, type CfgFinish } from "./configurator";
    ========================================================================== */
 
 /** how the window is first shown, and what "Reset" returns to */
-export const WALL_START = { model: "fold", finish: "Slate", width: 100 } as const;
+export const WALL_START = { model: "fold", finish: "Slate", width: 33 } as const;
 
 export function mountConfiguratorWall(root: HTMLElement) {
   const finishes = JSON.parse(root.dataset.finishes ?? "[]") as CfgFinish[];
