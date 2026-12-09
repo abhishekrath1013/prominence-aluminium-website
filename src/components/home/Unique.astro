@@ -103,8 +103,12 @@ const rows = [
           video.pause();
           if (video.currentTime) video.currentTime = 0;
         } else if (onScreen && wanted) {
-          // a browser may refuse (data or battery saving): the cover and its play button stay, ready for a tap
-          video.play().catch(() => {});
+          video.play().catch((e: DOMException) => {
+            if (e.name !== "NotAllowedError") return;
+            // a phone may refuse to start the next reel with sound: play it muted instead. If even that is refused (data or
+            // battery saving), the cover and its play button stay, ready for a tap
+            if (sound) setSound(false);
+          });
         } else {
           video.pause();
         }
