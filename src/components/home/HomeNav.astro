@@ -1,22 +1,31 @@
 ---
 // Transparent top bar of the Aluminium homepage (lives inside the hero), in its own look, sized and placed as on the uPVC site:
-// four links at the left edge, the logo in the middle, "Get a Quote" at the right edge.
+// four links at the left edge, the logo in the middle, "Get a Quote" at the right edge. On phones the links fold into a hamburger menu.
 import { Image } from "astro:assets";
 import { images } from "../../assets/images";
 import { company } from "../../data/company";
+import { mainMenu, moreMenu } from "../../data/nav";
 ---
 
 <header class="hn">
   <nav class="hn__links" aria-label="Primary">
-    <a href="/products/">Products</a>
-    <a href="/about-us/">About us</a>
-    <a href="/insights/">Blog</a>
-    <a href="/contact-us/">Contact us</a>
+    {mainMenu.map((l) => <a href={l.href}>{l.label}</a>)}
   </nav>
   <a href={company.mainSite} class="hn__logo" aria-label="Prominance Window Systems — main site">
     <Image src={images.prominanceLogo} alt="Prominance Window Systems" width={1060} height={198} widths={[260, 520]} sizes="212px" loading="eager" />
   </a>
-  <a href="/contact-us/" class="hn__quote">Get a Quote</a>
+  <div class="hn__right">
+    <a href="/contact-us/" class="hn__quote">Get a Quote</a>
+    <button type="button" class="hn__burger" aria-label="Menu" aria-expanded="false" aria-controls="hn-menu" data-hn-toggle>
+      <span></span>
+    </button>
+  </div>
+
+  <div id="hn-menu" class="hn__menu" hidden>
+    <ul>
+      {[...mainMenu, ...moreMenu].map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </div>
 </header>
 
 <style is:global>
@@ -49,8 +58,17 @@ import { company } from "../../data/company";
     width: 212px;
     height: auto;
   }
-  .hn__quote {
+  .hn__right {
     justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hn__burger,
+  .hn__menu {
+    display: none;
+  }
+  .hn__quote {
     padding: 0.6rem 1.15rem;
     /* default: a thin light outline, nothing behind it; hover: dark with green outline and bold green text */
     border: 1px solid rgb(255 255 255 / 0.6);
@@ -87,10 +105,99 @@ import { company } from "../../data/company";
       display: none;
     }
     .hn__logo img {
-      width: min(172px, calc(100vw - 190px)); /* clear of the button on the narrowest phones */
+      width: min(172px, calc(100vw - 206px)); /* clear of the two buttons on narrow phones */
     }
     .hn__quote {
-      font-size: 12px;
+      padding: 0.65rem 0.7rem;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .hn__burger {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-right: -0.55rem; /* the lines, not the touch area, line up with the page edge */
+    }
+    /* three lines; they cross into an X while the menu is open */
+    .hn__burger span,
+    .hn__burger span::before,
+    .hn__burger span::after {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #fff;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+    .hn__burger span {
+      position: relative;
+    }
+    .hn__burger span::before,
+    .hn__burger span::after {
+      content: "";
+      position: absolute;
+      left: 0;
+    }
+    .hn__burger span::before {
+      transform: translateY(-7px);
+    }
+    .hn__burger span::after {
+      transform: translateY(7px);
+    }
+    .hn__burger[aria-expanded="true"] span {
+      background: transparent;
+    }
+    .hn__burger[aria-expanded="true"] span::before {
+      transform: rotate(45deg);
+    }
+    .hn__burger[aria-expanded="true"] span::after {
+      transform: rotate(-45deg);
+    }
+    .hn__menu {
+      position: absolute;
+      top: 72px;
+      left: 0.75rem;
+      right: 0.75rem;
+      padding: 0.5rem 1.25rem;
+      background: rgb(10 10 11 / 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgb(255 255 255 / 0.1);
+    }
+    .hn__menu:not([hidden]) {
+      display: block;
+    }
+    .hn__menu ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .hn__menu a {
+      display: block;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid rgb(255 255 255 / 0.08);
+      font-size: 0.95rem;
+    }
+    .hn__menu li:last-child a {
+      border-bottom: 0;
     }
   }
 </style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-hn-toggle]");
+  const menu = document.getElementById("hn-menu");
+  if (toggle && menu) {
+    const set = (open: boolean) => {
+      menu.toggleAttribute("hidden", !open);
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", () => set(menu.hasAttribute("hidden")));
+    document.addEventListener("keydown", (e) => e.key === "Escape" && set(false));
+    document.addEventListener("click", (e) => {
+      const t = e.target as Node;
+      if (!menu.contains(t) && !toggle.contains(t)) set(false);
+    });
+  }
+</script>

@@ -1,21 +1,24 @@
 ---
 // The ZAK Doors & Windows Expo 2026 strip, under the hero (design "Frame 296"): House of Prominance, Think 10x growth, the expo mark,
 // Hall 2 · DB1–DB2 and the dates. It is one picture (public/media/expo-strip.svg: the vector text with the three logos shrunk to
-// 3x their display size). It hides itself at 12:00 a.m. on 13 December 2026, India time (src/data/expo.ts), like the pop-up.
+// 3x their display size). Phones get the same artwork stacked as a panel (expo-strip-mobile.svg). It hides itself at 12:00 a.m. on 13 December 2026, India time (src/data/expo.ts), like the pop-up.
 // To remove it sooner, delete <ExpoStrip /> from pages/index.astro.
 import { EXPO_ENDS } from "../../data/expo";
 const endsAt = EXPO_ENDS;
 ---
 
 <div class="xs" data-xs data-ends={endsAt}>
-  <img
-    src="/media/expo-strip.svg"
-    width="1282"
-    height="143"
-    alt="House of Prominance at the ZAK Doors & Windows Expo: Think 10x growth. Hall 2, stalls DB1 and DB2, Yashobhoomi, New Delhi. 10, 11 and 12 December 2026."
-    loading="eager"
-    decoding="async"
-  />
+  <picture>
+    <source media="(max-width: 760px)" srcset="/media/expo-strip-mobile.svg" width="390" height="474" />
+    <img
+      src="/media/expo-strip.svg"
+      width="1282"
+      height="143"
+      alt="House of Prominance at the ZAK Doors & Windows Expo: Think 10x growth. Hall 2, stalls DB1 and DB2, Yashobhoomi, New Delhi. 10, 11 and 12 December 2026."
+      loading="eager"
+      decoding="async"
+    />
+  </picture>
 </div>
 
 <script>
@@ -29,7 +32,7 @@ const endsAt = EXPO_ENDS;
 
 <style is:global>
   .xs {
-    background: #e7f5ff; /* the strip's own ground, so a phone's side-scroll never shows a seam */
+    background: #e7f5ff; /* the strip's own ground, around the stacked panel on a wide phone */
     line-height: 0;
   }
   .xs img {
@@ -37,18 +40,11 @@ const endsAt = EXPO_ENDS;
     width: 100%;
     height: auto;
   }
-  /* a phone: the picture keeps a readable size and the strip scrolls sideways */
+  /* a phone: the stacked panel, as wide as the screen */
   @media (max-width: 760px) {
-    .xs {
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .xs::-webkit-scrollbar {
-      display: none;
-    }
     .xs img {
-      width: 820px;
-      max-width: none;
+      max-width: 480px;
+      margin-inline: auto;
     }
   }
 </style>

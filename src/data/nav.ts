@@ -1,3 +1,18 @@
+/** The phone menu of the header: the four header links, then the rest of the site. */
+export const mainMenu = [
+  { label: "Products", href: "/products/" },
+  { label: "About us", href: "/about-us/" },
+  { label: "Blog", href: "/insights/" },
+  { label: "Contact us", href: "/contact-us/" },
+] as const;
+
+export const moreMenu = [
+  { label: "Residences", href: "/projects/" },
+  { label: "Architects", href: "/architects/" },
+  { label: "Fabricators", href: "/fabricators/" },
+  { label: "Facade & skylights", href: "/facade-sky-lights/" },
+] as const;
+
 export const primaryNav = [
   { label: "Products", href: "/products/" },
   { label: "Projects", href: "/projects/" },

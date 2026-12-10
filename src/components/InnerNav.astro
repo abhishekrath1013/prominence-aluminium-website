@@ -3,19 +3,7 @@
 // four links, centred logo, "Get a Quote". On phones it folds into a menu that also lists the rest of the site.
 import { Image } from "astro:assets";
 import { images } from "../assets/images";
-
-const main = [
-  { label: "Products", href: "/products/" },
-  { label: "About us", href: "/about-us/" },
-  { label: "Blog", href: "/insights/" },
-  { label: "Contact us", href: "/contact-us/" },
-];
-const more = [
-  { label: "Residences", href: "/projects/" },
-  { label: "Architects", href: "/architects/" },
-  { label: "Fabricators", href: "/fabricators/" },
-  { label: "Facade & skylights", href: "/facade-sky-lights/" },
-];
+import { mainMenu as main, moreMenu as more } from "../data/nav";
 ---
 
 <header class="in-nav" data-in-nav>
