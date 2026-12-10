@@ -14,7 +14,6 @@ import facade from "../assets/inner/about/facade.jpg";
 import geometric from "../assets/inner/about/geometric.jpg";
 import homworks from "../assets/inner/about/brands/homworks.webp";
 import uniceil from "../assets/inner/about/brands/uniceil.webp";
-import sofas from "../assets/inner/about/brands/sofas.webp";
 import { images } from "../assets/images";
 import { reels, reelVideo, reelLink } from "../data/reels";
 import { company } from "../data/company";
@@ -54,7 +53,6 @@ const brands = [
   { name: "Prominance Window Systems", logo: images.prominanceLogo, w: 240, href: company.mainSite },
   { name: "Prominance Homworks", logo: homworks, w: 240, href: "https://homworks.com" },
   { name: "Prominance Uniceil — wall, ceiling, facade", logo: uniceil, w: 204, href: "https://theuniceil.com" },
-  { name: "Prominance Sofas", logo: sofas, w: 170, href: "" },
 ];
 ---
 
@@ -261,13 +259,9 @@ const brands = [
         {
           brands.map((b) => (
             <li style={`--w:${b.w}`}>
-              {b.href ? (
-                <a href={b.href} target="_blank" rel="noopener noreferrer">
-                  <img src={b.logo.src} alt={b.name} width={b.logo.width} height={b.logo.height} loading="lazy" />
-                </a>
-              ) : (
+              <a href={b.href} target="_blank" rel="noopener noreferrer">
                 <img src={b.logo.src} alt={b.name} width={b.logo.width} height={b.logo.height} loading="lazy" />
-              )}
+              </a>
             </li>
           ))
         }
