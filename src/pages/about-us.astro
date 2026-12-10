@@ -891,10 +891,10 @@ const brands = [
   /* ---------------- our creative brands ---------------- */
   .au-brands {
     padding: calc(86 * var(--u)) var(--gutter) calc(92 * var(--u));
-    background: #f4f7fa;
+    background: #121317; /* the page's own dark ground */
+    border-top: 1px solid #25262c;
     font-family: var(--montserrat);
     text-align: center;
-    color: #0d1f2d;
   }
   .au-brands__kicker {
     display: flex;
@@ -905,14 +905,14 @@ const brands = [
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: #a9782b;
+    color: #e2bd74;
   }
   .au-brands__kicker::before,
   .au-brands__kicker::after {
     content: "";
     width: min(22vw, 230 * var(--u));
     height: 1px;
-    background: linear-gradient(90deg, rgb(169 120 43 / 0), #a9782b);
+    background: linear-gradient(90deg, rgb(226 189 116 / 0), #e2bd74);
   }
   .au-brands__kicker::after {
     rotate: 180deg;
@@ -924,7 +924,6 @@ const brands = [
     font-size: max(30px, 52 * var(--u));
     line-height: 1.2;
     letter-spacing: 0;
-    color: #0d1f2d;
   }
   .au-brands strong {
     font-weight: 700;
@@ -939,7 +938,7 @@ const brands = [
     padding-inline: calc(27 * var(--u));
   }
   .au-brands li + li {
-    border-left: 1px solid rgb(13 31 45 / 0.16);
+    border-left: 1px solid rgb(255 255 255 / 0.22);
   }
   .au-brands img {
     width: calc(var(--w) * var(--u));
