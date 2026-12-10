@@ -12,10 +12,10 @@ import sliding from "../assets/inner/about/sliding.jpg";
 import casement from "../assets/inner/about/casement.jpg";
 import facade from "../assets/inner/about/facade.jpg";
 import geometric from "../assets/inner/about/geometric.jpg";
-import pws from "../assets/inner/about/brands/pws.svg";
-import homworks from "../assets/inner/about/brands/homworks.svg";
-import uniceil from "../assets/inner/about/brands/uniceil.svg";
-import sofas from "../assets/inner/about/brands/sofas.svg";
+import homworks from "../assets/inner/about/brands/homworks.webp";
+import uniceil from "../assets/inner/about/brands/uniceil.webp";
+import sofas from "../assets/inner/about/brands/sofas.webp";
+import { images } from "../assets/images";
 import { reels, reelVideo, reelLink } from "../data/reels";
 import { company } from "../data/company";
 
@@ -51,10 +51,10 @@ const locations = [
 
 // w = the logo's width on the design
 const brands = [
-  { name: "Prominance Window Systems", logo: pws, w: 240, href: company.mainSite },
-  { name: "Prominance Homworks", logo: homworks, w: 230, href: "https://homworks.com" },
+  { name: "Prominance Window Systems", logo: images.prominanceLogo, w: 240, href: company.mainSite },
+  { name: "Prominance Homworks", logo: homworks, w: 240, href: "https://homworks.com" },
   { name: "Prominance Uniceil — wall, ceiling, facade", logo: uniceil, w: 204, href: "https://theuniceil.com" },
-  { name: "Prominance Sofas", logo: sofas, w: 148, href: "" },
+  { name: "Prominance Sofas", logo: sofas, w: 170, href: "" },
 ];
 ---
 
@@ -891,9 +891,10 @@ const brands = [
   /* ---------------- our creative brands ---------------- */
   .au-brands {
     padding: calc(86 * var(--u)) var(--gutter) calc(92 * var(--u));
-    background: #06111f;
+    background: #f4f7fa;
     font-family: var(--montserrat);
     text-align: center;
+    color: #0d1f2d;
   }
   .au-brands__kicker {
     display: flex;
@@ -904,14 +905,14 @@ const brands = [
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: #e2bd74;
+    color: #a9782b;
   }
   .au-brands__kicker::before,
   .au-brands__kicker::after {
     content: "";
     width: min(22vw, 230 * var(--u));
     height: 1px;
-    background: linear-gradient(90deg, rgb(226 189 116 / 0), #e2bd74);
+    background: linear-gradient(90deg, rgb(169 120 43 / 0), #a9782b);
   }
   .au-brands__kicker::after {
     rotate: 180deg;
@@ -923,6 +924,7 @@ const brands = [
     font-size: max(30px, 52 * var(--u));
     line-height: 1.2;
     letter-spacing: 0;
+    color: #0d1f2d;
   }
   .au-brands strong {
     font-weight: 700;
@@ -937,7 +939,7 @@ const brands = [
     padding-inline: calc(27 * var(--u));
   }
   .au-brands li + li {
-    border-left: 1px solid rgb(255 255 255 / 0.22);
+    border-left: 1px solid rgb(13 31 45 / 0.16);
   }
   .au-brands img {
     width: calc(var(--w) * var(--u));
