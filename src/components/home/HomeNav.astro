@@ -4,7 +4,7 @@
 import { Image } from "astro:assets";
 import { images } from "../../assets/images";
 import { company } from "../../data/company";
-import { mainMenu, moreMenu } from "../../data/nav";
+import { mainMenu } from "../../data/nav";
 ---
 
 <header class="hn">
@@ -23,7 +23,7 @@ import { mainMenu, moreMenu } from "../../data/nav";
 
   <div id="hn-menu" class="hn__menu" hidden>
     <ul>
-      {[...mainMenu, ...moreMenu].map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      {mainMenu.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
   </div>
 </header>

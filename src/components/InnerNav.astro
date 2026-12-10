@@ -1,9 +1,9 @@
 ---
 // Top bar for every page except the homepage (which draws the same bar inside its hero):
-// four links, centred logo, "Get a Quote". On phones it folds into a menu that also lists the rest of the site.
+// four links, centred logo, "Get a Quote". On phones the links fold into a menu.
 import { Image } from "astro:assets";
 import { images } from "../assets/images";
-import { mainMenu as main, moreMenu as more } from "../data/nav";
+import { mainMenu as main } from "../data/nav";
 ---
 
 <header class="in-nav" data-in-nav>
@@ -22,7 +22,7 @@ import { mainMenu as main, moreMenu as more } from "../data/nav";
 
   <div id="in-nav-menu" class="in-nav__menu" hidden>
     <ul>
-      {[...main, ...more].map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      {main.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
     </ul>
   </div>
 </header>
