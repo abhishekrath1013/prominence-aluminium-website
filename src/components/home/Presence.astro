@@ -2,8 +2,12 @@
 // "Nationwide presence", just above the contact form, built to the design: a near-black green stage, the copy and figures on the
 // left, and on the right a glowing network of map pins joined by thin arcs, with three notes (homeowners, builders, fabricators)
 // floating on it as dark glass cards.
+// The glowing network is the design's own picture (its copy and cards taken out, upscaled), held still: it is a background, not drawn live.
 // The stage is 1600 x 712 design units (--pu is one of them, kept to 2000 px so a very wide screen does not blow it up); everything
 // is placed in those units. Tablets and phones stack it: the copy, then the network, then the three notes as a list.
+
+import { Image } from "astro:assets";
+import bg from "../../assets/home/presence-bg.webp";
 
 const figures = [
   [
@@ -24,36 +28,6 @@ const notes = [
   { key: "fab", title: "Fabricators & Installers", text: "Grow with a partner who supports you.", icon: "M4 3h16v18H4zM12 3v18M7 6v12M17 6v12" },
 ];
 
-// the pins: where the point touches the stage, and how wide the pin is
-const pins = [
-  { x: 686, y: 308, w: 19 },
-  { x: 940, y: 262, w: 21 },
-  { x: 1146, y: 215, w: 13 },
-  { x: 1388, y: 272, w: 17 },
-  { x: 1200, y: 336, w: 25 },
-  { x: 1448, y: 342, w: 13 },
-  { x: 841, y: 385, w: 17 },
-];
-const hub = { x: 1046, y: 423, w: 42 };
-
-// the arcs, between pins and out past the edges of the picture
-const arcs = [
-  "M1046 423Q940 360 841 385",
-  "M1046 423Q820 285 686 308",
-  "M1046 423Q1000 300 940 262",
-  "M1046 423Q1130 335 1200 336",
-  "M940 262Q1040 190 1146 215",
-  "M1200 336Q1300 285 1388 272",
-  "M1200 336Q1330 305 1448 342",
-  "M686 308Q800 215 940 262",
-  "M940 262Q1085 235 1200 336",
-  "M1146 215Q1262 205 1388 272",
-  "M610 380Q640 325 686 308",
-  "M620 450Q735 372 841 385",
-  "M1448 342Q1530 348 1600 398",
-  "M1388 272Q1500 238 1600 262",
-  "M1046 423Q1300 438 1600 372",
-];
 ---
 
 <section class="np" aria-labelledby="np-title">
@@ -82,58 +56,8 @@ const arcs = [
       </div>
     </div>
 
-    <div class="np__net" data-hm="np-map">
-      <svg viewBox="0 0 1600 712" role="img" aria-label="A network of map pins across India, joined by arcs, with the main hub at the centre" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <radialGradient id="np-halo" cx="1046" cy="400" r="560" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#2fae6b" stop-opacity="0.2" />
-            <stop offset="0.45" stop-color="#1f7a4c" stop-opacity="0.08" />
-            <stop offset="1" stop-color="#1f7a4c" stop-opacity="0" />
-          </radialGradient>
-          <linearGradient id="np-pin" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#a6f0c3" />
-            <stop offset="0.6" stop-color="#5fd394" />
-            <stop offset="1" stop-color="#2f9d68" />
-          </linearGradient>
-          <radialGradient id="np-ground" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stop-color="#7cf0ac" stop-opacity="0.75" />
-            <stop offset="0.5" stop-color="#3fbf80" stop-opacity="0.25" />
-            <stop offset="1" stop-color="#3fbf80" stop-opacity="0" />
-          </radialGradient>
-          <filter id="np-blur" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="4" /></filter>
-          <filter id="np-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" /></filter>
-          <g id="np-arcs" fill="none" stroke-linecap="round">
-            {arcs.map((d) => <path d={d} />)}
-          </g>
-          <symbol id="np-mark" viewBox="0 0 24 29" overflow="visible">
-            <path d="M12 28.6C10.8 27.5 1.6 19.4 1.6 11.2a10.4 10.4 0 0 1 20.8 0C22.4 19.4 13.2 27.5 12 28.6Z" fill="url(#np-pin)" />
-            <circle cx="12" cy="11.2" r="3.9" fill="#0b2a1a" fill-opacity="0.78" />
-          </symbol>
-        </defs>
-
-        <rect class="np__halo" width="1600" height="712" fill="url(#np-halo)" />
-
-        <use href="#np-arcs" stroke="#46d489" stroke-opacity="0.26" stroke-width="4" filter="url(#np-blur)" />
-        <use href="#np-arcs" stroke="#8ff0b9" stroke-opacity="0.42" stroke-width="1" />
-
-        {/* the ground light under each pin, then the pin */}
-        {
-          pins.map((p) => (
-            <g>
-              <ellipse cx={p.x} cy={p.y + 1} rx={p.w * 1.1} ry={p.w * 0.3} fill="url(#np-ground)" />
-              <use href="#np-mark" x={p.x - p.w / 2} y={p.y - p.w * 1.208} width={p.w} height={p.w * 1.208} />
-            </g>
-          ))
-        }
-
-        <g class="np__hub">
-          <ellipse class="np__ring np__ring--out" cx={hub.x + 2} cy={hub.y + 7} rx="62" ry="12" fill="none" stroke="#6ee3a2" stroke-opacity="0.55" stroke-width="1.4" />
-          <ellipse class="np__ring" cx={hub.x + 2} cy={hub.y + 7} rx="38" ry="7.5" fill="none" stroke="#9af5c0" stroke-opacity="0.8" stroke-width="1.4" />
-          <ellipse cx={hub.x + 2} cy={hub.y + 7} rx="70" ry="16" fill="url(#np-ground)" />
-          <use href="#np-mark" x={hub.x - hub.w / 2} y={hub.y - hub.w * 1.208} width={hub.w} height={hub.w * 1.208} filter="url(#np-glow)" opacity="0.55" />
-          <use href="#np-mark" x={hub.x - hub.w / 2} y={hub.y - hub.w * 1.208} width={hub.w} height={hub.w * 1.208} />
-        </g>
-      </svg>
+    <div class="np__net" aria-hidden="true">
+      <Image src={bg} alt="" class="np__bg" widths={[1200, 1800, 2400, 3200]} sizes="(min-width: 961px) min(100vw, 2000px), 154vw" quality={90} loading="lazy" />
     </div>
 
     <ul class="np__notes">
@@ -160,8 +84,7 @@ const arcs = [
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(ellipse 60% 70% at 66% 55%, rgb(18 54 36 / 0.55), transparent 70%),
-      #050806;
+      #090d0c;
     color: #fff;
   }
   .np__stage {
@@ -176,6 +99,7 @@ const arcs = [
   .np__copy {
     position: absolute;
     inset: 0;
+    z-index: 1;
     pointer-events: none;
   }
   .np__copy > * {
@@ -295,34 +219,19 @@ const arcs = [
     inset: 0;
     pointer-events: none;
   }
-  .np__net svg {
+  .np__bg {
     display: block;
     width: 100%;
     height: 100%;
-    overflow: visible;
+    max-width: none;
+    object-fit: fill;
   }
-  .np__ring {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: np-ring 3.6s ease-in-out infinite;
-  }
-  .np__ring--out {
-    animation-delay: -1.8s;
-  }
-  @keyframes np-ring {
-    0%,
-    100% {
-      scale: 0.92;
-      opacity: 0.55;
-    }
-    50% {
-      scale: 1.08;
-      opacity: 1;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .np__ring {
-      animation: none;
+
+  /* past 2000 px the picture stops at the stage, so its sides melt into the page instead of ending in an edge */
+  @media (min-width: 2001px) {
+    .np__net {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
     }
   }
 
@@ -330,6 +239,7 @@ const arcs = [
   .np__notes {
     position: absolute;
     inset: 0;
+    z-index: 1;
     pointer-events: none;
   }
   .np__note {
@@ -478,14 +388,11 @@ const arcs = [
       margin: 1.5rem -1.25rem 0;
       overflow: hidden;
     }
-    .np__net svg {
+    .np__bg {
       width: 153.85%;
       height: 173.7%;
       margin-left: -53.85%;
       margin-top: -14.43%;
-    }
-    .np__halo {
-      display: none; /* its edge would show where the cropped picture ends */
     }
     .np__notes {
       position: static;
