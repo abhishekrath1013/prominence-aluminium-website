@@ -102,23 +102,26 @@ function splitWords(el: HTMLElement, masked: boolean) {
 }
 
 /* ---------- Individual effects ---------- */
+
+/** Plays in when its trigger is scrolled down into, and then stays: it never plays back out as the page scrolls on or back up.
+    It is wound back - below the screen, out of sight - only once the trigger has left the bottom of the viewport again, so
+    it plays in once more the next time it is scrolled down to. */
+function playOnce(tl: gsap.core.Timeline, trigger: HTMLElement, start: string, end: string) {
+  const play = () => {
+    if (tl.progress() < 1) tl.timeScale(1).play();
+  };
+  ScrollTrigger.create({ trigger, start, end, onEnter: play, onEnterBack: play });
+  ScrollTrigger.create({ trigger, start: "top bottom", onLeaveBack: () => tl.pause(0) });
+}
+
 function initSplitHeadlines() {
   $$("[data-split]").forEach((el) => {
     const words = splitWords(el, true);
     el.style.visibility = "visible";
     const delay = parseFloat(el.dataset.splitDelay ?? "0");
     gsap.set(words, { yPercent: 115 });
-    // plays every time the headline scrolls into view, and resets when it scrolls back out of view
     const tl = gsap.timeline({ paused: true }).to(words, { yPercent: 0, duration: 1.35, ease: "expo.out", stagger: 0.045, delay });
-    ScrollTrigger.create({
-      trigger: el,
-      start: "top 88%",
-      end: "bottom 6%",
-      onEnter: () => tl.timeScale(1).play(),
-      onLeave: () => tl.timeScale(2.4).reverse(),
-      onEnterBack: () => tl.timeScale(1).play(),
-      onLeaveBack: () => tl.timeScale(2.4).reverse(),
-    });
+    playOnce(tl, el, "top 88%", "bottom 6%");
   });
 }
 
@@ -149,17 +152,8 @@ function initReveals() {
     const i = Math.max(0, sibs.indexOf(el));
     const dist = el.dataset.reveal === "fade" ? 0 : 36;
     gsap.set(el, { opacity: 0, y: dist });
-    // plays every time it scrolls into view, and resets when it scrolls back out of view
     const tl = gsap.timeline({ paused: true }).to(el, { opacity: 1, y: 0, duration: 1.2, delay: Math.min(i, 8) * 0.09, ease: "power3.out" });
-    ScrollTrigger.create({
-      trigger: group ?? el,
-      start: "top 86%",
-      end: "bottom 6%",
-      onEnter: () => tl.timeScale(1).play(),
-      onLeave: () => tl.timeScale(2.4).reverse(),
-      onEnterBack: () => tl.timeScale(1).play(),
-      onLeaveBack: () => tl.timeScale(2.4).reverse(),
-    });
+    playOnce(tl, group ?? el, "top 86%", "bottom 6%");
   });
 }
 

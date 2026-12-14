@@ -10,10 +10,10 @@ import { relatedProducts } from "../data/products";
 import { productPages, whyBlocks, closerCaptions, type StatIcon } from "../data/product-pages";
 import { productConfig } from "../data/size-limits";
 import { company } from "../data/company";
-import ConfiguratorWall from "./ConfiguratorWall.astro";
-import ambassador from "../assets/media/ambassador.webp";
-import renderCasement from "../assets/inner/product/render-casement.jpg";
-import renderSliding from "../assets/inner/product/render-sliding.jpg";
+import ProductDesigner from "./ProductDesigner.astro";
+import srk from "../assets/home/srk-hero.webp";
+import renderCasement from "../assets/inner/product/render-casement.webp";
+import renderSliding from "../assets/inner/product/render-sliding.webp";
 import casMacro1 from "../assets/inner/product/cas-macro1.jpg";
 import casMacro2 from "../assets/inner/product/cas-macro2.jpg";
 import casRoom from "../assets/inner/product/cas-room.jpg";
@@ -112,7 +112,12 @@ const columns = [
 
 <!-- overview -->
 <section class="pdx-over" aria-labelledby="pdx-over-title">
-  <div class="pdx-wrap pdx-over__grid">
+  <div class="pdx-over__stage">
+    <i class="pdx-over__beam" aria-hidden="true"></i>
+    <div class="pdx-over__art">
+      <Image src={render} alt={renderAlt} class="pdx-over__render" widths={[600, 900, 1300]} sizes="(max-width: 900px) 80vw, 42vw" quality={86} loading="lazy" />
+    </div>
+
     <div class="pdx-over__copy" data-reveal-group>
       <p class="pdx-eyebrow" data-reveal="fade">{page.overviewEyebrow}</p>
       <h2 id="pdx-over-title" class="pdx-over__title" data-reveal="up">
@@ -127,26 +132,23 @@ const columns = [
       <p class="pdx-over__system" data-reveal="up">{page.system}</p>
       <p class="pdx-over__made" data-reveal="up"><span>Made for</span>{page.madeFor}</p>
     </div>
-    <div class="pdx-over__art">
-      <i class="pdx-over__beam" aria-hidden="true"></i>
-      <Image src={render} alt={renderAlt} class="pdx-over__render" widths={[600, 900, 1200]} sizes="(max-width: 900px) 80vw, 42vw" quality={84} loading="lazy" />
-    </div>
+
+    <ul class="pdx-stats" data-reveal-group>
+      {
+        page.stats.map((s) => (
+          <li class="pdx-stat" data-reveal="up">
+            <p class="pdx-stat__value">{s.value}<span>{s.unit}</span></p>
+            <p class="pdx-stat__label">{s.label}</p>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.icon]} /></svg>
+          </li>
+        ))
+      }
+    </ul>
   </div>
-  <ul class="pdx-wrap pdx-stats" data-reveal-group>
-    {
-      page.stats.map((s) => (
-        <li class="pdx-stat" data-reveal="up">
-          <p class="pdx-stat__value">{s.value}<span>{s.unit}</span></p>
-          <p class="pdx-stat__label">{s.label}</p>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.icon]} /></svg>
-        </li>
-      ))
-    }
-  </ul>
 </section>
 
 <!-- configure your window -->
-<ConfiguratorWall product={config} />
+<ProductDesigner product={config} />
 
 <!-- why choose -->
 <section class="pdx-why" aria-labelledby="pdx-why-title">
@@ -259,18 +261,18 @@ const columns = [
 
 <!-- quote call-to-action -->
 <section class="pdx-cta" aria-labelledby="pdx-cta-title">
-  <div class="pdx-wrap pdx-cta__grid" data-reveal-group>
-    <div class="pdx-cta__copy">
+  <div class="pdx-cta__stage">
+    <div class="pdx-cta__copy" data-reveal-group>
       <p class="pdx-cta__eyebrow" data-reveal="fade">Let’s build something better</p>
       <h2 id="pdx-cta-title" data-reveal="up">Ready to see what {nice} would cost for your home?</h2>
       <p class="pdx-cta__lead" data-reveal="up">Tell us a little about your project. Our team can help you choose the right {casement ? "casement" : "sliding"} window system.</p>
       <div class="pdx-cta__buttons" data-reveal="up">
-        <a href="/contact-us/" class="pdx-btn pdx-btn--solid">Get a quote</a>
-        <a href={company.mobileHref} class="pdx-btn">Talk to an expert</a>
+        <a href="/contact-us/" class="pdx-cta__btn pdx-cta__btn--solid">Get a quote</a>
+        <a href={company.mobileHref} class="pdx-cta__btn">Talk to an expert</a>
       </div>
       <p class="pdx-cta__talk" data-reveal="up">Prefer to talk? <a href={company.phoneHref}>{company.phoneDisplay}</a></p>
     </div>
-    <Image class="pdx-cta__man" src={ambassador} alt="" widths={[500, 800, 1100]} sizes="(max-width: 900px) 0px, 34vw" quality={88} loading="lazy" />
+    <Image class="pdx-cta__man" src={srk} alt="" widths={[540, 1080, 1620]} sizes="(max-width: 900px) 0px, 33vw" quality={88} loading="lazy" />
   </div>
 </section>
 
@@ -400,28 +402,48 @@ const columns = [
     margin-top: 1.7rem;
   }
 
-  /* ---------- overview ---------- */
+  /* ---------- overview ----------
+     Placed in the design's own units: the section is 1657 across and 1633 tall (--pu is one unit), the copy on the left, the
+     four figures in a 2 x 2 block under it, and the window large on the right with a band of light passing behind it. */
   .pdx-over {
+    container-type: inline-size;
     position: relative;
     overflow: hidden;
-    padding: clamp(4rem, 8vw, 7rem) 0 clamp(4rem, 7vw, 6rem);
     background:
-      radial-gradient(90% 60% at 70% 20%, rgb(60 66 84 / 0.35), transparent 70%),
-      linear-gradient(180deg, #161922, #0f1117 70%);
+      linear-gradient(180deg, #2a2d38 0, #171921 9%, #12141b 20%, #11131a);
   }
-  .pdx-over__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 5rem);
-    align-items: center;
+  .pdx-over__stage {
+    --pu: calc(min(100cqw, 2000px) / 1657);
+    position: relative;
+    width: min(100%, 2000px);
+    margin-inline: auto;
+    height: calc(1633 * var(--pu));
+  }
+  .pdx-over__copy {
+    position: absolute;
+    left: calc(111 * var(--pu));
+    top: calc(143 * var(--pu));
+    width: calc(600 * var(--pu));
+    z-index: 2;
+  }
+  .pdx-over .pdx-eyebrow {
+    font-size: max(10px, calc(13 * var(--pu)));
+    line-height: calc(20 * var(--pu));
+    letter-spacing: 0.24em;
+  }
+  .pdx-over .pdx-eyebrow--small {
+    font-size: max(11px, calc(15.5 * var(--pu)));
+    line-height: calc(20 * var(--pu));
+    letter-spacing: 0.12em;
   }
   .pdx-over__title {
-    margin-top: 1.1rem;
+    margin-top: calc(20 * var(--pu));
     font-family: var(--font-poppins);
-    font-size: clamp(2.1rem, 3.9vw, 3.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.035em;
+    font-size: max(26px, calc(58 * var(--pu)));
+    line-height: calc(60 * var(--pu));
+    letter-spacing: -0.03em;
     text-transform: uppercase;
+    white-space: nowrap;
     color: #ececf1;
   }
   .pdx-over__title span {
@@ -434,114 +456,128 @@ const columns = [
     font-style: italic;
   }
   .pdx-over__body {
-    margin-top: 2rem;
-    max-width: 33rem;
+    margin-top: calc(31 * var(--pu));
+    width: calc(560 * var(--pu));
   }
-  .pdx-over__body p {
-    font-size: clamp(0.95rem, 1.15vw, 1.05rem);
-    line-height: 1.7;
-    color: rgb(236 236 241 / 0.72);
+  .pdx-over__body p,
+  .pdx-over__system {
+    font-size: max(13.5px, calc(20.5 * var(--pu)));
+    font-weight: 400;
+    line-height: calc(34 * var(--pu));
+    color: rgb(236 236 241 / 0.76);
   }
   .pdx-over__body p + p {
-    margin-top: 1.4rem;
+    margin-top: calc(34 * var(--pu));
   }
   .pdx-dots {
     display: block;
-    width: 100%;
+    width: calc(520 * var(--pu));
     height: 6px;
-    margin: 2.4rem 0 2rem;
+    margin: calc(43 * var(--pu)) 0 calc(45 * var(--pu));
     background: radial-gradient(circle, rgb(255 255 255 / 0.9) 0 1.1px, transparent 1.6px) 0 0 / 7px 6px repeat-x;
-    -webkit-mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.1));
-    mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.1));
+    -webkit-mask-image: linear-gradient(90deg, #000 20%, rgb(0 0 0 / 0.08));
+    mask-image: linear-gradient(90deg, #000 20%, rgb(0 0 0 / 0.08));
   }
   .pdx-over__system {
-    margin-top: 1rem;
-    max-width: 29rem;
-    font-size: clamp(0.95rem, 1.15vw, 1.05rem);
-    line-height: 1.65;
-    color: rgb(236 236 241 / 0.8);
+    margin-top: calc(20 * var(--pu));
+    width: calc(520 * var(--pu));
+    color: rgb(236 236 241 / 0.82);
   }
   .pdx-over__made {
-    margin-top: 1.3rem;
-    max-width: 33rem;
-    font-size: 0.9rem;
-    line-height: 1.55;
-    color: rgb(236 236 241 / 0.7);
+    margin-top: calc(24 * var(--pu));
+    width: calc(580 * var(--pu));
+    font-size: max(12px, calc(17.5 * var(--pu)));
+    line-height: calc(26 * var(--pu));
+    color: rgb(236 236 241 / 0.78);
   }
   .pdx-over__made span {
-    margin-right: 0.7rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    margin-right: calc(10 * var(--pu));
+    font-size: max(10.5px, calc(15 * var(--pu)));
+    font-weight: 600;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
     color: #4cb85a;
   }
-  .pdx-over__art {
-    position: relative;
-    justify-self: center;
-    width: min(100%, 34rem);
-  }
-  /* a soft band of light passing behind the window, edge to edge */
+  /* the window: a render cut out of its background, standing against a band of light that crosses the whole width */
   .pdx-over__beam {
     position: absolute;
-    left: -60%;
-    right: -60%;
-    top: 46%;
-    height: 24%;
-    background: radial-gradient(60% 50% at 50% 50%, rgb(255 255 255 / 0.2), transparent 72%);
+    left: calc(540 * var(--pu));
+    right: 0;
+    top: calc(752 * var(--pu));
+    height: calc(200 * var(--pu));
+    background:
+      radial-gradient(ellipse 50% 46% at 50% 50%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.4) 42%, transparent 72%),
+      radial-gradient(ellipse 50% 22% at 50% 50%, rgb(255 255 255 / 0.55), transparent 80%);
+    filter: blur(calc(4 * var(--pu)));
     pointer-events: none;
   }
+  .pdx-over__art {
+    position: absolute;
+    left: calc(815 * var(--pu));
+    top: calc(200 * var(--pu));
+    width: calc(650 * var(--pu));
+    height: calc(1140 * var(--pu));
+  }
   .pdx-over__render {
-    position: relative;
     width: 100%;
-    height: auto;
-    mix-blend-mode: lighten;
-    -webkit-mask-image: radial-gradient(ellipse 78% 74% at 50% 50%, #000 58%, transparent 100%);
-    mask-image: radial-gradient(ellipse 78% 74% at 50% 50%, #000 58%, transparent 100%);
+    height: 100%;
+    object-fit: fill;
+    filter: drop-shadow(0 calc(30 * var(--pu)) calc(40 * var(--pu)) rgb(0 0 0 / 0.55));
   }
   .pdx-stats {
+    position: absolute;
+    left: calc(111 * var(--pu));
+    top: calc(1206 * var(--pu));
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: clamp(2.5rem, 5vw, 4rem);
+    grid-template-columns: repeat(2, calc(276 * var(--pu)));
+    gap: calc(19 * var(--pu)) calc(18 * var(--pu));
+    margin: 0;
     padding: 0;
     list-style: none;
+    z-index: 2;
   }
   .pdx-stat {
     position: relative;
-    padding: 1.5rem 1.4rem 1.3rem;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 4px;
-    background: linear-gradient(135deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 60%), rgb(18 20 27 / 0.7);
+    height: calc(128 * var(--pu));
+    padding: calc(27 * var(--pu)) calc(28 * var(--pu)) 0;
+    border: 1px solid rgb(255 255 255 / 0.13);
+    border-radius: calc(4 * var(--pu));
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 55%, rgb(255 255 255 / 0.05)), rgb(30 33 42 / 0.8);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
   }
   .pdx-stat__value {
     font-family: var(--font-poppins);
     font-weight: 300;
-    font-size: clamp(1.5rem, 2.3vw, 2.1rem);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-size: max(20px, calc(35 * var(--pu)));
+    line-height: calc(44 * var(--pu));
+    letter-spacing: -0.01em;
+    white-space: nowrap;
     color: #f2f2f5;
   }
   .pdx-stat__value span {
-    margin-left: 0.3em;
-    font-size: 0.62em;
-    color: rgb(255 255 255 / 0.72);
+    margin-left: 0.28em;
+    font-size: 0.68em;
+    color: rgb(255 255 255 / 0.8);
   }
   .pdx-stat__label {
-    margin-top: 1.1rem;
-    padding-right: 2rem;
-    font-size: 0.85rem;
-    line-height: 1.35;
-    color: rgb(236 236 241 / 0.78);
+    position: absolute;
+    left: calc(28 * var(--pu));
+    bottom: calc(22 * var(--pu));
+    font-size: max(11.5px, calc(16 * var(--pu)));
+    font-weight: 500;
+    line-height: 1.2;
+    color: rgb(236 236 241 / 0.82);
   }
   .pdx-stat svg {
     position: absolute;
-    right: 1.1rem;
-    bottom: 1.1rem;
-    width: 1.35rem;
-    height: 1.35rem;
+    right: calc(28 * var(--pu));
+    bottom: calc(20 * var(--pu));
+    width: calc(26 * var(--pu));
+    height: calc(26 * var(--pu));
+    min-width: 18px;
+    min-height: 18px;
     fill: none;
-    stroke: #4cb85a;
+    stroke: #3fb54e;
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -836,86 +872,184 @@ const columns = [
     margin-top: 1.6rem;
   }
 
-  /* ---------- quote call-to-action ---------- */
+  /* ---------- quote call-to-action ----------
+     The design's own units again (1657 across, 820 tall): the grey-blue fades down into the footer, the man from the home page's
+     banner stands at the right, cut off by the foot of the section. */
   .pdx-cta {
+    container-type: inline-size;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #53586a, #2b2e3a);
+    background: linear-gradient(180deg, #5a5e71 0%, #4a4d5c 30%, #33343c 62%, #1c1c1e 100%);
     color: #fff;
   }
-  .pdx-cta__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    align-items: end;
-    min-height: clamp(26rem, 42vw, 34rem);
+  .pdx-cta__stage {
+    --pu: calc(min(100cqw, 2000px) / 1657);
+    position: relative;
+    width: min(100%, 2000px);
+    margin-inline: auto;
+    height: calc(820 * var(--pu));
   }
   .pdx-cta__copy {
-    align-self: center;
-    padding: clamp(3.5rem, 6vw, 5rem) 0;
+    position: absolute;
+    left: calc(116 * var(--pu));
+    top: calc(120 * var(--pu));
+    width: calc(860 * var(--pu));
+    z-index: 2;
   }
   .pdx-cta__eyebrow {
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: max(10px, calc(14.5 * var(--pu)));
+    line-height: calc(20 * var(--pu));
+    font-weight: 500;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: rgb(255 255 255 / 0.86);
+    color: rgb(255 255 255 / 0.92);
   }
   .pdx-cta h2 {
-    margin-top: 1.4rem;
-    max-width: 30rem;
+    margin-top: calc(26 * var(--pu));
     font-weight: 300;
-    font-size: clamp(2rem, 3.5vw, 3.1rem);
-    line-height: 1.12;
-    letter-spacing: -0.03em;
+    font-size: max(28px, calc(53 * var(--pu)));
+    line-height: calc(60 * var(--pu));
+    letter-spacing: -0.025em;
+    color: #f3f3f6;
   }
   .pdx-cta__lead {
-    margin-top: 1.4rem;
-    max-width: 26rem;
-    font-size: 0.98rem;
-    line-height: 1.6;
-    color: rgb(255 255 255 / 0.82);
+    margin-top: calc(28 * var(--pu));
+    width: calc(820 * var(--pu));
+    font-size: max(14px, calc(21 * var(--pu)));
+    line-height: calc(34 * var(--pu));
+    color: rgb(255 255 255 / 0.88);
   }
   .pdx-cta__buttons {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.7rem;
-    margin-top: 1.8rem;
+    gap: calc(18 * var(--pu));
+    margin-top: calc(34 * var(--pu));
+  }
+  .pdx-cta__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: calc(69 * var(--pu));
+    min-height: 44px;
+    padding: 0 calc(34 * var(--pu));
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: calc(5 * var(--pu));
+    font-size: max(11.5px, calc(16.5 * var(--pu)));
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #fff;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+  }
+  .pdx-cta__btn:hover,
+  .pdx-cta__btn:focus-visible {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .pdx-cta__btn--solid {
+    border-color: #fff;
+    background: #fff;
+    color: #11252f;
+  }
+  .pdx-cta__btn--solid:hover,
+  .pdx-cta__btn--solid:focus-visible {
+    background: #e8f3f9;
+    border-color: #e8f3f9;
   }
   .pdx-cta__talk {
-    margin-top: 1.5rem;
-    font-size: 0.9rem;
-    color: rgb(255 255 255 / 0.8);
+    margin-top: calc(34 * var(--pu));
+    font-size: max(14px, calc(21 * var(--pu)));
+    color: rgb(255 255 255 / 0.9);
   }
   .pdx-cta__talk a {
-    margin-left: 0.4rem;
-    font-weight: 700;
+    margin-left: calc(6 * var(--pu));
+    font-weight: 500;
     color: #fff;
   }
   .pdx-cta__man {
-    align-self: end;
-    justify-self: end;
-    width: min(100%, 30rem);
+    position: absolute;
+    right: calc(128 * var(--pu));
+    top: calc(125 * var(--pu));
+    width: calc(540 * var(--pu));
     height: auto;
-    max-height: 120%;
-    object-fit: contain;
-    object-position: bottom;
+    max-width: none;
   }
 
   /* ---------- tablets and phones ---------- */
   @media (max-width: 900px) {
-    .pdx-over__grid,
     .pdx-why__head,
     .pdx-why__row,
     .pdx-look__grid,
     .pdx-spec__grid {
       grid-template-columns: minmax(0, 1fr);
     }
+    /* the overview and the quote section drop their fixed design layout: one column, the render first */
+    .pdx-over__stage {
+      --pu: calc(100cqw / 700);
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      padding: 40px var(--gutter) 56px;
+      gap: 28px;
+    }
+    .pdx-over__beam {
+      display: none;
+    }
+    .pdx-over__art,
+    .pdx-over__copy,
+    .pdx-stats {
+      position: static;
+      width: auto;
+    }
     .pdx-over__art {
       order: -1;
-      width: min(100%, 24rem);
+      height: min(110vw, 520px);
+    }
+    .pdx-over__render {
+      object-position: center;
+    }
+    .pdx-over__copy {
+      --pu: 0.78px;
+    }
+    .pdx-over__title {
+      white-space: normal;
+    }
+    .pdx-over__body,
+    .pdx-over__system,
+    .pdx-over__made,
+    .pdx-dots {
+      width: auto;
     }
     .pdx-stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      --pu: 0.75px;
+    }
+    .pdx-stat {
+      height: 118px;
+      padding: 22px 20px 0;
+    }
+    .pdx-stat__label {
+      left: 20px;
+      right: 46px;
+    }
+    .pdx-stat svg {
+      right: 18px;
+    }
+    .pdx-cta__stage {
+      --pu: calc(100cqw / 700);
+      height: auto;
+      padding: 56px var(--gutter) 64px;
+    }
+    .pdx-cta__copy {
+      position: static;
+      width: auto;
+    }
+    .pdx-cta__lead {
+      width: auto;
+    }
+    .pdx-cta__buttons {
+      flex-wrap: wrap;
+    }
+    .pdx-cta__man {
+      display: none;
     }
     .pdx-why__line {
       display: none;
@@ -935,15 +1069,11 @@ const columns = [
     .pdx-more__grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .pdx-cta__grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .pdx-cta__man {
-      display: none;
-    }
   }
   @media (max-width: 520px) {
-    .pdx-stats,
+    .pdx-stat__value {
+      font-size: 21px;
+    }
     .pdx-table {
       grid-template-columns: minmax(0, 1fr);
     }

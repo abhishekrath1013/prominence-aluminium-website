@@ -1,0 +1,676 @@
+---
+// "Configure your window" as the product-page design has it: a furnished grey room, the window on its left wall drawn live, and
+// a frosted-glass control panel to its right (type, finish, configuration, size, open and reset). It is the same window drawing
+// as the home page's (animations/configurator.ts); the panel's behaviour is in animations/product-designer.ts.
+//
+// Everything is placed in the design's own units: the section is 1657 across (--pu is one of them) and 1180 tall.
+import { Image } from "astro:assets";
+import { finishes } from "../data/finishes";
+import "./window-scene.css";
+import type { ProductConfig } from "../data/size-limits";
+import room from "../assets/inner/product/designer-room.jpg";
+import view from "../assets/inner/product/designer-view.jpg";
+
+interface Props {
+  product: ProductConfig;
+}
+const { product } = Astro.props;
+const first = product.types[0];
+const showType = product.types.length > 1;
+
+// six of the brand finishes, dark to light, then the warm ones
+const tones: [name: string, swatch: string][] = [
+  ["Noir", "#25282b"],
+  ["Slate", "#48515b"],
+  ["Urban Mist", "#babab8"],
+  ["Frost", "#e2e1dd"],
+  ["Caramel", "#a5917b"],
+  ["Mocha", "#856e59"],
+];
+const list = tones.map(([name, swatch]) => ({ ...finishes.find((f) => f.name === name)!, swatch }));
+const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swatch }));
+
+/** a little drawing of n panels, for the "Configuration" buttons */
+function icon(type: string, n: number) {
+  const W = 40;
+  const pw = (W - 4) / n;
+  const bars = Array.from({ length: n - 1 }, (_, i) => `M${2 + pw * (i + 1)} 2v22`).join("");
+  const arrows = Array.from({ length: n }, (_, i) => {
+    const cx = 2 + pw * (i + 0.5);
+    const dir = type === "fold" ? 1 : i % 2 ? 1 : -1;
+    return `M${cx - 3 * dir} 13h${6 * dir}m${-2.4 * dir} -2.4 ${2.4 * dir} 2.4 ${-2.4 * dir} 2.4`;
+  }).join("");
+  return { frame: `M2 2h${W - 4}v22H2z`, bars, arrows };
+}
+---
+
+<section class="pd" data-pd data-finishes={JSON.stringify(data)} data-product={JSON.stringify(product)} aria-label={`Configure your ${product.name} window: choose the type, finish, panels, width and height, and open or close it`}>
+  <div class="pd__stage">
+    <Image src={room} alt="" class="pd__room" widths={[1100, 1600, 2400]} sizes="100vw" quality={84} loading="lazy" />
+
+    <div class="pd__win">
+      <div class="wn" data-wn data-time="day" data-light="off">
+        <div class="wn__scene">
+          <div class="wn__view" data-wn-view aria-hidden="true">
+            <Image src={view} alt="" widths={[700, 1100, 1600]} sizes="(min-width: 1280px) 50vw, 90vw" quality={86} loading="lazy" />
+          </div>
+          <div class="wn__windows" data-wn-windows aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pd__alert" id="pd-alert" data-pd-alert role="status" aria-live="polite" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 19.4h18.4L12 3.2Zm0 6.1v5M12 16.6v.1" /></svg>
+      <p>
+        <strong data-pd-alert-title></strong>
+        <span data-pd-alert-body></span>
+      </p>
+      <a href="/contact-us/" data-pd-alert-link>Talk to us</a>
+    </div>
+
+    <div class="pd__panel" role="group" aria-label="Configure your window">
+      <div class="pd__top">
+        <div aria-live="polite">
+          <p class="pd__cap">Configure your window</p>
+          <p class="pd__title" data-pd-title>{product.name}</p>
+          <p class="pd__sub" data-pd-sub>{first.sub}</p>
+        </div>
+        <div class="pd__acts">
+          <button type="button" class="pd-btn" data-cfg-open data-open-text="Open" data-close-text="Close" aria-pressed="false">
+            <svg class="pd-btn__open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4zM4 4.5l7.5 3v9L4 19.5M9.4 11v2" /></svg>
+            <svg class="pd-btn__close" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4zM12 4.5v15M9.8 11v2M14.2 11v2" /></svg>
+            <span data-cfg-open-label>Open</span><span class="sr-only"> window</span>
+          </button>
+          <button type="button" class="pd-btn" data-pd-reset>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 4.9a7.5 7.5 0 1 1-5.2 0M11.6 2.2 14.8 5l-3 2.9" /></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      {
+        showType ? (
+          <div class="pd__sec">
+            <p class="pd__cap">Type</p>
+            <div class="pd-seg" data-pd-seg role="group" aria-label="Window type">
+              <span class="pd-seg__thumb" aria-hidden="true" />
+              {product.types.map((t) => <button type="button" class="pd-seg__btn" data-cfg-model={t.key} data-title={product.name} data-sub={t.sub} aria-pressed={t.key === first.key ? "true" : "false"}>{t.label}</button>)}
+            </div>
+          </div>
+        ) : (
+          // one type: no control, but the drawing still needs its button to know what is shown
+          product.types.map((t) => <button type="button" hidden data-cfg-model={t.key} data-title={product.name} data-sub={t.sub} aria-pressed="true" />)
+        )
+      }
+
+      <div class="pd__sec">
+        <p class="pd__cap">Finish</p>
+        <div class="pd-swatches" role="group" aria-label="Frame finish">
+          {list.map((f, i) => <button type="button" class="pd-swatch" data-cfg-finish={i} aria-pressed={f.name === "Slate" ? "true" : "false"} aria-label={f.name} title={f.name} style={`--c:${f.swatch}`}></button>)}
+        </div>
+      </div>
+
+      <div class="pd__sec" data-pd-config hidden={first.panels.length === 0}>
+        <p class="pd__cap">Configuration</p>
+        <div class="pd-config" role="group" aria-label="Number of panels">
+          {
+            product.types.flatMap((t) =>
+              t.panels.map((n) => {
+                const ic = icon(t.key, n);
+                return (
+                  <button type="button" class="pd-config__btn" data-type={t.key} data-pd-panels={n} hidden={t.key !== first.key} aria-pressed={t.key === first.key && n === t.panelsStart ? "true" : "false"}>
+                    <svg viewBox="0 0 40 26" aria-hidden="true">
+                      <path d={ic.frame} />
+                      <path d={ic.bars} />
+                      <path d={ic.arrows} class="pd-config__arrows" />
+                    </svg>
+                    <span>{n} panel{n > 1 ? "s" : ""}</span>
+                  </button>
+                );
+              })
+            )
+          }
+        </div>
+      </div>
+
+      <div class="pd__sec pd__size">
+        <p class="pd__cap">Size</p>
+        <div class="pd-dim">
+          <label for="pd-w">Width</label>
+          <input id="pd-w" class="pd-range" type="range" min="600" max="3000" step="50" value="1800" autocomplete="off" data-pd-w aria-describedby="pd-alert" />
+          <output for="pd-w" data-pd-w-out>1.80 m</output>
+        </div>
+        <div class="pd-dim">
+          <label for="pd-h">Height</label>
+          <input id="pd-h" class="pd-range" type="range" min="600" max="3000" step="50" value="1500" autocomplete="off" data-pd-h aria-describedby="pd-alert" />
+          <output for="pd-h" data-pd-h-out>1.50 m</output>
+        </div>
+        {/* the drawing's visible frame width is set by the script from the system; the engine still needs its slider */}
+        <input type="range" min="1" max="200" value="44" hidden data-cfg-frame />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .pd {
+    --k: 0.38; /* the window's scale: design units per drawn millimetre, set by the script */
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    background: #77777a;
+    color: #fff;
+  }
+  /* the design is 1657 across; --pu is one unit of it, kept to 2000 px so a very wide screen does not blow it up */
+  .pd__stage {
+    --pu: calc(min(100cqw, 2000px) / 1657);
+    position: relative;
+    width: min(100%, 2000px);
+    margin-inline: auto;
+    aspect-ratio: 1657 / 1180;
+  }
+  .pd__room {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 100% 100%;
+  }
+
+  /* ---------- the window, on the left wall: its 3150 x 2300 mm drawing is placed so the window's centre (1575, 1100) lands on
+     the middle of its place in the room (397, 391) ---------- */
+  .pd__win {
+    position: absolute;
+    left: calc((397 - 1575 * var(--k)) * var(--pu));
+    top: calc((391 - 1100 * var(--k)) * var(--pu));
+    width: calc(3150 * var(--k) * var(--pu));
+  }
+  .pd .wn {
+    --wall: #5f605f;
+    --lit: 0.945;
+    --glare: 0.4;
+    box-shadow: none;
+  }
+  .pd .wn-recess {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0 calc(var(--mm) * 6 * var(--slim)) calc(var(--mm) * 22 * var(--slim)) rgb(0 0 0 / 0.28);
+  }
+  .pd .wn-reveal::before {
+    opacity: 0;
+  }
+  .pd .wn__scene .wn-paint {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: brightness(var(--lit));
+  }
+  .pd .wn-bar--t { --face: rgb(0 0 0 / 0.28); }
+  .pd .wn-bar--b { --face: rgb(255 255 255 / 0.1); }
+  .pd .wn-bar--l { --face: rgb(0 0 0 / 0.16); }
+  .pd .wn-bar--r { --face: rgb(255 255 255 / 0.03); }
+  .pd .wn-sash {
+    box-shadow: 0 0 calc(var(--mm) * 4 * var(--slim)) rgb(0 0 0 / 0.34);
+  }
+  .pd .wn-sash--front {
+    box-shadow: calc(var(--mm) * -5 * var(--slim)) 0 calc(var(--mm) * 10 * var(--slim)) rgb(0 0 0 / 0.28);
+  }
+  .pd .wn-gasket,
+  .pd .wn-back--gasket {
+    background: #0b0d0e;
+    filter: none;
+  }
+  .pd .wn-glass {
+    background: linear-gradient(180deg, rgb(8 16 24 / 0.03), rgb(8 16 24 / 0.07));
+    box-shadow:
+      inset 0 0 calc(var(--mm) * 16 * var(--slim)) calc(var(--mm) * 2) rgb(0 0 0 / 0.34),
+      inset 0 calc(var(--mm) * -7) 0 calc(var(--mm) * -3) rgb(214 230 244 / 0.55),
+      inset calc(var(--mm) * -7) 0 0 calc(var(--mm) * -4) rgb(214 230 244 / 0.24);
+  }
+  .pd .wn-glass::before {
+    opacity: 1;
+    background: linear-gradient(147deg, rgb(235 244 255 / 0.27) 0, rgb(235 244 255 / 0.13) 19%, rgb(235 244 255 / 0.07) 27%, rgb(235 244 255 / 0) 30%, rgb(235 244 255 / 0) 100%);
+  }
+  .pd .wn-slot {
+    opacity: 0.5;
+  }
+  .pd .wn-track {
+    background: linear-gradient(180deg, #aab6c2 0 12%, #333b44 14% 34%, #04060a 36% 62%, #8793a0 64% 76%, #1c2228 78%);
+  }
+  .pd .wn-handle {
+    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 5 * var(--slim)) calc(var(--mm) * 8 * var(--slim)) calc(var(--mm) * 6 * var(--slim)) rgb(0 0 0 / 0.55));
+  }
+  .pd .wn-handle__plate {
+    background: linear-gradient(90deg, #080b0f, #333c47 28%, #0d1116 62%, #030507);
+    box-shadow: inset 0 calc(var(--mm) * 3) calc(var(--mm) * 2) rgb(222 234 246 / 0.6), 0 0 0 1px rgb(196 214 232 / 0.22);
+  }
+  .pd .wn-handle__lever {
+    background:
+      radial-gradient(ellipse 60% 7% at 40% 5%, rgb(240 247 255 / 0.95), transparent),
+      linear-gradient(90deg, #030507, #6c7885 29%, #151b22 45%, #05070a 80%, #1b2129);
+    box-shadow: 0 0 0 1px rgb(190 208 228 / 0.28);
+  }
+  .pd .wn-hinge {
+    background: linear-gradient(90deg, #07090d, #7d8a98 36%, #1d242c 66%, #05070a);
+  }
+  .pd .wn__view {
+    background: #9db8cf;
+  }
+  .pd .wn__view img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 1;
+    transition: none;
+  }
+
+  /* ---------- the notice, under the window ---------- */
+  .pd__alert {
+    position: absolute;
+    left: calc(80 * var(--pu));
+    top: calc(668 * var(--pu));
+    width: calc(640 * var(--pu));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(14 * var(--pu));
+    padding: calc(14 * var(--pu)) calc(18 * var(--pu));
+    border: 1px solid rgb(244 190 90 / 0.6);
+    border-radius: calc(14 * var(--pu));
+    background: rgb(58 44 20 / 0.78);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 calc(14 * var(--pu)) calc(30 * var(--pu)) rgb(0 0 0 / 0.3);
+  }
+  .pd__alert[hidden] {
+    display: none;
+  }
+  .pd__alert.is-on {
+    animation: pd-alert 0.5s var(--ease-lux) both;
+  }
+  @keyframes pd-alert {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+  .pd__alert svg {
+    width: max(18px, calc(26 * var(--pu)));
+    height: max(18px, calc(26 * var(--pu)));
+    fill: none;
+    stroke: #f4be5a;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pd__alert p {
+    display: grid;
+    gap: 3px;
+    font-size: max(11px, calc(14 * var(--pu)));
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.9);
+  }
+  .pd__alert strong {
+    font-size: max(10px, calc(12 * var(--pu)));
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #f4be5a;
+  }
+  .pd__alert a {
+    padding: 0.55em 1.1em;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    border-radius: 99px;
+    font-size: max(10px, calc(12 * var(--pu)));
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .pd__alert a:hover {
+    background: #fff;
+    color: #1a1a1a;
+  }
+
+  /* ---------- the glass panel ---------- */
+  .pd__panel {
+    position: absolute;
+    left: calc(898 * var(--pu));
+    top: calc(138 * var(--pu));
+    width: calc(557 * var(--pu));
+    padding: calc(14 * var(--pu)) calc(12 * var(--pu)) calc(16 * var(--pu));
+    border-radius: calc(26 * var(--pu));
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0.12)),
+      rgb(128 128 130 / 0.5);
+    -webkit-backdrop-filter: blur(20px) saturate(1.3);
+    backdrop-filter: blur(20px) saturate(1.3);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.5),
+      inset 0 0 calc(30 * var(--pu)) rgb(255 255 255 / 0.08),
+      0 calc(24 * var(--pu)) calc(44 * var(--pu)) calc(-14 * var(--pu)) rgb(0 0 0 / 0.35);
+  }
+  .pd__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .pd__cap {
+    font-size: max(8.5px, calc(10.5 * var(--pu)));
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.95);
+  }
+  .pd__title {
+    margin-top: calc(7 * var(--pu));
+    font-size: max(15px, calc(23 * var(--pu)));
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .pd__sub {
+    margin-top: calc(2 * var(--pu));
+    font-size: max(10.5px, calc(14.5 * var(--pu)));
+    line-height: 1.3;
+    color: rgb(255 255 255 / 0.92);
+  }
+  .pd__acts {
+    display: flex;
+    gap: calc(8 * var(--pu));
+    margin-right: calc(2 * var(--pu));
+  }
+  .pd-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(5 * var(--pu));
+    min-width: calc(52 * var(--pu));
+    padding: calc(4 * var(--pu)) calc(4 * var(--pu));
+    border-radius: calc(10 * var(--pu));
+    font-size: max(9.5px, calc(13 * var(--pu)));
+    font-weight: 500;
+    color: #fff;
+    transition: opacity 0.3s ease, scale 0.3s ease;
+  }
+  .pd-btn svg {
+    width: max(16px, calc(23 * var(--pu)));
+    height: max(16px, calc(23 * var(--pu)));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: translate 0.35s var(--ease-lux);
+  }
+  .pd-btn:hover:not(:disabled) svg {
+    translate: 0 -2px;
+  }
+  .pd-btn:active:not(:disabled) {
+    scale: 0.95;
+  }
+  .pd-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .pd-btn__close,
+  .pd-btn[aria-pressed="true"] .pd-btn__open {
+    display: none;
+  }
+  .pd-btn[aria-pressed="true"] .pd-btn__close {
+    display: block;
+  }
+  .pd__sec {
+    margin-top: calc(13 * var(--pu));
+  }
+  .pd__sec[hidden] {
+    display: none;
+  }
+  .pd__sec > .pd__cap {
+    margin-bottom: calc(8 * var(--pu));
+  }
+
+  /* type: a segmented control with a dark capsule that slides to the choice */
+  .pd-seg {
+    position: relative;
+    display: flex;
+    height: calc(38 * var(--pu));
+    border-radius: calc(12 * var(--pu));
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42);
+  }
+  .pd-seg__thumb {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--w, 0);
+    translate: var(--x, 0) 0;
+    border-radius: calc(12 * var(--pu));
+    background: rgb(40 44 48 / 0.92);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+    opacity: 0;
+  }
+  .pd-seg.is-live .pd-seg__thumb {
+    opacity: 1;
+  }
+  .pd-seg.is-moving .pd-seg__thumb {
+    transition: translate 0.55s var(--ease-lux), width 0.55s var(--ease-lux);
+  }
+  .pd-seg__btn {
+    position: relative;
+    flex: 1 1 0;
+    border-radius: calc(12 * var(--pu));
+    font-size: max(10.5px, calc(14 * var(--pu)));
+    font-weight: 500;
+    white-space: nowrap;
+    color: #fff;
+    transition: background-color 0.3s ease;
+  }
+  .pd-seg__btn:hover:not([aria-pressed="true"]) {
+    background: rgb(255 255 255 / 0.12);
+  }
+  .pd-seg:not(.is-live) .pd-seg__btn[aria-pressed="true"] {
+    background: rgb(40 44 48 / 0.92);
+  }
+
+  /* finish */
+  .pd-swatches {
+    display: flex;
+    gap: calc(22 * var(--pu));
+    padding: calc(4 * var(--pu)) calc(6 * var(--pu));
+  }
+  .pd-swatch {
+    position: relative;
+    width: calc(32 * var(--pu));
+    height: calc(32 * var(--pu));
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.04) 36%, rgb(0 0 0 / 0.22) 68%, rgb(255 255 255 / 0.18)), var(--c);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), 0 calc(3 * var(--pu)) calc(7 * var(--pu)) rgb(0 0 0 / 0.25);
+    transition: scale 0.4s var(--ease-lux), box-shadow 0.3s ease;
+  }
+  .pd-swatch:hover {
+    scale: 1.08;
+  }
+  .pd-swatch[aria-pressed="true"] {
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.08),
+      0 0 0 calc(2.6 * var(--pu)) #fff,
+      0 calc(5 * var(--pu)) calc(11 * var(--pu)) rgb(0 0 0 / 0.3);
+  }
+
+  /* configuration: how many panels */
+  .pd-config {
+    display: flex;
+    gap: calc(10 * var(--pu));
+  }
+  .pd-config__btn {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(7 * var(--pu));
+    height: calc(64 * var(--pu));
+    border-radius: calc(13 * var(--pu));
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+    font-size: max(9.5px, calc(13 * var(--pu)));
+    color: #fff;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .pd-config__btn[hidden] {
+    display: none;
+  }
+  .pd-config__btn:hover:not([aria-pressed="true"]) {
+    background: rgb(255 255 255 / 0.2);
+  }
+  .pd-config__btn[aria-pressed="true"] {
+    background: rgb(40 44 48 / 0.92);
+    box-shadow: inset 0 0 0 1.5px #fff;
+  }
+  .pd-config__btn svg {
+    width: calc(40 * var(--pu));
+    height: calc(26 * var(--pu));
+    min-width: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .pd-config__arrows {
+    stroke-width: 1.1;
+  }
+
+  /* size: a width and a height slider, amber past what the system is rated for */
+  .pd-dim {
+    display: grid;
+    grid-template-columns: calc(52 * var(--pu)) minmax(0, 1fr) calc(54 * var(--pu));
+    align-items: center;
+    gap: calc(12 * var(--pu));
+    height: calc(30 * var(--pu));
+    font-size: max(10.5px, calc(14 * var(--pu)));
+  }
+  .pd-dim output {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pd-range {
+    --fill: 50%;
+    --limit: 100%;
+    --thumb: max(11px, calc(15 * var(--pu)));
+    width: 100%;
+    height: calc(24 * var(--pu));
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    touch-action: pan-y;
+  }
+  .pd-range::-webkit-slider-runnable-track {
+    height: max(2px, calc(3 * var(--pu)));
+    border-radius: 99px;
+    background:
+      linear-gradient(90deg, #fff var(--fill), transparent var(--fill)),
+      linear-gradient(90deg, rgb(255 255 255 / 0.34) var(--limit), rgb(244 190 90 / 0.55) var(--limit));
+  }
+  .pd-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((max(2px, calc(3 * var(--pu))) - var(--thumb)) / 2);
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+  }
+  .pd-range::-moz-range-track {
+    height: 3px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.34) var(--limit), rgb(244 190 90 / 0.55) var(--limit));
+  }
+  .pd-range::-moz-range-progress {
+    height: 3px;
+    border-radius: 99px;
+    background: #fff;
+  }
+  .pd-range::-moz-range-thumb {
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
+  }
+  [data-over] .pd-dim output {
+    color: #f4be5a;
+  }
+  .pd :is(.pd-seg__btn, .pd-swatch, .pd-btn, .pd-config__btn, .pd-range):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  /* ---------- tablets and phones: the room and window on top, the panel under them, full width ---------- */
+  @media (max-width: 900px) {
+    .pd__stage {
+      aspect-ratio: auto;
+      --pu: calc(100cqw / 700);
+      display: flex;
+      flex-direction: column;
+    }
+    .pd__room {
+      height: 100%;
+      object-position: 70% 100%;
+    }
+    .pd__win {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: calc(3150 * var(--k) * var(--pu));
+      height: calc(2300 * var(--k) * var(--pu));
+      margin: calc(40 * var(--pu)) 0 0 calc(350 * var(--pu) - 1575 * var(--k) * var(--pu));
+    }
+    .pd__alert {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: auto;
+      margin: calc(20 * var(--pu)) 16px 0;
+    }
+    .pd__panel {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: auto;
+      margin: calc(30 * var(--pu)) 14px 28px;
+      padding: 18px 16px 20px;
+      --pu: 1px;
+    }
+    .pd__alert a {
+      display: none;
+    }
+    .pd-config__btn {
+      height: 58px;
+    }
+    .pd-swatches {
+      gap: 14px;
+    }
+    .pd-dim {
+      grid-template-columns: 52px minmax(0, 1fr) 54px;
+      height: 34px;
+    }
+  }
+</style>
+
+<script>
+  import { mountProductDesigner } from "../animations/product-designer";
+  const root = document.querySelector<HTMLElement>("[data-pd]");
+  if (root) mountProductDesigner(root);
+</script>

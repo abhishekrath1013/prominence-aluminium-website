@@ -6,7 +6,7 @@ gsap.registerPlugin(ScrollTrigger);
 /* ==========================================================================
    Aluminium homepage — luxury reveals.
    Elements opt in with data-hm="<section>-<part>" (see the components in src/components/home).
-   Each reveal plays every time its section scrolls into view (and winds back as it scrolls away); the stacking itself
+   Each reveal plays when its section is scrolled down into and then stays (it never plays back out); the stacking itself
    (a docked section receding while the next slides over it) is initStack() in site.ts.
    Nothing here runs with prefers-reduced-motion; the page is fully visible without it.
    ========================================================================== */
@@ -19,21 +19,18 @@ const hm = (name: string, ctx: ParentNode = document) => $$(`[data-hm="${name}"]
 const EASE_OUT = "expo.out";
 const EASE_SOFT = "power3.out";
 
-function reveal(trigger: HTMLElement | null, build: (tl: gsap.core.Timeline) => void, start = "top 68%", end = "bottom 12%", stay = false) {
+/** Plays in when the trigger is reached from above and then stays: it never plays back out as the page scrolls on or back up.
+    It is wound back (out of sight, below the screen) only once the trigger has fully left the bottom of the viewport, so it can
+    play in again the next time it is scrolled down to. `end` is where a section reached from below counts as reached. */
+function reveal(trigger: HTMLElement | null, build: (tl: gsap.core.Timeline) => void, start = "top 68%", end = "bottom 12%", _stay = false) {
   if (!trigger) return;
   const tl = gsap.timeline({ paused: true, defaults: { ease: EASE_OUT } });
   build(tl);
-  // in: play at normal speed; out: wind back quickly so the next pass starts from the hidden state
-  ScrollTrigger.create({
-    trigger,
-    start,
-    end,
-    onEnter: () => tl.timeScale(1).play(),
-    // `stay`: once shown it stays shown while the visitor scrolls on (the last section: its copy must not vanish at the footer)
-    onLeave: () => !stay && tl.timeScale(2.6).reverse(),
-    onEnterBack: () => tl.timeScale(1).play(),
-    onLeaveBack: () => tl.timeScale(2.6).reverse(),
-  });
+  const play = () => {
+    if (tl.progress() < 1) tl.timeScale(1).play();
+  };
+  ScrollTrigger.create({ trigger, start, end, onEnter: play, onEnterBack: play });
+  ScrollTrigger.create({ trigger, start: "top bottom", onLeaveBack: () => tl.pause(0) });
 }
 
 function lines(sel: string) {

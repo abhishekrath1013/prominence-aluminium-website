@@ -52,12 +52,20 @@ const offers: Record<string, CfgType[]> = {
 
 /** the opening each type is first drawn at (mm), inside its system's limit */
 const starts: Record<string, Partial<Record<CfgType, [number, number]>>> = {
-  "graf-26": { sliding: [1800, 1500] },
+  "graf-26": { sliding: [1800, 1400] },
   "graf-32": { sliding: [3600, 2400] },
-  "graf-45": { sliding: [1800, 2100] },
-  livio: { casement: [1400, 1400], fixed: [1400, 1400] },
-  "robus-30": { casement: [1400, 1400], fixed: [1400, 1400] },
-  "robus-40": { fold: [3000, 2200], casement: [1400, 1400], fixed: [1400, 1400] },
+  "graf-45": { sliding: [1800, 1500] },
+  livio: { casement: [1600, 1250], fixed: [1600, 1250] },
+  "robus-30": { casement: [1600, 1250], fixed: [1600, 1250] },
+  "robus-40": { fold: [3000, 2200], casement: [1900, 1500], fixed: [1900, 1500] },
+};
+
+/** how many panels each type can be drawn with (the "Configuration" row), and how many it is first drawn with */
+const counts: Record<CfgType, { list: number[]; start: number }> = {
+  sliding: { list: [2, 3, 4], start: 2 },
+  casement: { list: [1, 2, 3, 4], start: 2 },
+  fold: { list: [3, 4, 5, 6], start: 4 },
+  fixed: { list: [], start: 1 },
 };
 
 /** the face of the frame as drawn (mm): fold & slide on Robus 40 has the wider 65 mm frame */
@@ -80,6 +88,11 @@ export interface TypeConfig {
   limitH: number;
   spec: string;
   face: number;
+  /** the panel counts the "Configuration" row offers (none: the type has no such choice), and the one drawn first */
+  panels: number[];
+  panelsStart: number;
+  /** the rated width of one panel (mm): the width limit is this times the panel count */
+  perPanelW: number;
 }
 
 export interface ProductConfig {
@@ -94,6 +107,11 @@ export function productConfig(slug: string, name: string): ProductConfig {
   const types = (offers[slug] ?? ["casement"]).map((key): TypeConfig => {
     const cap = capacities.find((c) => c.slug === slug && c.type === (key === "fixed" ? "casement" : key))!;
     const [startW, startH] = starts[slug]![key]!;
+    const choice = counts[key];
+    const panelsStart = choice.start;
+    // the capacities above are for the panel count first drawn; each panel takes its share of the width
+    const perPanelW = cap.maxW / panelsStart;
+    const most = Math.max(...(choice.list.length ? choice.list : [panelsStart]));
     return {
       key,
       ...labels[key],
@@ -101,12 +119,15 @@ export function productConfig(slug: string, name: string): ProductConfig {
       startH,
       minW: 600,
       minH: 600,
-      maxW: round(cap.maxW * 1.6, 100),
+      maxW: round(perPanelW * most * 1.35, 100),
       maxH: round(cap.maxH * 1.5, 100),
       limitW: cap.maxW,
       limitH: cap.maxH,
       spec: cap.spec,
       face: face(slug, key),
+      panels: choice.list,
+      panelsStart,
+      perPanelW,
     };
   });
   return { slug, name, types };

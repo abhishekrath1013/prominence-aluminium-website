@@ -31,6 +31,8 @@ interface Size {
 export interface CfgOptions {
   /** one overall size for the sliding, casement, fold and fixed windows, so they all fill the same opening */
   size?: Size;
+  /** how many panels (sashes or leaves) each type is drawn with; the type's own default where left out */
+  panels?: Partial<Record<ModelKey, number>>;
   /** the type and finish shown first */
   model?: ModelKey;
   finish?: string;
@@ -234,95 +236,127 @@ function perspective(parent: Element, W: number, H: number) {
   return p;
 }
 
-const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: Size) => Omit<Built, "group">> = {
-  sliding(group, { v, seal, outer: f, inner }, size) {
+const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: Size, panels?: number) => Omit<Built, "group">> = {
+  /* n sashes on two tracks, alternately behind and in front; opened, the front ones slide back over the first */
+  sliding(group, { v, seal, outer: f, inner }, size, panels = 2) {
     const W = size?.w ?? 2400;
     const H = size?.h ?? 1500;
+    const n = Math.max(2, panels);
     const { opening, win } = rectOpening(group, W, H, v);
     const iw = W - 2 * f;
     const ih = H - 2 * f;
-    // where the two sashes cross, their stiles sit one behind the other and show as a single upright
+    // where two sashes cross, their stiles sit one behind the other and show as a single upright
     const lock = v - 2 * seal;
-    const sw = (iw + lock) / 2;
-    // two sliding tracks along the bottom of the frame
+    const sw = (iw + (n - 1) * lock) / n;
+    const pitch = (iw - sw) / (n - 1);
+    // sliding tracks along the bottom of the frame
     const track = Math.min(22, f * 0.6);
     box(win, "wn-track", f, H - f - track, iw, track);
-    sash(win, f, f, sw, ih, { t: inner, b: inner, l: inner, r: lock }, seal).classList.add("wn-sash--rear");
-    const front = sash(win, f + iw - sw, f, sw, ih, { t: inner, b: inner, l: lock, r: inner }, seal);
-    front.classList.add("wn-sash--front");
-    handle(front, lock / 2, ih / 2, lock);
+    const sashes = Array.from({ length: n }, (_, i) => {
+      const s: Widths = { t: inner, b: inner, l: i ? lock : inner, r: i < n - 1 ? lock : inner };
+      const g = sash(win, f + i * pitch, f, sw, ih, s, seal);
+      g.classList.add(i % 2 ? "wn-sash--front" : "wn-sash--rear");
+      if (i % 2) handle(g, lock / 2, ih / 2, lock);
+      return g;
+    });
     ring(win, "alu", 0, 0, W, H, even(f), 2);
     // drain slots in the bottom of the frame
     const slot = Math.min(9, f * 0.4);
     for (const k of [0.27, 0.5, 0.73]) box(win, "wn-slot", W * k - 45, H - (f + slot) / 2, 90, slot);
     return {
       opening,
-      update: (open) => (front.style.transform = `translateX(${mm(-open * (iw - sw - 70))})`),
+      update: (open) =>
+        sashes.forEach((g, i) => {
+          if (!i) return;
+          // each one slides back until it is stacked just proud of the one before
+          g.style.transform = `translateX(${mm(-open * (i * pitch - i * Math.min(70, pitch * 0.2)))})`;
+        }),
     };
   },
 
-  casement(group, { v, seal, outer: f, inner }, size) {
+  /* n leaves in a row, each hinged at the side it shares with a neighbour: they swing out in pairs */
+  casement(group, { v, seal, outer: f, inner }, size, panels = 2) {
     const W = size?.w ?? 1900;
     const H = size?.h ?? 1560;
+    const n = Math.max(1, panels);
     const { opening, win } = rectOpening(group, W, H, v);
     opening.focus = "42%";
     ring(win, "alu", 0, 0, W, H, even(f), 2);
     const p = perspective(win, W, H);
-    const lw = (W - 2 * f) / 2;
+    const lw = (W - 2 * f) / n;
     const lh = H - 2 * f;
     // the two stiles that meet make up one visible width
     const meet = v / 2 - seal;
-    const sl: Widths = { t: inner, b: inner, l: inner, r: meet };
-    const sr: Widths = { t: inner, b: inner, l: meet, r: inner };
-    // the leaves meet edge to edge: a clearance between them would let the view show through as a hairline
-    const L = sash(p, f, f, lw + 1.5, lh, sl, seal); // 1.5 mm over the other leaf, so rounding can never open a seam
-    const R = sash(p, f + lw, f, lw, lh, sr, seal);
-    L.style.transformOrigin = "0 50%";
-    R.style.transformOrigin = "100% 50%";
-    const grip = handle(R, meet / 2, lh / 2 + 40, meet);
+    const hingeAt = (i: number): "left" | "right" => (i % 2 ? "right" : "left");
+    const widths = Array.from({ length: n }, (_, i): Widths => ({
+      t: inner,
+      b: inner,
+      l: i ? meet : inner,
+      r: i < n - 1 ? meet : inner,
+    }));
     const barrels = [200, lh - 260];
     // hinges narrow and shorten with the upright they are fixed to
     const hinge = clamp(inner * 0.7, 5, 20) / 20;
     const barrel = 90 * (0.55 + 0.45 * hinge);
-    for (const y of barrels) {
-      box(L, "wn-hinge", -7 * hinge, y + (90 - barrel) / 2, 20 * hinge, barrel);
-      box(R, "wn-hinge", lw - 15 * hinge, y + (90 - barrel) / 2, 20 * hinge, barrel);
-    }
+    let grip = { x: 0, y: 0, wide: 1, long: 1 };
+    let gripOn = 0;
+    // the leaves meet edge to edge: a clearance between them would let the view show through as a hairline
+    const leaves = widths.map((s, i) => {
+      const L = sash(p, f + i * lw, f, lw + (i < n - 1 ? 1.5 : 0), lh, s, seal); // 1.5 mm over the next leaf, so rounding can never open a seam
+      L.style.transformOrigin = hingeAt(i) === "left" ? "0 50%" : `${mm(lw)} 50%`;
+      for (const y of barrels) box(L, "wn-hinge", hingeAt(i) === "left" ? -7 * hinge : lw - 15 * hinge, y + (90 - barrel) / 2, 20 * hinge, barrel);
+      // a handle where two leaves meet (on the later one), or on the free edge of a single leaf
+      if (i > 0) {
+        const g = handle(L, meet / 2, lh / 2 + 40, meet);
+        if (i === 1) (grip = g), (gripOn = 1);
+      } else if (n === 1) {
+        grip = handle(L, lw - inner / 2, lh / 2 + 40, inner);
+      }
+      return L;
+    });
     const SWING = 64;
     const depth = SASH_DEPTH * heft(v);
     return {
       opening,
       /* flat while closed; this stand-in transform is only seen if the solid drawing can't start */
       update: (open) => {
-        L.style.transform = open ? `rotateY(${open * SWING}deg)` : "";
-        R.style.transform = open ? `rotateY(${-open * SWING}deg)` : "";
+        leaves.forEach((L, i) => {
+          L.style.transform = open ? `rotateY(${(hingeAt(i) === "left" ? 1 : -1) * open * SWING}deg)` : "";
+        });
       },
       solid: {
         host: p,
         w: W,
         h: H,
         jamb: { x: f, y: f, w: W - 2 * f, h: lh, depth: JAMB_DEPTH * heft(v) },
-        flat: [L, R],
-        leaves: [
-          { w: lw, h: lh, y: f, s: sl, seal, depth, hinge: "left", barrels, hingeScale: hinge },
-          { w: lw, h: lh, y: f, s: sr, seal, depth, hinge: "right", barrels, hingeScale: hinge, handle: grip },
-        ],
+        flat: leaves,
+        leaves: widths.map((s, i) => ({
+          w: lw,
+          h: lh,
+          y: f,
+          s,
+          seal,
+          depth,
+          hinge: hingeAt(i),
+          barrels,
+          hingeScale: hinge,
+          handle: i === gripOn || (n === 1 && i === 0) ? grip : undefined,
+        })),
         /* a leaf swinging outwards turns on its outer corner: as its depth swings sideways the hinged edge moves in by as
            much, so the leaf stays inside the fixed frame instead of covering its upright */
         pose: (open) => {
           const a = rad(open * SWING);
           const clear = depth * Math.sin(a);
-          return [
-            { x: f + clear, z: 0, turn: a },
-            { x: f + 2 * lw - clear, z: 0, turn: -a },
-          ];
+          return leaves.map((_, i) =>
+            hingeAt(i) === "left" ? { x: f + i * lw + clear, z: 0, turn: a } : { x: f + (i + 1) * lw - clear, z: 0, turn: -a }
+          );
         },
       },
     };
   },
 
   /* four leaves that concertina to the left (Robus 40) */
-  fold(group, { v, seal, outer: f, inner }, size) {
+  fold(group, { v, seal, outer: f, inner }, size, panels = 4) {
     const depth = FOLD_DEPTH * heft(v);
     const W = size?.w ?? 2400;
     const H = size?.h ?? 1580;
@@ -330,7 +364,7 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
     ring(win, "alu", 0, 0, W, H, even(f), 2);
     const iw = W - 2 * f;
     const ih = H - 2 * f;
-    const n = 4;
+    const n = Math.max(2, panels);
     const pw = iw / n;
     const p = perspective(box(win, "wn-clear", f, f, iw, ih), iw, ih);
     // two neighbouring stiles make up one visible width
@@ -573,7 +607,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
       const group = el(layer, "wn-model");
       const rings: Painted[] = [];
       easel = options.studio ? rings : null;
-      b = { group, ...builders[key](group, frame, options.size) };
+      b = { group, ...builders[key](group, frame, options.size, options.panels?.[key]) };
       easel = null;
       built.set(key, b);
       if (options.studio) {
@@ -773,6 +807,11 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
         frame = frameParts(v);
         wall.style.setProperty("--slim", Math.min(1, v / 70).toFixed(3));
       }
+      rebuild();
+    },
+    /** draw a type with another number of panels (the drawing is rebuilt) */
+    setPanels(key: ModelKey, n: number) {
+      options.panels = { ...options.panels, [key]: n };
       rebuild();
     },
   };

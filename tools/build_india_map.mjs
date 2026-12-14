@@ -27,7 +27,7 @@ const PINS = [
 
 const TILT = (36 * Math.PI) / 180; // how far the map plane leans back
 const CAM = 2.1; // camera distance, in map widths
-const STEP = 0.3; // dot spacing (degrees of latitude)
+const STEP = 0.26; // dot spacing (degrees of latitude)
 const W = 1000; // output width
 
 // ---------- the boundary ----------
@@ -63,6 +63,16 @@ const inside = (x, y) => {
   }
   return c;
 };
+
+// the border itself, thinned further, drawn as a fine line under the dots
+const border = [];
+last = null;
+for (const q of pts) {
+  if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) > 0.14) {
+    border.push(q);
+    last = q;
+  }
+}
 
 // ---------- projection ----------
 const midY = (minY + maxY) / 2;
@@ -116,6 +126,7 @@ for (let row = 0, y = minY; y <= maxY; row++, y += STEP * 0.866) {
 // ---------- fit to the canvas ----------
 const all = [];
 dots.forEach((d) => all.push(d));
+const borderProj = border.map(([x, y]) => project(x, y));
 arcs.forEach((a) => a.forEach((p) => all.push(p)));
 pins.forEach((p) => all.push(project(p.x, p.y)));
 let bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
@@ -140,14 +151,17 @@ for (const d of dots) {
   if (!groups.has(key)) groups.set(key, []);
   groups.get(key).push(d);
 }
-const palette = ["#3f9a68", "#4fb577", "#5fcf86", "#86eaa8", "#c4ffd6"];
+// the land is a field of grey dots (lighter near a warehouse), so the green of the arcs and pins is what stands out
+const palette = ["#6f757e", "#868c96", "#9ea4ad", "#bcc1c9", "#eceff2"];
 let dotSvg = "";
 for (const [key, list] of [...groups].sort()) {
   const [near, depth] = key.split("-").map(Number);
-  const w = 2.3 + depth * 0.55 + near * 0.4;
-  const op = Math.min(1, 0.5 + depth * 0.14 + near * 0.14);
+  const w = 2.5 + depth * 0.5 + near * 0.35;
+  const op = Math.min(1, 0.78 + depth * 0.08 + near * 0.08);
   dotSvg += `<path d="${list.map((d) => `M${X(d)} ${Y(d)}h0`).join("")}" stroke="${palette[near]}" stroke-width="${w.toFixed(2)}" stroke-opacity="${op.toFixed(2)}"/>`;
 }
+
+const borderPath = `M${borderProj.map((p) => `${X(p)} ${Y(p)}`).join("L")}Z`;
 
 const arcPaths = arcs
   .map((a) => `M${a.map((p) => `${X(p)} ${Y(p)}`).join("L")}`)
@@ -166,33 +180,47 @@ const pinSvg = pins
       `<g class="${i === 0 ? "hub" : "node"}" style="--d:${(i * 0.55).toFixed(2)}s">` +
       `<ellipse class="ring r1" cx="${x}" cy="${y}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/>` +
       `<ellipse class="ring r2" cx="${x}" cy="${y}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/>` +
-      `<ellipse cx="${x}" cy="${y}" rx="${(rx * 0.22).toFixed(1)}" ry="${(ry * 0.22).toFixed(1)}" fill="#c9ffd9" opacity=".95"/>` +
+      `<ellipse cx="${x}" cy="${y}" rx="${(rx * 0.22).toFixed(1)}" ry="${(ry * 0.22).toFixed(1)}" fill="#d8ffe4" opacity=".95"/>` +
       `<use href="#pin" transform="translate(${x} ${y}) scale(${k.toFixed(2)})"><title>${p.name}</title></use></g>`
     );
   })
   .join("");
 
+// a small name beside each pin: [dx, dy, anchor]
+const SIDE = { Coimbatore: [-36, 22, "end"], "Delhi NCR": [30, -8, "start"], Ahmedabad: [-30, -8, "end"], Mumbai: [-30, 4, "end"], Kolkata: [30, -8, "start"], Hyderabad: [30, -6, "start"], Chennai: [30, 0, "start"] };
+const labels = pins
+  .map((p) => {
+    const at = project(p.x, p.y);
+    const [dx, dy, a] = SIDE[p.name] ?? [18, 5, "start"];
+    return `<text x="${(X(at) + dx).toFixed(1)}" y="${(Y(at) + dy).toFixed(1)}" text-anchor="${a}">${p.name}</text>`;
+  })
+  .join("");
+
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Map of India with Prominance's warehouses: ${PINS.map((p) => p[0]).join(", ")}">
 <defs>
-<radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3dd877" stop-opacity=".5"/><stop offset=".45" stop-color="#2fa75d" stop-opacity=".16"/><stop offset="1" stop-color="#2fa75d" stop-opacity="0"/></radialGradient>
-<linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#8dffb3"/><stop offset="1" stop-color="#3fcf74"/></linearGradient>
-<filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
-<symbol id="pin" overflow="visible"><path d="M0 0C-.4-.7-1.15-1.1-1.15-1.95a1.15 1.15 0 1 1 2.3 0C1.15-1.1.4-.7 0 0Z" fill="#41a850" stroke="#8be6a1" stroke-width=".09"/><path d="M-.55-1.35v-.75l.55-.4.55.4v.75zM-.2-1.35v-.45h.4v.45" fill="none" stroke="#fff" stroke-width=".13" stroke-linejoin="round"/></symbol>
+<radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#34d06b" stop-opacity=".14"/><stop offset=".5" stop-color="#34d06b" stop-opacity=".04"/><stop offset="1" stop-color="#34d06b" stop-opacity="0"/></radialGradient>
+<linearGradient id="a" x1="0" x2="1"><stop offset="0" stop-color="#7dffa6"/><stop offset="1" stop-color="#2bd168"/></linearGradient>
+<filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+<symbol id="pin" overflow="visible"><path d="M0 0C-.4-.7-1.15-1.1-1.15-1.95a1.15 1.15 0 1 1 2.3 0C1.15-1.1.4-.7 0 0Z" fill="#2fbf5b" stroke="#b6f5c8" stroke-width=".1"/><path d="M-.55-1.35v-.75l.55-.4.55.4v.75zM-.2-1.35v-.45h.4v.45" fill="none" stroke="#fff" stroke-width=".13" stroke-linejoin="round"/></symbol>
 </defs>
 <style>
-.arcs path{fill:none;stroke:url(#a);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:11 89;animation:flow 4.8s linear infinite;animation-delay:calc(var(--i)*-.8s)}
-.arcs .base path{stroke-dasharray:none;stroke-opacity:.5;stroke-width:1.5;animation:none}
-.ring{fill:none;stroke:#6df09b;stroke-width:1.1;opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 3.2s ease-out infinite;animation-delay:var(--d)}
+.arcs path{fill:none;stroke:url(#a);stroke-width:3.8;stroke-linecap:round;stroke-dasharray:11 89;animation:flow 4.8s linear infinite;animation-delay:calc(var(--i)*-.8s)}
+.arcs .base path{stroke-dasharray:none;stroke-opacity:.85;stroke-width:2;animation:none}
+.edge{fill:none;stroke:#8b919a;stroke-opacity:.28;stroke-width:1.1;stroke-linejoin:round}
+.lbl text{font:600 15px Inter,Segoe UI,Arial,sans-serif;fill:#e9ecef;paint-order:stroke;stroke:#0d0f10;stroke-width:4;stroke-linejoin:round;letter-spacing:.02em}
+.ring{fill:none;stroke:#4ae27f;stroke-width:1.3;opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 3.2s ease-out infinite;animation-delay:var(--d)}
 .r2{animation-delay:calc(var(--d) + 1.6s)}
 @keyframes flow{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
 @keyframes ring{0%{opacity:.75;transform:scale(.2)}100%{opacity:0;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.arcs path,.ring{animation:none}.ring{opacity:.25}}
 </style>
 <ellipse cx="${X(project(hub.x, hub.y))}" cy="${Y(project(hub.x, hub.y))}" rx="${W * 0.3}" ry="${W * 0.15}" fill="url(#g)"/>
+<path class="edge" d="${borderPath}"/>
 <g fill="none" stroke-linecap="round">${dotSvg}</g>
-<g class="arcs" filter="url(#b)" opacity=".7">${arcPaths}</g>
+<g class="arcs" filter="url(#b)" opacity=".95">${arcPaths}</g>
 <g class="arcs"><g class="base">${arcPaths}</g>${arcPaths}</g>
 ${pinSvg}
+<g class="lbl">${labels}</g>
 </svg>
 `;
 fs.writeFileSync(out, svg);
