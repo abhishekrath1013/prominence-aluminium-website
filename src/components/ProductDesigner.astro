@@ -3,7 +3,7 @@
 // a frosted-glass control panel to its right (type, finish, configuration, size, open and reset). It is the same window drawing
 // as the home page's (animations/configurator.ts); the panel's behaviour is in animations/product-designer.ts.
 //
-// Everything is placed in the design's own units: the section is 1657 across (--pu is one of them) and 1180 tall.
+// Everything is placed in the design's own units: the section is 1657 across (--pu is one of them) and 1105 tall (3:2, like the room picture).
 import { Image } from "astro:assets";
 import { finishes } from "../data/finishes";
 import "./window-scene.css";
@@ -167,7 +167,7 @@ function icon(type: string, n: number) {
     position: relative;
     width: min(100%, 2000px);
     margin-inline: auto;
-    aspect-ratio: 1657 / 1180;
+    aspect-ratio: 3 / 2; /* the room picture's own shape, so nothing is cropped or moved */
   }
   .pd__room {
     position: absolute;
@@ -176,15 +176,15 @@ function icon(type: string, n: number) {
     height: 100%;
     max-width: none;
     object-fit: cover;
-    object-position: 100% 100%;
+    object-position: 50% 50%;
   }
 
   /* ---------- the window, on the left wall: its 3150 x 2300 mm drawing is placed so the window's centre (1575, 1100) lands on
-     the middle of its place in the room (397, 391) ---------- */
+     the middle of its place in the room (398, 402). That place is the design's window box, x 81-714, y 156-647, left of the sofa ---------- */
   .pd__win {
     position: absolute;
-    left: calc((397 - 1575 * var(--k)) * var(--pu));
-    top: calc((391 - 1100 * var(--k)) * var(--pu));
+    left: calc((398 - 1575 * var(--k)) * var(--pu));
+    top: calc((402 - 1100 * var(--k)) * var(--pu));
     width: calc(3150 * var(--k) * var(--pu));
   }
   .pd .wn {
@@ -268,9 +268,9 @@ function icon(type: string, n: number) {
   /* ---------- the notice, under the window ---------- */
   .pd__alert {
     position: absolute;
-    left: calc(80 * var(--pu));
-    top: calc(668 * var(--pu));
-    width: calc(640 * var(--pu));
+    left: calc(81 * var(--pu));
+    top: calc(676 * var(--pu));
+    width: calc(520 * var(--pu));
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
@@ -338,7 +338,7 @@ function icon(type: string, n: number) {
   .pd__panel {
     position: absolute;
     left: calc(898 * var(--pu));
-    top: calc(138 * var(--pu));
+    top: calc(160 * var(--pu));
     width: calc(557 * var(--pu));
     padding: calc(14 * var(--pu)) calc(12 * var(--pu)) calc(16 * var(--pu));
     border-radius: calc(26 * var(--pu));
@@ -425,20 +425,20 @@ function icon(type: string, n: number) {
     display: block;
   }
   .pd__sec {
-    margin-top: calc(13 * var(--pu));
+    margin-top: calc(8 * var(--pu));
   }
   .pd__sec[hidden] {
     display: none;
   }
   .pd__sec > .pd__cap {
-    margin-bottom: calc(8 * var(--pu));
+    margin-bottom: calc(5 * var(--pu));
   }
 
   /* type: a segmented control with a dark capsule that slides to the choice */
   .pd-seg {
     position: relative;
     display: flex;
-    height: calc(38 * var(--pu));
+    height: calc(34 * var(--pu));
     border-radius: calc(12 * var(--pu));
     background: rgb(255 255 255 / 0.1);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42);
@@ -482,7 +482,7 @@ function icon(type: string, n: number) {
   .pd-swatches {
     display: flex;
     gap: calc(22 * var(--pu));
-    padding: calc(4 * var(--pu)) calc(6 * var(--pu));
+    padding: calc(2 * var(--pu)) calc(6 * var(--pu));
   }
   .pd-swatch {
     position: relative;
@@ -515,7 +515,7 @@ function icon(type: string, n: number) {
     align-items: center;
     justify-content: center;
     gap: calc(7 * var(--pu));
-    height: calc(64 * var(--pu));
+    height: calc(54 * var(--pu));
     border-radius: calc(13 * var(--pu));
     background: rgb(255 255 255 / 0.1);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
@@ -553,7 +553,7 @@ function icon(type: string, n: number) {
     grid-template-columns: calc(52 * var(--pu)) minmax(0, 1fr) calc(54 * var(--pu));
     align-items: center;
     gap: calc(12 * var(--pu));
-    height: calc(30 * var(--pu));
+    height: calc(26 * var(--pu));
     font-size: max(10.5px, calc(14 * var(--pu)));
   }
   .pd-dim output {

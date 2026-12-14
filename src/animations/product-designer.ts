@@ -18,7 +18,7 @@ const DRAW = { w: 2800, h: 1600 };
 /** the narrowest frame face still drawn (mm) */
 const FACE_MIN = 14;
 /** where the window sits on the wall, in the design's own units (the room is 1657 across): its box, and the box's centre */
-const BOX = { w: 640, h: 500 };
+const BOX = { w: 633, h: 491 };
 /** the size a window is first drawn at fills the box across; others are drawn to the same scale, shrinking to fit */
 const REF_W = 1650;
 
