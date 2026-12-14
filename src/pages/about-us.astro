@@ -8,6 +8,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import StudioInvite from "../components/StudioInvite.astro";
 import plant from "../assets/inner/about/plant.jpg";
 import villa from "../assets/inner/about/villa.jpg";
+import frameWorld from "../assets/inner/about/frame-world.jpg";
 import sliding from "../assets/inner/about/sliding.jpg";
 import casement from "../assets/inner/about/casement.jpg";
 import facade from "../assets/inner/about/facade.jpg";
@@ -86,8 +87,11 @@ const brands = [
           <div>
             <h2 data-reveal="up">Designed to frame the world outside</h2>
             <div class="au-story__row">
-              <figure data-reveal="up">
+              <!-- the photograph changes over: each one fades into the next -->
+              <figure data-reveal="up" data-au-slides="4200">
+                <Image class="is-on" src={frameWorld} alt="A long villa with full-height slim black glazing beside an infinity pool at sunset" widths={[600, 900, 1200]} sizes="(max-width: 860px) 92vw, 40vw" loading="lazy" quality={86} />
                 <Image src={villa} alt="A hillside villa with floor-to-ceiling glazing above an infinity pool" widths={[600, 900, 1024]} sizes="(max-width: 860px) 92vw, 40vw" loading="lazy" quality={86} />
+                <Image src={sliding} alt="Slim black sliding glass doors opening a living room onto a garden terrace" widths={[600, 900, 1000]} sizes="(max-width: 860px) 92vw, 40vw" loading="lazy" quality={86} />
               </figure>
               <div data-reveal="up">
                 <p>
@@ -279,6 +283,22 @@ const brands = [
 </BaseLayout>
 
 <script>
+  // "Designed to frame the world outside": the photographs take turns
+  const slides = document.querySelector<HTMLElement>("[data-au-slides]");
+  if (slides) {
+    const shots = Array.from(slides.querySelectorAll<HTMLImageElement>("img"));
+    const every = Number(slides.dataset.auSlides) || 4000;
+    let at = 0;
+    if (shots.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(() => {
+        if (document.hidden) return;
+        shots[at].classList.remove("is-on");
+        at = (at + 1) % shots.length;
+        shots[at].classList.add("is-on");
+      }, every);
+    }
+  }
+
   const player = document.querySelector<HTMLDialogElement>("[data-player]");
   const video = player?.querySelector("video");
   if (player && video && typeof player.showModal === "function") {
@@ -430,11 +450,29 @@ const brands = [
     border: 1px solid #33353c;
     border-radius: calc(20 * var(--u));
   }
+  .au-story figure {
+    position: relative;
+  }
   .au-story figure img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 50% 55%;
+    opacity: 0;
+    scale: 1.07;
+    transition: opacity 1.4s cubic-bezier(0.45, 0, 0.25, 1), scale 5.5s cubic-bezier(0.22, 0.5, 0.3, 1);
+  }
+  .au-story figure img.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .au-story figure img {
+      scale: 1;
+      transition: none;
+    }
   }
   .au-story__row p {
     font-size: max(14px, 15 * var(--u));

@@ -1,0 +1,269 @@
+---
+// "Things to know before buying": a slim alert strip that slides up from the foot of the screen as the visitor scrolls down
+// into "Looks sleek. Acts tough." (the Vault section). It rotates through a few short buying tips, links to the buying guide
+// and can be dismissed (for the rest of the visit). It sits outside the section, because the section is a size container and
+// would otherwise hold a fixed-position child inside its own box.
+const tips = [
+  "Measure the opening, not the old frame. We survey the site before we quote.",
+  "Match the system to the size: each system has a tested limit for sash size and weight.",
+  "Ask for the test figures: wind load, air permeability and water tightness, per system.",
+  "Check the hardware and gaskets: they are warrantied, and they decide how the window feels in ten years.",
+];
+---
+
+<aside class="ba" data-ba aria-label="Things to know before buying" hidden>
+  <div class="ba__inner">
+    <span class="ba__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 3.2 2.8 19.4h18.4L12 3.2Zm0 6.1v5M12 16.6v.1" /></svg>
+    </span>
+    <p class="ba__label">Things to know before buying</p>
+    <p class="ba__tip" data-ba-tip aria-live="polite">{tips[0]}</p>
+    <ol class="ba__dots" aria-hidden="true">
+      {tips.map((_, i) => <li class:list={[i === 0 && "is-on"]}></li>)}
+    </ol>
+    <a class="ba__more" href="/insights/check-quality-of-aluminium-windows/">Read the buying guide <span aria-hidden="true">→</span></a>
+    <button type="button" class="ba__close" data-ba-close aria-label="Dismiss this notice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+    </button>
+  </div>
+  <script type="application/json" data-ba-tips set:html={JSON.stringify(tips)} />
+</aside>
+
+<style is:global>
+  .ba {
+    position: fixed;
+    z-index: 120;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 var(--gutter) clamp(0.75rem, 2.2svh, 1.4rem);
+    pointer-events: none;
+    translate: 0 calc(100% + 24px);
+    opacity: 0;
+    transition: translate 0.7s var(--ease-lux), opacity 0.5s ease;
+  }
+  .ba[hidden] {
+    display: none;
+  }
+  .ba.is-up {
+    translate: 0 0;
+    opacity: 1;
+  }
+  .ba__inner {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    max-width: var(--content-max);
+    margin: 0 auto;
+    padding: 0.8rem 0.8rem 0.8rem 1.1rem;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-left: 3px solid #e8b04a;
+    border-radius: 12px;
+    color: #fff;
+    background: linear-gradient(180deg, rgb(30 31 36 / 0.9), rgb(14 15 18 / 0.94));
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+    box-shadow: 0 18px 50px -12px rgb(0 0 0 / 0.65);
+  }
+  .ba__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    color: #e8b04a;
+    background: rgb(232 176 74 / 0.14);
+  }
+  .ba__icon svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ba__label {
+    flex: none;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #e8b04a;
+    white-space: nowrap;
+  }
+  .ba__tip {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: rgb(255 255 255 / 0.86);
+    transition: opacity 0.35s ease;
+  }
+  .ba__tip.is-swap {
+    opacity: 0;
+  }
+  .ba__dots {
+    flex: none;
+    display: flex;
+    gap: 5px;
+  }
+  .ba__dots li {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.28);
+    transition: background-color 0.3s ease, scale 0.3s ease;
+  }
+  .ba__dots li.is-on {
+    background: #e8b04a;
+    scale: 1.25;
+  }
+  .ba__more {
+    flex: none;
+    padding: 0.5rem 0.95rem;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .ba__more:hover {
+    background: #fff;
+    color: #0a0a0b;
+  }
+  .ba__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: rgb(255 255 255 / 0.7);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .ba__close:hover {
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+  }
+  .ba__close svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  @media (max-width: 860px) {
+    .ba__inner {
+      flex-wrap: wrap;
+      row-gap: 0.45rem;
+      padding-right: 3rem;
+      position: relative;
+    }
+    .ba__tip {
+      flex-basis: 100%;
+      order: 3;
+      font-size: 0.82rem;
+    }
+    .ba__dots {
+      display: none;
+    }
+    .ba__more {
+      order: 4;
+    }
+    .ba__close {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ba {
+      transition: opacity 0.2s ease;
+      translate: 0 0;
+    }
+  }
+</style>
+
+<script>
+  // Up while the visitor is in (or has just scrolled down into) "Looks sleek. Acts tough."; away again when they leave it
+  // or dismiss it. Dismissing it keeps it away for the rest of the visit.
+  const strip = document.querySelector<HTMLElement>("[data-ba]");
+  const section = document.querySelector<HTMLElement>(".hv");
+  const KEY = "prominance:buying-alert-dismissed";
+  let dismissed = false;
+  try {
+    dismissed = sessionStorage.getItem(KEY) === "1";
+  } catch {}
+
+  if (strip && section && !dismissed) {
+    const tips: string[] = JSON.parse(strip.querySelector("[data-ba-tips]")!.textContent || "[]");
+    const tipEl = strip.querySelector<HTMLElement>("[data-ba-tip]")!;
+    const dots = Array.from(strip.querySelectorAll<HTMLElement>(".ba__dots li"));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let at = 0;
+    let timer = 0;
+    let shown = false;
+
+    const set = (n: number) => {
+      at = (n + tips.length) % tips.length;
+      tipEl.classList.add("is-swap");
+      window.setTimeout(() => {
+        tipEl.textContent = tips[at];
+        tipEl.classList.remove("is-swap");
+      }, calm ? 0 : 320);
+      dots.forEach((d, i) => d.classList.toggle("is-on", i === at));
+    };
+    const start = () => {
+      window.clearInterval(timer);
+      if (!calm) timer = window.setInterval(() => set(at + 1), 5200);
+    };
+    const show = (on: boolean) => {
+      if (on === shown) return;
+      shown = on;
+      if (on) {
+        strip.hidden = false;
+        // one frame later, so the slide up is seen
+        requestAnimationFrame(() => requestAnimationFrame(() => strip.classList.add("is-up")));
+        start();
+      } else {
+        strip.classList.remove("is-up");
+        window.clearInterval(timer);
+      }
+    };
+
+    // the section is in view; a direction check keeps it from popping up while scrolling back up past it
+    let lastY = window.scrollY;
+    let down = true;
+    window.addEventListener(
+      "scroll",
+      () => {
+        down = window.scrollY >= lastY;
+        lastY = window.scrollY;
+      },
+      { passive: true }
+    );
+    new IntersectionObserver(
+      ([entry]) => {
+        if (dismissed) return;
+        if (entry.isIntersecting && (down || shown)) show(true);
+        else if (!entry.isIntersecting) show(false);
+      },
+      { threshold: 0.35 }
+    ).observe(section);
+
+    strip.querySelector("[data-ba-close]")!.addEventListener("click", () => {
+      show(false);
+      dismissed = true;
+      try {
+        sessionStorage.setItem(KEY, "1");
+      } catch {}
+    });
+  }
+</script>

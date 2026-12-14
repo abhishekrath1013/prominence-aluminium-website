@@ -762,4 +762,18 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
   show(current);
   report();
   root.dataset.cfgReady = "1";
+
+  /** redraw the window at another overall size (mm), and at another visible frame width if one is given; callers should
+      batch this to one call per frame, since it rebuilds the drawing */
+  return {
+    setSize(w: number, h: number, v?: number) {
+      options.size = { w, h };
+      if (v !== undefined && v !== frame.v) {
+        slider.value = String(v);
+        frame = frameParts(v);
+        wall.style.setProperty("--slim", Math.min(1, v / 70).toFixed(3));
+      }
+      rebuild();
+    },
+  };
 }

@@ -1,236 +1,955 @@
 ---
+// A product's page, built to the client's product-page design ("aluminium-prodDetails", the Robus 30 page):
+//   hero with breadcrumb → overview and four headline figures → "Configure your window" (live, with width and height
+//   sliders that warn past the system's rating) → why choose → a closer look → engineered to the millimetre → continue
+//   exploring → quote call-to-action. The site's own header and footer wrap it (BaseLayout).
+// The copy and figures are in data/product-pages.ts and data/products.ts; the size ratings are in data/size-limits.ts.
 import { Image } from "astro:assets";
-import PageHero from "./PageHero.astro";
-import StudioInvite from "./StudioInvite.astro";
-import ProductCard from "./ProductCard.astro";
 import type { Product } from "../data/products";
 import { relatedProducts } from "../data/products";
+import { productPages, whyBlocks, closerCaptions, type StatIcon } from "../data/product-pages";
+import { productConfig } from "../data/size-limits";
+import { company } from "../data/company";
+import ConfiguratorWall from "./ConfiguratorWall.astro";
+import ambassador from "../assets/media/ambassador.webp";
+import renderCasement from "../assets/inner/product/render-casement.jpg";
+import renderSliding from "../assets/inner/product/render-sliding.jpg";
+import casMacro1 from "../assets/inner/product/cas-macro1.jpg";
+import casMacro2 from "../assets/inner/product/cas-macro2.jpg";
+import casRoom from "../assets/inner/product/cas-room.jpg";
+import slMacro1 from "../assets/inner/product/sl-macro1.jpg";
+import slMacro2 from "../assets/inner/product/sl-macro2.jpg";
+import slRoom from "../assets/inner/product/sl-room.jpg";
 
 interface Props {
   product: Product;
 }
 const { product } = Astro.props;
+const page = productPages[product.slug];
+const casement = product.family === "casement";
 const related = relatedProducts(product.slug, 3);
+const config = productConfig(product.slug, product.name);
+/** "ROBUS 30" as it reads in a sentence */
+const nice = product.name.replace(/^(\w)(\w*)/, (_, a, b) => a + b.toLowerCase());
 
-const specGroups = [
-  { title: "Frame", rows: product.frame },
-  { title: "Glazing", rows: product.glazing },
-  { title: "Sash", rows: product.sash },
-  { title: "Performance", rows: product.performance },
+const render = casement ? renderCasement : renderSliding;
+const renderAlt = casement
+  ? `A ${product.name} casement window, dark brushed aluminium with a slim flush handle, lit against a black studio.`
+  : `A ${product.name} sliding window, dark brushed aluminium with two sashes meeting at a slim interlock, lit against a black studio.`;
+const why = whyBlocks[product.family];
+const whyImages = casement
+  ? [
+      { src: casMacro1, alt: "Close-up of the multi-point lock and stay arm on a dark aluminium casement sash at dusk." },
+      { src: casMacro2, alt: "The mitred corner and locking bar of a dark aluminium casement beside a stone sill." },
+      { src: casRoom, alt: "A bedroom lit by lamps at dusk with slim dark aluminium casement windows." },
+    ]
+  : [
+      { src: slMacro1, alt: "Close-up of the interlock stile, flush pull and lock on a dark aluminium sliding door at dusk." },
+      { src: slMacro2, alt: "The two-track sill with rollers and drainage slots of a dark aluminium sliding window." },
+      { src: slRoom, alt: "A living room lit by lamps at dusk with slim dark aluminium sliding doors onto a terrace." },
+    ];
+const closer = closerCaptions[product.family];
+const closerImages = [product.cardImage, related[0]?.cardImage ?? product.heroImage];
+
+const icons: Record<StatIcon, string> = {
+  width: "M3 12h18M3 8v8M21 8v8M7 9l-4 3 4 3M17 9l4 3-4 3",
+  glass: "M3 7v10M21 7v10M7 12h4m-2-2 2 2-2 2M17 12h-4m2-2-2 2 2 2",
+  size: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
+  wind: "M4 12h12m-4-4 4 4-4 4M20 6v12",
+};
+
+// the three spec lines under each "continue exploring" card
+function figures(p: Product) {
+  const wind = p.performance[0];
+  return [
+    { label: "Frame face width", value: p.frame[0].value },
+    { label: "Glass thickness", value: p.glazing[0].value },
+    { label: "Wind load resistance", value: wind.value },
+  ];
+}
+const columns = [
+  { title: "Frame", rows: product.frame.map((r) => ({ label: r.label, value: r.value, kind: "row" })) },
+  { title: "Sash", rows: product.sash.map((r) => ({ label: r.label, value: r.value, kind: "row" })) },
+  { title: "Glazing", rows: product.glazing.map((r) => ({ label: r.label, value: r.value, kind: "stack" })) },
+  { title: "Hardware", rows: page.hardware.map((value) => ({ label: "", value, kind: "plain" })) },
+  { title: "Performance", rows: page.performance.map((r) => ({ label: r.label, value: r.value, kind: "stack-bold" })) },
 ];
-// four headline figures taken straight from the spec tables
-const headline = [product.frame[0], product.glazing[0], product.sash[1] ?? product.sash[0], product.performance[0]].filter(Boolean);
 ---
 
-<PageHero
-  eyebrow={product.family === "sliding" ? "Sliding System" : "Casement System"}
-  image={product.heroImage}
-  imageAlt={product.imageAlt ?? `${product.fullTitle} — ${product.headline}`}
->
-  {product.name}
-  <Fragment slot="description">{product.headline}</Fragment>
-  <Fragment slot="cta">
-    <a href="#specifications" class="btn-pg">Specifications</a>
-    <a href="/contact-us/" class="btn-pg btn-pg--ghost">Get a quote</a>
-  </Fragment>
-</PageHero>
-
-<section class="pd pd--dark">
-  <div class="container-frame grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16" data-reveal-group>
-    <div class="lg:col-span-5">
-      <p class="label-eyebrow text-champagne" data-reveal="fade">The system</p>
-      <h2 class="display-md pd__lead" data-reveal="up">{product.description}</h2>
-      <p class="pd__made" data-reveal="up">
-        <span class="label-eyebrow mr-2 text-champagne">Made for</span>{product.applications}
-      </p>
+<!-- hero -->
+<section class="pdx-hero" aria-labelledby="pdx-title">
+  <Image
+    src={product.heroImage}
+    alt={product.imageAlt ?? `${product.fullTitle} — ${product.headline}`}
+    class="pdx-hero__img"
+    loading="eager"
+    fetchpriority="high"
+    widths={[800, 1400, 1920, 2560]}
+    sizes="100vw"
+    quality={82}
+  />
+  <div class="pdx-hero__shade" aria-hidden="true"></div>
+  <div class="pdx-wrap pdx-hero__copy" data-reveal-group>
+    <nav class="pdx-crumbs" aria-label="Breadcrumb" data-reveal="fade">
+      <a href="/" aria-label="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-5.5h4V20" /></svg>
+      </a>
+      <span aria-hidden="true">→</span>
+      <a href="/products/">Aluminium frame windows</a>
+      <span aria-hidden="true">→</span>
+      <a href={page.familyHref}>{page.family}</a>
+      <span aria-hidden="true">→</span>
+      <span aria-current="page">{page.series}</span>
+    </nav>
+    <h1 id="pdx-title" data-reveal="up">{product.name}</h1>
+    <p class="pdx-hero__lead" data-reveal="up">{product.headline}</p>
+    <div class="pdx-hero__cta" data-reveal="up">
+      <a href="#specifications" class="pdx-btn">Specifications</a>
+      <a href="/contact-us/" class="pdx-btn">Get a quote</a>
     </div>
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
-      {
-        headline.map((h, i) => (
-          <div class="pd__stat pg-glass" data-reveal="up">
-            <span class="pg-num">{String(i + 1).padStart(2, "0")}</span>
-            <p class="pd__statval">{h.value}</p>
-            <p class="pd__statlabel">{h.label}</p>
+  </div>
+</section>
+
+<!-- overview -->
+<section class="pdx-over" aria-labelledby="pdx-over-title">
+  <div class="pdx-wrap pdx-over__grid">
+    <div class="pdx-over__copy" data-reveal-group>
+      <p class="pdx-eyebrow" data-reveal="fade">{page.overviewEyebrow}</p>
+      <h2 id="pdx-over-title" class="pdx-over__title" data-reveal="up">
+        <span>{page.headline[0]}</span>
+        <em>{page.headline[1]}</em>
+      </h2>
+      <div class="pdx-over__body" data-reveal="up">
+        {page.overview.map((p) => <p>{p}</p>)}
+      </div>
+      <i class="pdx-dots" aria-hidden="true"></i>
+      <p class="pdx-eyebrow pdx-eyebrow--small" data-reveal="fade">The system</p>
+      <p class="pdx-over__system" data-reveal="up">{page.system}</p>
+      <p class="pdx-over__made" data-reveal="up"><span>Made for</span>{page.madeFor}</p>
+    </div>
+    <div class="pdx-over__art">
+      <i class="pdx-over__beam" aria-hidden="true"></i>
+      <Image src={render} alt={renderAlt} class="pdx-over__render" widths={[600, 900, 1200]} sizes="(max-width: 900px) 80vw, 42vw" quality={84} loading="lazy" />
+    </div>
+  </div>
+  <ul class="pdx-wrap pdx-stats" data-reveal-group>
+    {
+      page.stats.map((s) => (
+        <li class="pdx-stat" data-reveal="up">
+          <p class="pdx-stat__value">{s.value}<span>{s.unit}</span></p>
+          <p class="pdx-stat__label">{s.label}</p>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.icon]} /></svg>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<!-- configure your window -->
+<ConfiguratorWall product={config} />
+
+<!-- why choose -->
+<section class="pdx-why" aria-labelledby="pdx-why-title">
+  <div class="pdx-wrap">
+    <div class="pdx-why__head" data-reveal-group>
+      <h2 id="pdx-why-title" data-reveal="up">Why choose<br />{nice}</h2>
+      <div class="pdx-why__aside" data-reveal="up">
+        <svg class="pdx-why__line" viewBox="0 0 420 64" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 63H260L330 1H398" vector-effect="non-scaling-stroke" />
+          <circle cx="410" cy="1" r="6" vector-effect="non-scaling-stroke" />
+          <circle cx="410" cy="1" r="1.6" />
+        </svg>
+        <p>Designed for modern spaces, {nice} brings together minimalist aesthetics, natural light and lasting comfort.</p>
+      </div>
+    </div>
+
+    {
+      why.map((block, i) => (
+        <article class:list={["pdx-why__row", i === 1 && "pdx-why__row--flip"]} data-reveal-group>
+          <figure data-reveal="up">
+            <Image src={whyImages[i].src} alt={whyImages[i].alt} widths={[500, 800, 1100]} sizes="(max-width: 900px) 92vw, 46vw" quality={82} loading="lazy" />
+          </figure>
+          <div data-reveal="up">
+            <h3>{block.title[0]}<br />{block.title[1]}</h3>
+            <p>{block.text}</p>
           </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<!-- a closer look -->
+<section class="pdx-look" aria-labelledby="pdx-look-title">
+  <div class="pdx-wrap" data-reveal-group>
+    <h2 id="pdx-look-title" data-reveal="up">A closer look</h2>
+    <div class="pdx-look__grid">
+      {
+        closerImages.map((img, i) => (
+          <figure data-reveal="up">
+            <Image src={img} alt="" widths={[600, 900, 1300]} sizes="(max-width: 900px) 92vw, 50vw" quality={82} loading="lazy" />
+            <figcaption>{closer[i]}</figcaption>
+          </figure>
         ))
       }
     </div>
   </div>
 </section>
 
-<section class="pd__band">
-  <Image
-    src={product.heroImage}
-    alt={product.imageAlt ?? `${product.fullTitle} in situ.`}
-    class="pd__bandimg"
-    data-parallax="0.16"
-    loading="lazy"
-    widths={[640, 1200, 1920]}
-    sizes="100vw"
-  />
-</section>
-
-<section id="specifications" class="pd pd--alt">
-  <div class="container-frame" data-reveal-group>
-    <p class="label-eyebrow text-champagne" data-reveal="fade">Specifications</p>
-    <h2 class="display-lg pd__title" data-split>Engineered to the millimetre.</h2>
-
-    <div class="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2">
+<!-- engineered to the millimetre -->
+<section id="specifications" class="pdx-spec" aria-labelledby="pdx-spec-title">
+  <div class="pdx-wrap pdx-spec__grid" data-reveal-group>
+    <div class="pdx-spec__intro" data-reveal="up">
+      <h2 id="pdx-spec-title">Engineered<br />to the<br /><span>millimetre.</span></h2>
+      <p>Thoughtfully designed with precise measurements for optimal performance.</p>
+    </div>
+    <div class="pdx-table" data-reveal="up">
       {
-        specGroups.map((group, i) => (
-          <div class="pd__spec pg-glass" data-reveal="up">
-            <div class="pd__spechead">
-              <h3>{group.title}</h3>
-              <span class="pg-num">{String(i + 1).padStart(2, "0")}</span>
-            </div>
+        columns.map((col) => (
+          <section>
+            <h3>{col.title}</h3>
             <dl>
-              {group.rows.map((row) => (
-                <div>
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
+              {col.rows.map((r) => (
+                <div class={`pdx-table__${r.kind}`}>
+                  {r.label && <dt>{r.label}</dt>}
+                  <dd>{r.value}</dd>
                 </div>
               ))}
             </dl>
-          </div>
+          </section>
         ))
       }
-    </div>
-
-    <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-      <div class="pd__spec pg-glass" data-reveal="up">
-        <p class="label-eyebrow text-champagne">Hardware</p>
-        <p class="pd__text">{product.hardware}</p>
-      </div>
-      <div class="pd__spec pg-glass" data-reveal="up">
-        <p class="label-eyebrow text-champagne">Finishes</p>
-        <p class="pd__text">
-          Available across the full Prominance palette of 100+ anodised, powder-coated and metallic colours.
-          <a href="/products/#finishes" class="ml-1 underline decoration-champagne/50 underline-offset-4 hover:decoration-champagne">View finishes</a>
-        </p>
-      </div>
     </div>
   </div>
 </section>
 
+<!-- continue exploring -->
 {
   related.length > 0 && (
-    <section class="pd pd--dark">
-      <div class="container-frame" data-reveal-group>
-        <p class="label-eyebrow text-champagne" data-reveal="fade">Continue exploring</p>
-        <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {related.map((p) => <ProductCard product={p} />)}
+    <section class="pdx-more" aria-labelledby="pdx-more-title">
+      <div class="pdx-wrap" data-reveal-group>
+        <p id="pdx-more-title" class="pdx-more__eyebrow" data-reveal="fade">Continue exploring<span aria-hidden="true">..</span></p>
+        <div class="pdx-more__grid">
+          {related.map((p) => (
+            <a class="pdx-card" href={`/${p.slug}/`} data-reveal="up">
+              <Image src={p.cardImage} alt={p.imageAlt ?? `${p.fullTitle}`} widths={[500, 800, 1100]} sizes="(max-width: 900px) 92vw, 30vw" quality={82} loading="lazy" />
+              <div class="pdx-card__body">
+                <p class="pdx-card__kind">{p.category}</p>
+                <h3>{p.name}</h3>
+                <p class="pdx-card__line">{p.headline}</p>
+              </div>
+              <dl class="pdx-card__specs">
+                {figures(p).map((f) => (
+                  <div>
+                    <dt>{f.label}</dt>
+                    <dd>{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </a>
+          ))}
         </div>
-        <div class="mt-12" data-reveal="up">
-          <a href="/products/" class="btn-pg btn-pg--ghost">The full collection</a>
+        <div class="pdx-more__all" data-reveal="up">
+          <a href="/products/" class="pdx-btn">The full collection</a>
         </div>
       </div>
     </section>
   )
 }
 
-<StudioInvite />
+<!-- quote call-to-action -->
+<section class="pdx-cta" aria-labelledby="pdx-cta-title">
+  <div class="pdx-wrap pdx-cta__grid" data-reveal-group>
+    <div class="pdx-cta__copy">
+      <p class="pdx-cta__eyebrow" data-reveal="fade">Let’s build something better</p>
+      <h2 id="pdx-cta-title" data-reveal="up">Ready to see what {nice} would cost for your home?</h2>
+      <p class="pdx-cta__lead" data-reveal="up">Tell us a little about your project. Our team can help you choose the right {casement ? "casement" : "sliding"} window system.</p>
+      <div class="pdx-cta__buttons" data-reveal="up">
+        <a href="/contact-us/" class="pdx-btn pdx-btn--solid">Get a quote</a>
+        <a href={company.mobileHref} class="pdx-btn">Talk to an expert</a>
+      </div>
+      <p class="pdx-cta__talk" data-reveal="up">Prefer to talk? <a href={company.phoneHref}>{company.phoneDisplay}</a></p>
+    </div>
+    <Image class="pdx-cta__man" src={ambassador} alt="" widths={[500, 800, 1100]} sizes="(max-width: 900px) 0px, 34vw" quality={88} loading="lazy" />
+  </div>
+</section>
 
 <style is:global>
-  .pd {
-    padding: clamp(4rem, 8vw, 7.5rem) 0;
+  .pdx-wrap {
+    width: min(100% - 2 * var(--gutter), var(--content-max));
+    margin-inline: auto;
   }
-  .pd--dark {
-    background: var(--pg-texture);
+  .pdx-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.95rem 1.9rem;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    background: rgb(14 15 20 / 0.55);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
   }
-  .pd--alt {
-    background: var(--pg-texture);
+  .pdx-btn:hover,
+  .pdx-btn:focus-visible {
+    background: #fff;
+    border-color: #fff;
+    color: #0e0f14;
   }
-  .pd__lead {
-    margin-top: 1.4rem;
-    font-size: clamp(1.4rem, 2.2vw, 2rem);
-    line-height: 1.3;
-    color: #f0f0f0;
+  .pdx-btn--solid {
+    background: #076ea1;
+    border-color: #076ea1;
   }
-  .pd__made {
-    margin-top: 2rem;
-    max-width: 30rem;
-    font-size: 0.95rem;
-    line-height: 1.65;
-    color: rgb(255 255 255 / 0.55);
-  }
-  .pd__stat {
-    position: relative;
-    padding: 1.6rem 1.6rem 1.8rem;
-    min-height: 11rem;
-  }
-  .pd__stat .pg-num {
-    position: absolute;
-    top: 1.2rem;
-    right: 1.4rem;
-  }
-  .pd__statval {
-    margin-top: 2.2rem;
-    font-family: var(--font-poppins);
-    font-weight: 300;
-    font-size: clamp(1.5rem, 2.4vw, 2.2rem);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    color: #f3f3f3;
-  }
-  .pd__statlabel {
-    margin-top: 0.6rem;
-    font-size: 0.875rem;
-    color: rgb(255 255 255 / 0.5);
-  }
-  .pd__band {
-    position: relative;
-    height: clamp(22rem, 62svh, 44rem);
-    overflow: hidden;
-    background: var(--pg-texture);
-  }
-  .pd__bandimg {
-    width: 100%;
-    height: 118%;
-    object-fit: cover;
-  }
-  .pd__title {
-    margin-top: 1.2rem;
-    max-width: 44rem;
-    text-wrap: balance;
-  }
-  .pd__spec {
-    padding: 2rem 2rem 2.2rem;
-  }
-  .pd__spechead {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding-bottom: 1.2rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.1);
-  }
-  .pd__spechead h3 {
-    font-family: var(--font-poppins);
-    font-weight: 300;
-    font-size: 1.9rem;
-    letter-spacing: -0.03em;
-    color: #f3f3f3;
-  }
-  .pd__spec dl > div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 2rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.07);
-  }
-  .pd__spec dt {
-    font-size: 0.875rem;
-    color: rgb(255 255 255 / 0.5);
-  }
-  .pd__spec dd {
-    text-align: right;
-    font-size: 0.875rem;
+  .pdx-btn--solid:hover {
+    background: #0b82bd;
+    border-color: #0b82bd;
     color: #fff;
   }
-  .pd__text {
+  .pdx-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #4cb85a;
+  }
+  .pdx-eyebrow--small {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+  }
+
+  /* ---------- hero ---------- */
+  .pdx-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: max(88svh, 560px);
+    background: #0a0a0b;
+    color: #fff;
+  }
+  .pdx-hero__img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pdx-hero__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgb(8 10 12 / 0.72) 0%, rgb(8 10 12 / 0.12) 26%, rgb(8 10 12 / 0.2) 52%, rgb(8 10 12 / 0.82) 100%),
+      linear-gradient(90deg, rgb(8 10 12 / 0.6) 0%, rgb(8 10 12 / 0.2) 48%, transparent 78%);
+  }
+  .pdx-hero__copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(2.5rem, 8svh, 5.5rem);
+  }
+  .pdx-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #5fd16d;
+  }
+  .pdx-crumbs a {
+    transition: opacity 0.25s ease;
+  }
+  .pdx-crumbs a:hover {
+    opacity: 0.7;
+  }
+  .pdx-crumbs svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .pdx-hero h1 {
+    margin-top: 1.5rem;
+    font-family: var(--font-poppins);
+    font-weight: 600;
+    font-size: clamp(2.3rem, 4vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: #f4f4f4;
+  }
+  .pdx-hero__lead {
+    margin-top: 1.1rem;
+    max-width: 34rem;
+    font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+    line-height: 1.5;
+    color: rgb(255 255 255 / 0.86);
+  }
+  .pdx-hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.7rem;
+  }
+
+  /* ---------- overview ---------- */
+  .pdx-over {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(4rem, 8vw, 7rem) 0 clamp(4rem, 7vw, 6rem);
+    background:
+      radial-gradient(90% 60% at 70% 20%, rgb(60 66 84 / 0.35), transparent 70%),
+      linear-gradient(180deg, #161922, #0f1117 70%);
+  }
+  .pdx-over__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+  .pdx-over__title {
+    margin-top: 1.1rem;
+    font-family: var(--font-poppins);
+    font-size: clamp(2.1rem, 3.9vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: #ececf1;
+  }
+  .pdx-over__title span {
+    display: block;
+    font-weight: 300;
+  }
+  .pdx-over__title em {
+    display: block;
+    font-weight: 600;
+    font-style: italic;
+  }
+  .pdx-over__body {
+    margin-top: 2rem;
+    max-width: 33rem;
+  }
+  .pdx-over__body p {
+    font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+    line-height: 1.7;
+    color: rgb(236 236 241 / 0.72);
+  }
+  .pdx-over__body p + p {
+    margin-top: 1.4rem;
+  }
+  .pdx-dots {
+    display: block;
+    width: 100%;
+    height: 6px;
+    margin: 2.4rem 0 2rem;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.9) 0 1.1px, transparent 1.6px) 0 0 / 7px 6px repeat-x;
+    -webkit-mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.1));
+    mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.1));
+  }
+  .pdx-over__system {
     margin-top: 1rem;
+    max-width: 29rem;
+    font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+    line-height: 1.65;
+    color: rgb(236 236 241 / 0.8);
+  }
+  .pdx-over__made {
+    margin-top: 1.3rem;
+    max-width: 33rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: rgb(236 236 241 / 0.7);
+  }
+  .pdx-over__made span {
+    margin-right: 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #4cb85a;
+  }
+  .pdx-over__art {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 34rem);
+  }
+  /* a soft band of light passing behind the window, edge to edge */
+  .pdx-over__beam {
+    position: absolute;
+    left: -60%;
+    right: -60%;
+    top: 46%;
+    height: 24%;
+    background: radial-gradient(60% 50% at 50% 50%, rgb(255 255 255 / 0.2), transparent 72%);
+    pointer-events: none;
+  }
+  .pdx-over__render {
+    position: relative;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: lighten;
+    -webkit-mask-image: radial-gradient(ellipse 78% 74% at 50% 50%, #000 58%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 74% at 50% 50%, #000 58%, transparent 100%);
+  }
+  .pdx-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: 0;
+    list-style: none;
+  }
+  .pdx-stat {
+    position: relative;
+    padding: 1.5rem 1.4rem 1.3rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 4px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 60%), rgb(18 20 27 / 0.7);
+  }
+  .pdx-stat__value {
+    font-family: var(--font-poppins);
+    font-weight: 300;
+    font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #f2f2f5;
+  }
+  .pdx-stat__value span {
+    margin-left: 0.3em;
+    font-size: 0.62em;
+    color: rgb(255 255 255 / 0.72);
+  }
+  .pdx-stat__label {
+    margin-top: 1.1rem;
+    padding-right: 2rem;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    color: rgb(236 236 241 / 0.78);
+  }
+  .pdx-stat svg {
+    position: absolute;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: none;
+    stroke: #4cb85a;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- why choose ---------- */
+  .pdx-why {
+    padding: clamp(4rem, 8vw, 7rem) 0 clamp(3rem, 6vw, 5rem);
+    background:
+      radial-gradient(70% 45% at 0% 100%, rgb(52 58 74 / 0.5), transparent 70%),
+      linear-gradient(180deg, #11131a, #14161e 60%, #0f1117);
+  }
+  .pdx-why__head {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 2rem;
+    align-items: start;
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .pdx-why h2 {
+    font-weight: 200;
+    font-size: clamp(2.3rem, 4.4vw, 3.9rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: #f6f6f8;
+  }
+  .pdx-why__aside {
+    position: relative;
+    padding-top: 0.4rem;
+  }
+  .pdx-why__line {
+    display: block;
+    width: 100%;
+    height: 3.2rem;
+    margin-bottom: 0.6rem;
+    fill: none;
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 1;
+  }
+  .pdx-why__line circle:last-child {
+    fill: rgb(255 255 255 / 0.5);
+    stroke: none;
+  }
+  .pdx-why__aside p {
+    max-width: 30rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgb(236 236 241 / 0.8);
+  }
+  .pdx-why__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: center;
+  }
+  .pdx-why__row + .pdx-why__row {
+    margin-top: clamp(3rem, 6vw, 5.5rem);
+  }
+  .pdx-why__row figure {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    aspect-ratio: 4 / 3;
+  }
+  .pdx-why__row img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pdx-why__row--flip figure {
+    order: 2;
+  }
+  .pdx-why__row h3 {
+    font-weight: 200;
+    font-size: clamp(1.8rem, 3vw, 2.7rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: #f6f6f8;
+  }
+  .pdx-why__row p {
+    margin-top: 1.5rem;
+    max-width: 27rem;
     font-size: 1rem;
     line-height: 1.7;
-    color: rgb(255 255 255 / 0.68);
+    color: rgb(236 236 241 / 0.76);
+  }
+
+  /* ---------- a closer look ---------- */
+  .pdx-look {
+    padding: clamp(3.5rem, 6vw, 5.5rem) 0 clamp(4rem, 7vw, 6rem);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    background: #0f1117;
+  }
+  .pdx-look h2 {
+    font-weight: 200;
+    font-size: clamp(2rem, 3.2vw, 2.9rem);
+    letter-spacing: -0.03em;
+    color: #f2f2f5;
+  }
+  .pdx-look__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1.6rem;
+    margin-top: 2rem;
+  }
+  .pdx-look figure {
+    margin: 0;
+  }
+  .pdx-look img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .pdx-look figcaption {
+    margin-top: 0.7rem;
+    font-size: 0.8rem;
+    color: rgb(236 236 241 / 0.7);
+  }
+
+  /* ---------- engineered to the millimetre ---------- */
+  .pdx-spec {
+    padding: clamp(3.5rem, 6vw, 5.5rem) 0;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    background: #0f1117;
+  }
+  .pdx-spec__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+  }
+  .pdx-spec__intro h2 {
+    font-weight: 300;
+    font-size: clamp(2rem, 3.3vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: #f4f4f6;
+  }
+  .pdx-spec__intro h2 span {
+    font-weight: 200;
+  }
+  .pdx-spec__intro p {
+    margin-top: 1.4rem;
+    max-width: 17rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: rgb(236 236 241 / 0.68);
+  }
+  .pdx-table {
+    display: grid;
+    grid-template-columns: 1.2fr 1.2fr 0.85fr 0.9fr 1fr;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.02);
+  }
+  .pdx-table > section {
+    min-width: 0;
+    padding: 1.35rem 1.3rem 1.5rem;
+  }
+  .pdx-table > section + section {
+    border-left: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .pdx-table h3 {
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 1.05rem;
+    letter-spacing: 0;
+    color: #f2f2f5;
+  }
+  .pdx-table dl {
+    margin-top: 0.7rem;
+  }
+  .pdx-table__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+    padding: 0.28rem 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+  .pdx-table__row dt {
+    color: rgb(236 236 241 / 0.62);
+  }
+  .pdx-table__row dd {
+    text-align: right;
+    color: #f2f2f5;
+  }
+  .pdx-table__stack,
+  .pdx-table__stack-bold,
+  .pdx-table__plain {
+    padding: 0.28rem 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+  .pdx-table__stack dt,
+  .pdx-table__stack-bold dt {
+    color: rgb(236 236 241 / 0.62);
+  }
+  .pdx-table__stack dd,
+  .pdx-table__plain dd {
+    color: rgb(236 236 241 / 0.78);
+  }
+  .pdx-table__stack-bold dd {
+    margin-bottom: 0.45rem;
+    font-weight: 700;
+    color: #f2f2f5;
+  }
+  .pdx-table__plain dd {
+    padding: 0.1rem 0;
+  }
+
+  /* ---------- continue exploring ---------- */
+  .pdx-more {
+    padding: clamp(3.5rem, 6vw, 5.5rem) 0 clamp(4rem, 7vw, 6rem);
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    background: #0f1117;
+  }
+  .pdx-more__eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(236 236 241 / 0.72);
+  }
+  .pdx-more__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+    margin-top: 1.6rem;
+  }
+  .pdx-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background: #15171e;
+    transition: border-color 0.3s ease, translate 0.5s var(--ease-lux);
+  }
+  .pdx-card:hover {
+    border-color: rgb(255 255 255 / 0.4);
+    translate: 0 -4px;
+  }
+  .pdx-card > img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .pdx-card__body {
+    flex: 1 1 auto;
+    padding: 1.4rem 1.4rem 1.2rem;
+  }
+  .pdx-card__kind {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #7fd48b;
+  }
+  .pdx-card h3 {
+    margin-top: 0.6rem;
+    font-weight: 600;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: #f4f4f6;
+  }
+  .pdx-card__line {
+    margin-top: 0.6rem;
+    max-width: 18rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: rgb(236 236 241 / 0.72);
+  }
+  .pdx-card__specs {
+    padding: 0.9rem 1.4rem 1rem;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .pdx-card__specs div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.18rem 0;
+    font-size: 0.78rem;
+  }
+  .pdx-card__specs dt {
+    color: rgb(236 236 241 / 0.68);
+  }
+  .pdx-card__specs dd {
+    text-align: right;
+    color: #f2f2f5;
+  }
+  .pdx-more__all {
+    margin-top: 1.6rem;
+  }
+
+  /* ---------- quote call-to-action ---------- */
+  .pdx-cta {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #53586a, #2b2e3a);
+    color: #fff;
+  }
+  .pdx-cta__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: end;
+    min-height: clamp(26rem, 42vw, 34rem);
+  }
+  .pdx-cta__copy {
+    align-self: center;
+    padding: clamp(3.5rem, 6vw, 5rem) 0;
+  }
+  .pdx-cta__eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.86);
+  }
+  .pdx-cta h2 {
+    margin-top: 1.4rem;
+    max-width: 30rem;
+    font-weight: 300;
+    font-size: clamp(2rem, 3.5vw, 3.1rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+  .pdx-cta__lead {
+    margin-top: 1.4rem;
+    max-width: 26rem;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .pdx-cta__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.8rem;
+  }
+  .pdx-cta__talk {
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .pdx-cta__talk a {
+    margin-left: 0.4rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .pdx-cta__man {
+    align-self: end;
+    justify-self: end;
+    width: min(100%, 30rem);
+    height: auto;
+    max-height: 120%;
+    object-fit: contain;
+    object-position: bottom;
+  }
+
+  /* ---------- tablets and phones ---------- */
+  @media (max-width: 900px) {
+    .pdx-over__grid,
+    .pdx-why__head,
+    .pdx-why__row,
+    .pdx-look__grid,
+    .pdx-spec__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pdx-over__art {
+      order: -1;
+      width: min(100%, 24rem);
+    }
+    .pdx-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pdx-why__line {
+      display: none;
+    }
+    .pdx-why__row--flip figure {
+      order: 0;
+    }
+    .pdx-table {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pdx-table > section:nth-child(odd) {
+      border-left: 0;
+    }
+    .pdx-table > section:nth-child(n + 3) {
+      border-top: 1px solid rgb(255 255 255 / 0.16);
+    }
+    .pdx-more__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pdx-cta__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pdx-cta__man {
+      display: none;
+    }
+  }
+  @media (max-width: 520px) {
+    .pdx-stats,
+    .pdx-table {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pdx-table > section + section {
+      border-left: 0;
+      border-top: 1px solid rgb(255 255 255 / 0.16);
+    }
   }
 </style>
