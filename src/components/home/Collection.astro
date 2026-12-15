@@ -3,6 +3,7 @@
 // Four to a view on a desktop; arrows, swipe, trackpad or mouse drag move the row. Sizes follow the 1188-wide design (--u).
 import { Image } from "astro:assets";
 import { products } from "../../data/products";
+import { productPages } from "../../data/product-pages";
 
 // the design's four lead; the rest follow
 const order = ["graf-26", "livio", "robus-40", "graf-32", "graf-45", "robus-30"];
@@ -38,6 +39,7 @@ const filters = [
                   <Image src={p.cardImage} alt="" widths={[420, 640, 900]} sizes="(max-width: 640px) 90vw, (max-width: 960px) 55vw, 28vw" quality={84} loading="lazy" draggable="false" />
                 </a>
                 <h3>{p.name}</h3>
+                <span class="fc__kind">{productPages[p.slug]?.offers ?? "Windows & Doors"}</span>
                 <p>{p.headline}</p>
                 <a class="fc__more" href={`/${p.slug}/`} aria-label={`Explore more about ${p.name}`} draggable="false">
                   Explore more <span aria-hidden="true">→</span>
@@ -282,6 +284,15 @@ const filters = [
     font-size: max(18px, 22 * var(--u));
     line-height: 1.35;
     color: #e4e4e4;
+  }
+  .fc__kind {
+    display: block;
+    margin-top: calc(6 * var(--u));
+    font-size: max(10.5px, 11.5 * var(--u));
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #4cb85a;
   }
   .fc__card p {
     margin-top: calc(7 * var(--u));

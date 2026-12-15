@@ -1,0 +1,168 @@
+---
+// "Typologies" — the window and door layouts a series is offered in, each drawn as a small elevation:
+// a dashed-apex triangle marks the hinge side of a casement sash, an arrow the way a sliding panel moves.
+import type { Typology, Panel } from "../data/product-pages";
+
+interface Props {
+  name: string;
+  items: Typology[];
+}
+const { name, items } = Astro.props;
+
+const W = 200;
+const H = 140;
+const X0 = 12;
+const X1 = W - 12;
+
+function layout(panels: Panel[]) {
+  const total = panels.reduce((n, p) => n + p.w, 0);
+  const doorLike = panels.some((p) => p.door);
+  const y = doorLike ? 14 : 26;
+  const h = doorLike ? 112 : 88;
+  let x = X0;
+  return panels.map((p) => {
+    const w = ((X1 - X0) * p.w) / total;
+    const out = { ...p, x, y, w, h };
+    x += w;
+    return out;
+  });
+}
+const drawn = items.map((t) => ({ ...t, cells: layout(t.panels) }));
+---
+
+<section class="pdx-typ" aria-labelledby="pdx-typ-title">
+  <div class="pdx-wrap">
+    <div class="pdx-typ__head" data-reveal-group>
+      <p class="pdx-eyebrow" data-reveal="fade">Typologies</p>
+      <h2 id="pdx-typ-title" data-reveal="up">Layouts for {name}</h2>
+      <p data-reveal="up">The window and door arrangements this series is made in. Each can be sized to your opening and finished in your colour.</p>
+    </div>
+    <ul class="pdx-typ__grid" data-reveal-group>
+      {
+        drawn.map((t) => (
+          <li class="pdx-typ__card" data-reveal="up">
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t.name}: ${t.note}`}>
+              <rect class="pdx-typ__wall" x="0" y="0" width={W} height={H} rx="6" />
+              {t.cells.map((c) => (
+                <g>
+                  <rect class="pdx-typ__frame" x={c.x} y={c.y} width={c.w} height={c.h} />
+                  <rect class="pdx-typ__glass" x={c.x + 4} y={c.y + 4} width={c.w - 8} height={c.h - 8} />
+                  {c.kind === "fixed" && (
+                    <path class="pdx-typ__glint" d={`M${c.x + c.w * 0.3} ${c.y + c.h - 10}L${c.x + c.w * 0.62} ${c.y + 10}M${c.x + c.w * 0.45} ${c.y + c.h - 10}L${c.x + c.w * 0.77} ${c.y + 10}`} />
+                  )}
+                  {(c.kind === "hingeL" || c.kind === "hingeR") && (
+                    <path
+                      class:list={["pdx-typ__sym", c.out && "is-out"]}
+                      d={
+                        c.kind === "hingeL"
+                          ? `M${c.x + c.w - 4} ${c.y + 4}L${c.x + 4} ${c.y + c.h / 2}L${c.x + c.w - 4} ${c.y + c.h - 4}`
+                          : `M${c.x + 4} ${c.y + 4}L${c.x + c.w - 4} ${c.y + c.h / 2}L${c.x + 4} ${c.y + c.h - 4}`
+                      }
+                    />
+                  )}
+                  {c.kind === "top" && (
+                    <path class="pdx-typ__sym" d={`M${c.x + 4} ${c.y + c.h - 4}L${c.x + c.w / 2} ${c.y + 4}L${c.x + c.w - 4} ${c.y + c.h - 4}`} />
+                  )}
+                  {(c.kind === "slideL" || c.kind === "slideR") && (
+                    <path
+                      class="pdx-typ__sym pdx-typ__arrow"
+                      d={
+                        c.kind === "slideL"
+                          ? `M${c.x + c.w - 12} ${c.y + c.h / 2}H${c.x + 12}M${c.x + 20} ${c.y + c.h / 2 - 6}L${c.x + 12} ${c.y + c.h / 2}L${c.x + 20} ${c.y + c.h / 2 + 6}`
+                          : `M${c.x + 12} ${c.y + c.h / 2}H${c.x + c.w - 12}M${c.x + c.w - 20} ${c.y + c.h / 2 - 6}L${c.x + c.w - 12} ${c.y + c.h / 2}L${c.x + c.w - 20} ${c.y + c.h / 2 + 6}`
+                      }
+                    />
+                  )}
+                </g>
+              ))}
+            </svg>
+            <h3>{t.name}</h3>
+            <p>{t.note}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .pdx-typ {
+    padding: clamp(3.5rem, 7vw, 6rem) 0;
+    background: linear-gradient(180deg, #0f1117, #12141b);
+    color: #f6f6f8;
+  }
+  .pdx-typ__head {
+    max-width: 40rem;
+    margin-bottom: clamp(2rem, 4vw, 3.2rem);
+  }
+  .pdx-typ__head h2 {
+    margin-top: 0.8rem;
+    font-weight: 200;
+    font-size: clamp(2rem, 3.8vw, 3.2rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+  .pdx-typ__head p:last-child {
+    margin-top: 1rem;
+    color: rgb(236 236 241 / 0.72);
+    line-height: 1.6;
+  }
+  .pdx-typ__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: 1.2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .pdx-typ__card {
+    padding: 1.1rem 1.1rem 1.4rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.9rem;
+    background: rgb(255 255 255 / 0.03);
+  }
+  .pdx-typ__card svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 1rem;
+  }
+  .pdx-typ__card h3 {
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: #f6f6f8;
+  }
+  .pdx-typ__card p {
+    margin-top: 0.4rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: rgb(236 236 241 / 0.68);
+  }
+  .pdx-typ__wall {
+    fill: rgb(255 255 255 / 0.04);
+  }
+  .pdx-typ__frame {
+    fill: #2b2e38;
+    stroke: rgb(255 255 255 / 0.28);
+    stroke-width: 1;
+  }
+  .pdx-typ__glass {
+    fill: rgb(120 170 200 / 0.14);
+  }
+  .pdx-typ__glint {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+  .pdx-typ__sym {
+    fill: none;
+    stroke: #4cb85a;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .pdx-typ__sym.is-out {
+    stroke-dasharray: 4 3;
+  }
+</style>

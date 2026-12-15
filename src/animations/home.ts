@@ -41,7 +41,6 @@ function init() {
   /* ---------------- initial (hidden) states, set before anything paints ---------------- */
   gsap.set(lines("hero-line"), { yPercent: 118 });
   gsap.set(hm("hero-fade"), { opacity: 0, y: 36 });
-  gsap.set(hm("hero-srk"), { opacity: 0, yPercent: 6, scale: 1.04, transformOrigin: "50% 100%" });
   gsap.set(hm("hero-bg"), { scale: 1.16 });
   gsap.set(".hh .hn", { opacity: 0, y: -18 });
 
@@ -97,8 +96,7 @@ function init() {
           tl.to(hm("hero-bg"), { scale: 1, duration: 3, ease: "power3.out" }, 0)
             .to(".hh .hn", { opacity: 1, y: 0, duration: 1.4 }, 0.3)
             .to(lines("hero-line"), { yPercent: 0, duration: 1.6, stagger: 0.14 }, 0.35)
-            .to(hm("hero-fade"), { opacity: 1, y: 0, duration: 1.3, stagger: 0.16, ease: EASE_SOFT }, 1.0)
-            .to(hm("hero-srk"), { opacity: 1, yPercent: 0, scale: 1, duration: 2.2, ease: EASE_SOFT }, 0.5);
+            .to(hm("hero-fade"), { opacity: 1, y: 0, duration: 1.3, stagger: 0.16, ease: EASE_SOFT }, 1.0);
         },
         "top 60%",
         "bottom 8%"

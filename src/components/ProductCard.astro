@@ -2,6 +2,7 @@
 // A product card — photograph on top, name in Poppins, three headline specs as small glass tiles.
 import { Image } from "astro:assets";
 import type { Product } from "../data/products";
+import { productPages } from "../data/product-pages";
 
 interface Props {
   product: Product;
@@ -24,7 +25,7 @@ const chips = [product.frame[0], product.glazing[0], product.performance[0]].fil
     {index !== undefined && <span class="pc__num pg-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>}
   </div>
   <div class="pc__body">
-    <p class="label-eyebrow text-champagne">{product.category}</p>
+    <p class="label-eyebrow text-champagne">{product.category} · {productPages[product.slug]?.offers ?? "Windows & Doors"}</p>
     <h3 class="pc__name">{product.name}</h3>
     <p class="pc__headline">{product.headline}</p>
     <ul class="pc__chips">

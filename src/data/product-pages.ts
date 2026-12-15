@@ -19,6 +19,25 @@ export interface WhyBlock {
   text: string;
 }
 
+/** how one panel of a typology opens, drawn as a small elevation on the product page */
+export type PanelKind = "fixed" | "hingeL" | "hingeR" | "top" | "slideL" | "slideR";
+
+export interface Panel {
+  /** relative width */
+  w: number;
+  kind: PanelKind;
+  /** the opening swings outwards: drawn dashed */
+  out?: boolean;
+  /** drawn as a full-height door */
+  door?: boolean;
+}
+
+export interface Typology {
+  name: string;
+  note: string;
+  panels: Panel[];
+}
+
 export interface ProductPage {
   /** breadcrumb: the family and the series */
   family: string;
@@ -49,6 +68,41 @@ const slidingWhy: WhyBlock[] = [
   { title: ["Built to last,", "easy to live with."], text: "Durable aluminium construction keeps its look with minimal maintenance. Quality hardware and smooth operation make everyday use reliable." },
 ];
 
+
+/** Each product's own three "why choose" blocks; the figures are the ones in products.ts */
+export const whyByProduct: Record<string, WhyBlock[]> = {
+  "robus-30": [
+    { title: ["A 44mm face.", "More daylight."], text: "Robus 30 keeps the frame face to 44mm, so the glass does the talking: rooms fill with light and the view stays the focus." },
+    { title: ["Hardware that", "locks with care."], text: "Aluminium and stainless steel hardware with a single locking system, and multi-point options where a sash needs extra hold." },
+    { title: ["Fixed, opening,", "top-hung."], text: "One slim system covers fixed lights, in and out opening sashes, top-hung vents and combinations, so every room gets the right ventilation." },
+  ],
+  "robus-40": [
+    { title: ["A deeper frame.", "A sturdier build."], text: "A 40mm frame depth and double glazing support up to 28mm give Robus 40 a solid, confident presence on larger openings." },
+    { title: ["Sealed at every", "corner."], text: "Injection-moulded corner and centre-seal gaskets close the gaps where weather finds its way in, for better insulation and a calmer room." },
+    { title: ["Windows, doors,", "fold & slide."], text: "One system across windows, doors and a fold & slide that opens a room to the courtyard, with multi-point locking on every variant." },
+  ],
+  livio: [
+    { title: ["Only the frame", "face shows."], text: "Livio is a concealed-frame casement: from outside you see a clean frame face and a lot of glass, with nothing else in the way." },
+    { title: ["A flush handle,", "a firm lock."], text: "The handle sits flush with the sash, and multi-point locking draws it tight against the frame when you close it." },
+    { title: ["Made for bays", "and long sills."], text: "Sash heights up to 1.8 metres suit bay windows, cross-ventilation and generous sills, where the view is the whole point." },
+  ],
+  "graf-26": [
+    { title: ["Slender profiles.", "Clean lines."], text: "A 44mm frame face and a 53mm sash keep Graf 26 slim and quiet, so it sits easily in contemporary homes and offices." },
+    { title: ["Glides on a", "recessed pull."], text: "A flush pull on the interlock and a precision track let a sash move with a fingertip, whether it is a window or a door." },
+    { title: ["Windows and doors,", "one system."], text: "Single locking on windows and multi-point locking on doors, with 5–8mm glass and weather protection built into the track." },
+  ],
+  "graf-32": [
+    { title: ["Concealed on", "every side."], text: "With an 80mm concealed frame and a 25mm concealed sash, Graf 32 lets the structure disappear behind the glass." },
+    { title: ["Heavy glass,", "light touch."], text: "Sashes up to 3000 × 3000mm and 800kg run on a heavy-duty track, so oversized panels still move with a fingertip." },
+    { title: ["Rated for", "the weather."], text: "Wind load to 2000 Pa and 450 Pa air and water tightness, with 24–40mm glass and noise reduction built into the profile." },
+  ],
+  "graf-45": [
+    { title: ["Made for", "grand openings."], text: "Graf 45 pairs heavy-duty profiles with large glass panels for villas, penthouses and high-end commercial spaces." },
+    { title: ["Smooth on a", "two-track sill."], text: "Rollers on a precision two-track sill carry sashes up to 2100 × 1000mm and 50kg, with a flush pull and multi-point lock." },
+    { title: ["A minimal look,", "a solid build."], text: "A 44mm frame face and 32mm interlock keep the look minimal, while 1500 Pa wind load and 5–8mm glass keep it dependable." },
+  ],
+};
+
 export const whyBlocks = { casement: casementWhy, sliding: slidingWhy };
 
 export const closerCaptions = {
@@ -70,6 +124,14 @@ export const productPages: Record<string, ProductPage> = {
     ],
     system: "Slim sightlines keep views open and interiors bright, for contemporary homes and commercial projects with clean, linear lines.",
     madeFor: "Fixed, in/out opening, top-hung and combined typologies.",
+    typologies: [
+      { name: "Fixed", note: "A fixed light for views and daylight.", panels: [{ w: 1, kind: "fixed" }] },
+      { name: "Side-hung, opening in", note: "Hinged at the side, opening into the room.", panels: [{ w: 1, kind: "hingeL" }] },
+      { name: "Side-hung, opening out", note: "Hinged at the side, opening outwards.", panels: [{ w: 1, kind: "hingeL", out: true }] },
+      { name: "Top-hung", note: "Hinged at the top for ventilation in any weather.", panels: [{ w: 1, kind: "top" }] },
+      { name: "Combined", note: "Fixed light with an opening sash beside it, or a vent above.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "hingeR" }] },
+    ],
+    offers: "Windows & Doors",
     stats: [
       { value: "44", unit: "mm", label: "Frame face width", icon: "width" },
       { value: "5–8", unit: "mm", label: "Glass thickness", icon: "glass" },
@@ -96,6 +158,14 @@ export const productPages: Record<string, ProductPage> = {
     ],
     system: "A solid design for windows and doors up to 2.4 metres, with a fold & slide that opens a room to the courtyard.",
     madeFor: "Windows, doors and fold & slide systems for openings up to 2.4 metres.",
+    typologies: [
+      { name: "Casement window", note: "A side-hung sash, up to 1500 × 800mm.", panels: [{ w: 1, kind: "hingeL" }] },
+      { name: "Double casement window", note: "Two sashes meeting at the centre.", panels: [{ w: 1, kind: "hingeL" }, { w: 1, kind: "hingeR" }] },
+      { name: "Casement door", note: "A full-height door, up to 2100 × 1000mm.", panels: [{ w: 1, kind: "hingeR", door: true }] },
+      { name: "French door", note: "Two door leaves for wider openings.", panels: [{ w: 1, kind: "hingeL", door: true }, { w: 1, kind: "hingeR", door: true }] },
+      { name: "Fold & slide", note: "Leaves fold back to open the room to the courtyard.", panels: [{ w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }] },
+    ],
+    offers: "Windows & Doors",
     stats: [
       { value: "44", unit: "mm", label: "Frame face · 65 mm on fold & slide", icon: "width" },
       { value: "5–8", unit: "mm", label: "Glass · 6–28 mm on fold & slide", icon: "glass" },
@@ -122,6 +192,13 @@ export const productPages: Record<string, ProductPage> = {
     ],
     system: "Only the frame face is visible from outside, so the garden, the street or the skyline takes centre stage.",
     madeFor: "Bay-window configurations with panoramic views, cross-ventilation and extended sills.",
+    typologies: [
+      { name: "Single casement", note: "One concealed-frame sash with a flush handle.", panels: [{ w: 1, kind: "hingeL" }] },
+      { name: "Double casement", note: "Two sashes meeting at the centre.", panels: [{ w: 1, kind: "hingeL" }, { w: 1, kind: "hingeR" }] },
+      { name: "Bay window", note: "Fixed centre between two opening sashes.", panels: [{ w: 1, kind: "hingeL" }, { w: 1.6, kind: "fixed" }, { w: 1, kind: "hingeR" }] },
+      { name: "Casement door", note: "A full-height door in the same concealed frame.", panels: [{ w: 1, kind: "hingeR", door: true }] },
+    ],
+    offers: "Windows & Doors",
     stats: [
       { value: "44", unit: "mm", label: "Frame face width", icon: "width" },
       { value: "5–8", unit: "mm", label: "Glass thickness", icon: "glass" },
@@ -148,6 +225,13 @@ export const productPages: Record<string, ProductPage> = {
     ],
     system: "Slender profiles and clean lines for residential and commercial openings that need a minimal sightline.",
     madeFor: "Residential and commercial openings requiring a slender, minimal sightline.",
+    typologies: [
+      { name: "Two-panel", note: "One fixed, one sliding panel.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }] },
+      { name: "Three-panel", note: "A sliding sash between two fixed panels.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }, { w: 1, kind: "fixed" }] },
+      { name: "Four-panel", note: "Two sliding sashes meeting in the middle.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideR" }, { w: 1, kind: "slideL" }, { w: 1, kind: "fixed" }] },
+      { name: "Sliding door", note: "Full-height sashes with a flush pull.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }] },
+    ],
+    offers: "Windows & Doors",
     stats: [
       { value: "44", unit: "mm", label: "Frame face width", icon: "width" },
       { value: "5–8", unit: "mm", label: "Glass thickness", icon: "glass" },
@@ -174,6 +258,13 @@ export const productPages: Record<string, ProductPage> = {
     ],
     system: "A concealed heavy sliding system for large-format openings where the structure disappears behind the glass.",
     madeFor: "Large-format openings where structure disappears behind the glass.",
+    typologies: [
+      { name: "Two-panel", note: "One fixed, one sliding panel, concealed on every side.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }] },
+      { name: "Fixed and sliding", note: "A large fixed panel beside a sliding door.", panels: [{ w: 2, kind: "fixed" }, { w: 1.4, kind: "slideL", door: true }] },
+      { name: "Three-panel", note: "Two sliding sashes passing in front of a fixed one.", panels: [{ w: 1, kind: "slideR" }, { w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }] },
+      { name: "Panoramic wall", note: "Oversized full-height panels up to 3000 × 3000mm.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }] },
+    ],
+    offers: "Windows & Doors",
     stats: [
       { value: "80", unit: "mm", label: "Frame face · concealed", icon: "width" },
       { value: "24–40", unit: "mm", label: "Glass thickness", icon: "glass" },
@@ -200,6 +291,13 @@ export const productPages: Record<string, ProductPage> = {
     ],
     system: "Heavy-duty profiles and large glass panels for the grandest residential and commercial openings.",
     madeFor: "Luxury homes, modern villas and high-end commercial spaces requiring expansive openings.",
+    typologies: [
+      { name: "Two-panel", note: "One fixed, one sliding panel.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }] },
+      { name: "Three-panel", note: "A sliding sash between two fixed panels.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }, { w: 1, kind: "fixed" }] },
+      { name: "Four-panel", note: "Two sliding sashes meeting in the middle.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideR" }, { w: 1, kind: "slideL" }, { w: 1, kind: "fixed" }] },
+      { name: "Sliding door", note: "Full-height sashes up to 2100 × 1000mm.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }] },
+    ],
+    offers: "Windows & Doors",
     stats: [
       { value: "44", unit: "mm", label: "Frame face width", icon: "width" },
       { value: "5–8", unit: "mm", label: "Glass thickness", icon: "glass" },

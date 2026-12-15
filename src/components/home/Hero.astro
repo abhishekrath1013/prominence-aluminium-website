@@ -1,10 +1,9 @@
 ---
-// Hero — "Exquisite by design. Enduring by nature." over the glass-façade photograph, SRK pointing at the headline.
+// Hero — "Exquisite by design. Enduring by nature." over the glass-façade photograph, a woman standing at the window in the photograph.
 // The section is exactly one screen tall. Sizes come from the 880-tall design scaled to fit the screen height and the
 // site's content column (var(--u)); the photograph runs edge to edge, the content stays in the centred column.
 import { Image } from "astro:assets";
 import bg from "../../assets/home/hero-bg.jpg";
-import srk from "../../assets/home/srk-hero.webp";
 import HomeNav from "./HomeNav.astro";
 ---
 
@@ -16,7 +15,6 @@ import HomeNav from "./HomeNav.astro";
   <HomeNav />
 
   <div class="hh__stage">
-    <Image src={srk} alt="" class="hh__srk" data-hm="hero-srk" widths={[565, 1130, 1700]} sizes="(max-width: 800px) 60vw, (min-width: 1250px) 40vw, 520px" loading="eager" />
     <div class="hh__copy">
       <h1 id="hh-title" aria-label="Exquisite by design. Enduring by nature.">
         <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__l">Exquisite</span></span></span>
@@ -68,15 +66,6 @@ import HomeNav from "./HomeNav.astro";
     bottom: 0;
     left: calc(50% - var(--col) / 2);
     width: var(--col);
-  }
-  .hh__srk {
-    position: absolute;
-    right: 0;
-    /* where the design puts him; on a screen taller than the composition he comes down to its bottom edge */
-    bottom: min(0px, 50cqh - 516 * var(--u));
-    width: calc(565 * var(--u));
-    height: calc(806 * var(--u));
-    max-width: none;
   }
   .hh__copy {
     position: absolute;
@@ -155,16 +144,13 @@ import HomeNav from "./HomeNav.astro";
       container-type: normal;
       height: calc(max(100svh, 640px) - var(--topbar));
     }
+    /* the upright crop keeps the woman at the window in view */
+    .hh__bg {
+      object-position: 72% 50%;
+    }
     .hh__stage {
       inset: 0;
       width: auto;
-    }
-    .hh__srk {
-      right: max(1vw, 50% - var(--content-max) / 2);
-      bottom: 0;
-      width: auto;
-      height: 54%;
-      opacity: 0.9;
     }
     .hh__copy {
       inset: auto;
@@ -199,20 +185,4 @@ import HomeNav from "./HomeNav.astro";
   }
 
   /* narrow phones: a little smaller, so his raised finger stays clear of the button */
-  @media (max-width: 520px) and (max-aspect-ratio: 1/1) {
-    .hh__srk {
-      height: 47%;
-    }
-  }
-  /* the narrowest: the paragraph runs to a third line, so he stands a little smaller again */
-  @media (max-width: 380px) and (max-aspect-ratio: 1/1) {
-    .hh__srk {
-      height: 41%;
-    }
-  }
-  @media (max-width: 340px) {
-    .hh__srk {
-      height: 36%;
-    }
-  }
 </style>

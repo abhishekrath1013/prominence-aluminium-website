@@ -334,7 +334,7 @@ const brands = [
     --montserrat: var(--font-montserrat-raw), "Montserrat", "Segoe UI", system-ui, sans-serif;
     --col: min(100vw - 2 * var(--gutter), var(--content-max));
     --u: calc(var(--col) / 1184);
-    --gold: #c3a368;
+    --gold: var(--color-champagne-soft);
     --grey: #96979d;
     padding-top: 66px; /* the header floats over the page; the design starts below it */
     background: #121317;
@@ -596,7 +596,7 @@ const brands = [
   }
   .au-aim b {
     font-weight: 500;
-    color: #e6d3a6;
+    color: var(--color-champagne-soft);
   }
 
   /* ---------------- the four series ---------------- */
@@ -696,7 +696,7 @@ const brands = [
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #b4673d;
+    color: var(--color-champagne);
   }
   .au .au-social__head ul {
     display: flex;
@@ -937,14 +937,14 @@ const brands = [
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: #e2bd74;
+    color: var(--color-champagne-soft);
   }
   .au-brands__kicker::before,
   .au-brands__kicker::after {
     content: "";
     width: min(22vw, 230 * var(--u));
     height: 1px;
-    background: linear-gradient(90deg, rgb(226 189 116 / 0), #e2bd74);
+    background: linear-gradient(90deg, rgb(124 199 128 / 0), var(--color-champagne-soft));
   }
   .au-brands__kicker::after {
     rotate: 180deg;

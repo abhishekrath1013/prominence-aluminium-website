@@ -7,19 +7,14 @@
 import { Image } from "astro:assets";
 import type { Product } from "../data/products";
 import { relatedProducts } from "../data/products";
-import { productPages, whyBlocks, closerCaptions, type StatIcon } from "../data/product-pages";
+import { productPages, whyBlocks, whyByProduct, closerCaptions, type StatIcon } from "../data/product-pages";
 import { productConfig } from "../data/size-limits";
 import { company } from "../data/company";
 import ProductDesigner from "./ProductDesigner.astro";
+import ProductTypologies from "./ProductTypologies.astro";
 import srk from "../assets/home/srk-hero.webp";
 import renderCasement from "../assets/inner/product/render-casement.webp";
 import renderSliding from "../assets/inner/product/render-sliding.webp";
-import casMacro1 from "../assets/inner/product/cas-macro1.jpg";
-import casMacro2 from "../assets/inner/product/cas-macro2.jpg";
-import casRoom from "../assets/inner/product/cas-room.jpg";
-import slMacro1 from "../assets/inner/product/sl-macro1.jpg";
-import slMacro2 from "../assets/inner/product/sl-macro2.jpg";
-import slRoom from "../assets/inner/product/sl-room.jpg";
 
 interface Props {
   product: Product;
@@ -36,18 +31,24 @@ const render = casement ? renderCasement : renderSliding;
 const renderAlt = casement
   ? `A ${product.name} casement window, dark brushed aluminium with a slim flush handle, lit against a black studio.`
   : `A ${product.name} sliding window, dark brushed aluminium with two sashes meeting at a slim interlock, lit against a black studio.`;
-const why = whyBlocks[product.family];
-const whyImages = casement
+const why = whyByProduct[product.slug] ?? whyBlocks[product.family];
+// every product has its own three photographs: the hardware, the track or hinge, and the room
+const whyFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/inner/why/*.jpg", { eager: true });
+const whyAlts = casement
   ? [
-      { src: casMacro1, alt: "Close-up of the multi-point lock and stay arm on a dark aluminium casement sash at dusk." },
-      { src: casMacro2, alt: "The mitred corner and locking bar of a dark aluminium casement beside a stone sill." },
-      { src: casRoom, alt: "A bedroom lit by lamps at dusk with slim dark aluminium casement windows." },
+      `Close-up of the handle and locking hardware on a ${nice} casement sash.`,
+      `The hinge and sash corner detail of a ${nice} aluminium casement.`,
+      `A room with ${nice} casement windows open to the light.`,
     ]
   : [
-      { src: slMacro1, alt: "Close-up of the interlock stile, flush pull and lock on a dark aluminium sliding door at dusk." },
-      { src: slMacro2, alt: "The two-track sill with rollers and drainage slots of a dark aluminium sliding window." },
-      { src: slRoom, alt: "A living room lit by lamps at dusk with slim dark aluminium sliding doors onto a terrace." },
+      `Close-up of the recessed flush pull and interlock on a ${nice} sliding door.`,
+      `The track and rollers at the sill of a ${nice} aluminium sliding door.`,
+      `A room with ${nice} sliding doors opening onto the outside.`,
     ];
+const whyImages = [1, 2, 3].map((n, i) => ({
+  src: (whyFiles[`../assets/inner/why/${product.slug}-${n}.jpg`] ?? Object.values(whyFiles)[0]).default,
+  alt: whyAlts[i],
+}));
 const closer = closerCaptions[product.family];
 const closerImages = [product.cardImage, related[0]?.cardImage ?? product.heroImage];
 
@@ -131,6 +132,7 @@ const columns = [
       <p class="pdx-eyebrow pdx-eyebrow--small" data-reveal="fade">The system</p>
       <p class="pdx-over__system" data-reveal="up">{page.system}</p>
       <p class="pdx-over__made" data-reveal="up"><span>Made for</span>{page.madeFor}</p>
+      <p class="pdx-over__made" data-reveal="up"><span>Includes</span>{page.offers}</p>
     </div>
 
     <ul class="pdx-stats" data-reveal-group>
@@ -146,6 +148,9 @@ const columns = [
     </ul>
   </div>
 </section>
+
+<!-- typologies -->
+<ProductTypologies name={nice} items={page.typologies} />
 
 <!-- configure your window -->
 <ProductDesigner product={config} />
@@ -236,7 +241,7 @@ const columns = [
             <a class="pdx-card" href={`/${p.slug}/`} data-reveal="up">
               <Image src={p.cardImage} alt={p.imageAlt ?? `${p.fullTitle}`} widths={[500, 800, 1100]} sizes="(max-width: 900px) 92vw, 30vw" quality={82} loading="lazy" />
               <div class="pdx-card__body">
-                <p class="pdx-card__kind">{p.category}</p>
+                <p class="pdx-card__kind">{p.category} · {productPages[p.slug]?.offers ?? "Windows & Doors"}</p>
                 <h3>{p.name}</h3>
                 <p class="pdx-card__line">{p.headline}</p>
               </div>
