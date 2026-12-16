@@ -37,7 +37,6 @@ const ways = [
               <h3>{w.name}</h3>
               <div class="pid__more">
                 <p>{w.text}</p>
-                <span class="pid__chip"><i aria-hidden="true" />Unlocked · Graf 73 opening</span>
               </div>
             </div>
             <span class="pid__bar" aria-hidden="true" />
@@ -246,8 +245,6 @@ const ways = [
   }
   /* the story opens under the name of the chosen way; its width is fixed so the words do not re-wrap while the column grows */
   .pid__more {
-    display: grid;
-    justify-items: start;
     width: min(24rem, 78vw);
     max-height: 0;
     overflow: hidden;
@@ -264,28 +261,6 @@ const ways = [
     font-size: 1rem;
     line-height: 1.55;
     color: #e2e0da;
-  }
-  .pid__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 1rem;
-    padding: 0.55rem 1rem;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-radius: 999px;
-    background: rgb(12 14 16 / 0.55);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-  }
-  .pid__chip i {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #5db34f;
-    box-shadow: 0 0 0 4px rgb(93 179 79 / 0.22);
   }
   /* how long until the next one */
   .pid__bar {

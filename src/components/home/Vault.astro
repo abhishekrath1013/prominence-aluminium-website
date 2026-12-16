@@ -155,11 +155,6 @@ const loop = [...cards.map((c) => ({ ...c, dup: false })), ...cards.map((c) => (
   .hv__rail.is-dragging {
     cursor: grabbing;
   }
-  /* over the row the hand replaces the site's own pointer, to show it can be dragged */
-  html:has(.hv__rail:hover) .uf-cursor,
-  html:has(.hv__rail.is-dragging) .uf-cursor {
-    opacity: 0;
-  }
   .hv__belt {
     display: flex;
     width: max-content;

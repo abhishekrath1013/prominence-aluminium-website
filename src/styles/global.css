@@ -214,12 +214,16 @@ html.js [data-line-draw] {
 }
 
 /* ---------- Cursor ---------- */
+/* while the site's own cursor is on, the system one never shows: not over links, drag areas, sliders or form fields,
+   whatever cursor a component asks for */
 html.uf-custom-cursor,
-html.uf-custom-cursor a,
-html.uf-custom-cursor button,
-html.uf-custom-cursor dialog,
-html.uf-custom-cursor dialog video {
-  cursor: none;
+html.uf-custom-cursor *,
+html.uf-custom-cursor *::before,
+html.uf-custom-cursor *::after {
+  cursor: none !important;
+}
+html.uf-custom-cursor input[type="range"]::-webkit-slider-thumb {
+  cursor: none !important;
 }
 /* The cursor is the Prominance "A" mark (public/media/cursor-a-mark.png), tilted 45 degrees so that its tip points up and to the
    left like a pointer. The wrapper sits exactly on the pointer, with the tip as the hot spot; the mark itself is drawn by ::before,

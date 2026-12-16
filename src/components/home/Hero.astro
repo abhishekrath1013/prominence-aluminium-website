@@ -77,20 +77,11 @@ import HomeNav from "./HomeNav.astro";
     padding-top: calc(48 * var(--u)); /* the navigation takes the top of the screen */
   }
   .hh__eyebrow {
-    display: flex;
-    align-items: center;
-    gap: calc(16 * var(--u));
     font-size: max(11px, 14 * var(--u));
     font-weight: 700;
     letter-spacing: 0.34em;
     text-transform: uppercase;
     color: rgb(255 255 255 / 0.82);
-  }
-  .hh__eyebrow::before {
-    content: "";
-    width: calc(48 * var(--u));
-    height: 1px;
-    background: #c8a96a;
   }
   .hh h1 {
     margin-top: calc(30 * var(--u));
@@ -165,14 +156,9 @@ import HomeNav from "./HomeNav.astro";
       padding: 0;
     }
     .hh__eyebrow {
-      gap: 0.7rem;
       font-size: 0.66rem;
       line-height: 1.6;
       letter-spacing: 0.22em;
-    }
-    .hh__eyebrow::before {
-      flex: none;
-      width: 1.6rem;
     }
     .hh h1 {
       margin-top: 1.1rem;
