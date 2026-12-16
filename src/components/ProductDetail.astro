@@ -68,13 +68,21 @@ function figures(p: Product) {
     { label: "Wind load resistance", value: wind.value },
   ];
 }
-const columns = [
-  { title: "Frame", rows: product.frame.map((r) => ({ label: r.label, value: r.value, kind: "row" })) },
-  { title: "Sash", rows: product.sash.map((r) => ({ label: r.label, value: r.value, kind: "row" })) },
-  { title: "Glazing", rows: product.glazing.map((r) => ({ label: r.label, value: r.value, kind: "stack" })) },
-  { title: "Hardware", rows: page.hardware.map((value) => ({ label: "", value, kind: "plain" })) },
-  { title: "Performance", rows: page.performance.map((r) => ({ label: r.label, value: r.value, kind: "stack-bold" })) },
-];
+// one table for each window, door or fold & slide the series is made as
+const tables = product.variants.map((v) => ({
+  key: v.key,
+  label: v.label,
+  columns: [
+    { title: "Frame", rows: v.frame.map((r) => ({ label: r.label, value: r.value, kind: "row" })) },
+    { title: "Sash", rows: v.sash.map((r) => ({ label: r.label, value: r.value, kind: "row" })) },
+    { title: "Glazing", rows: v.glazing.map((r) => ({ label: r.label, value: r.value, kind: "stack" })) },
+    { title: "Hardware", rows: v.hardware.map((value) => ({ label: "", value, kind: "plain" })) },
+    {
+      title: v.rated ? `Performance · ${v.rated.toLowerCase()}` : "Performance",
+      rows: v.performance.map((r) => ({ label: r.label, value: r.value, kind: "stack-bold" })),
+    },
+  ],
+}));
 ---
 
 <!-- hero -->
@@ -210,20 +218,27 @@ const columns = [
       <h2 id="pdx-spec-title">Engineered<br />to the<br /><span>millimetre.</span></h2>
       <p>Thoughtfully designed with precise measurements for optimal performance.</p>
     </div>
-    <div class="pdx-table" data-reveal="up">
+    <div class="pdx-spec__tables">
       {
-        columns.map((col) => (
-          <section>
-            <h3>{col.title}</h3>
-            <dl>
-              {col.rows.map((r) => (
-                <div class={`pdx-table__${r.kind}`}>
-                  {r.label && <dt>{r.label}</dt>}
-                  <dd>{r.value}</dd>
-                </div>
+        tables.map((t) => (
+          <div id={t.key} class="pdx-spec__variant" data-reveal="up">
+            {tables.length > 1 && <h3 class="pdx-spec__name">{nice} {t.label.toLowerCase()}</h3>}
+            <div class="pdx-table">
+              {t.columns.map((col) => (
+                <section>
+                  <h4>{col.title}</h4>
+                  <dl>
+                    {col.rows.map((r) => (
+                      <div class={`pdx-table__${r.kind}`}>
+                        {r.label && <dt>{r.label}</dt>}
+                        <dd>{r.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
               ))}
-            </dl>
-          </section>
+            </div>
+          </div>
         ))
       }
     </div>
@@ -713,7 +728,7 @@ const columns = [
     display: grid;
     grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr);
     gap: clamp(1.5rem, 3vw, 3rem);
-    align-items: center;
+    align-items: start;
   }
   .pdx-spec__intro h2 {
     font-weight: 300;
@@ -732,6 +747,21 @@ const columns = [
     line-height: 1.55;
     color: rgb(236 236 241 / 0.68);
   }
+  .pdx-spec__tables {
+    display: grid;
+    gap: 2.2rem;
+    min-width: 0;
+  }
+  .pdx-spec__variant {
+    scroll-margin-top: 5rem;
+  }
+  .pdx-spec__name {
+    margin-bottom: 0.9rem;
+    font-weight: 300;
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+    color: #f4f4f6;
+  }
   .pdx-table {
     display: grid;
     grid-template-columns: 1.2fr 1.2fr 0.85fr 0.9fr 1fr;
@@ -745,7 +775,7 @@ const columns = [
   .pdx-table > section + section {
     border-left: 1px solid rgb(255 255 255 / 0.16);
   }
-  .pdx-table h3 {
+  .pdx-table h4 {
     padding-bottom: 0.7rem;
     border-bottom: 1px solid rgb(255 255 255 / 0.16);
     font-family: var(--font-sans);

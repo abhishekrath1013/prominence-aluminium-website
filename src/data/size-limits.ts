@@ -3,11 +3,15 @@
 // Every figure comes from the spec tables in products.ts (sash height × width and sash weight), multiplied up by the number
 // of sashes the configurator draws: two for a sliding or casement unit, four for fold & slide. When a visitor sizes the
 // window past what the system is rated for, the configurator says so and suggests the next system that covers the size.
-//   · Graf 26 / Graf 45 sliding: 2100 × 1000 mm sashes (50 kg)           → two sashes: 2000 wide × 2100 high
-//   · Graf 32 concealed sliding: 3000 × 3000 mm sashes (800 kg)          → two sashes: 6000 wide × 3000 high
-//   · Robus 30 / Livio casement: 1500 × 800 mm sashes (30 kg)            → two sashes: 1600 wide × 1500 high
-//   · Robus 40 casement: windows 1500 × 800 mm; doors 2100 × 1000 mm    → two leaves: 2000 wide × 2100 high
-//   · Robus 40 fold & slide: up to 2.4 m (leaves 2700 × 900 mm, 80 kg)   → four leaves: 3600 wide × 2400 high
+//   · Graf 26 sliding: doors 2100 × 1000 mm sashes (50 kg)               → two sashes: 2000 wide × 2100 high
+//   · Graf 32 sliding: doors 3000 × 1200 mm sashes (110 kg)              → two sashes: 2400 wide × 3000 high
+//   · Graf 45 sliding: 4200 × 1800 mm sashes (400 kg)                    → two sashes: 3600 wide × 4200 high
+//   · Graf 73 concealed sliding: 6000 × 3000 mm sashes (800 kg)          → two sashes: 6000 wide × 6000 high
+//   · Livio casement: 2400 × 1000 mm sashes (60 kg)                      → two sashes: 2000 wide × 2400 high
+//   · Robus 30 casement: 1500 × 800 mm sashes (30 kg)                    → two sashes: 1600 wide × 1500 high
+//   · Robus 40 casement: windows 1800 × 900 mm; doors 2700 × 1000 mm     → two leaves: 2000 wide × 2700 high
+//   · Robus 40 fold & slide: leaves 2700 × 900 mm (80 kg)                → four leaves: 3600 wide × 2700 high
+// Sash sizes are height × width.
 // A fixed light is drawn with the casement limits of the same system.
 
 export type CfgType = "sliding" | "casement" | "fold" | "fixed";
@@ -25,12 +29,13 @@ export interface Capacity {
 
 export const capacities: Capacity[] = [
   { slug: "robus-30", name: "Robus 30", type: "casement", maxW: 1600, maxH: 1500, spec: "sashes up to 1500 × 800 mm and 30 kg" },
-  { slug: "livio", name: "Livio", type: "casement", maxW: 1600, maxH: 1500, spec: "sashes up to 1500 × 800 mm and 30 kg" },
-  { slug: "robus-40", name: "Robus 40", type: "casement", maxW: 2000, maxH: 2100, spec: "doors up to 2100 × 1000 mm per leaf and 50 kg" },
-  { slug: "robus-40", name: "Robus 40", type: "fold", maxW: 3600, maxH: 2400, spec: "fold & slide leaves up to 2700 × 900 mm and 80 kg" },
+  { slug: "livio", name: "Livio", type: "casement", maxW: 2000, maxH: 2400, spec: "sashes up to 2400 × 1000 mm and 60 kg" },
+  { slug: "robus-40", name: "Robus 40", type: "casement", maxW: 2000, maxH: 2700, spec: "doors up to 2700 × 1000 mm per leaf and 110 kg" },
+  { slug: "robus-40", name: "Robus 40", type: "fold", maxW: 3600, maxH: 2700, spec: "fold & slide leaves up to 2700 × 900 mm and 80 kg" },
   { slug: "graf-26", name: "Graf 26", type: "sliding", maxW: 2000, maxH: 2100, spec: "sashes up to 2100 × 1000 mm and 50 kg" },
-  { slug: "graf-45", name: "Graf 45", type: "sliding", maxW: 2000, maxH: 2100, spec: "sashes up to 2100 × 1000 mm and 50 kg" },
-  { slug: "graf-32", name: "Graf 32", type: "sliding", maxW: 6000, maxH: 3000, spec: "sashes up to 3000 × 3000 mm and 800 kg" },
+  { slug: "graf-45", name: "Graf 45", type: "sliding", maxW: 3600, maxH: 4200, spec: "sashes up to 4200 × 1800 mm and 400 kg" },
+  { slug: "graf-32", name: "Graf 32", type: "sliding", maxW: 2400, maxH: 3000, spec: "door sashes up to 3000 × 1200 mm and 110 kg" },
+  { slug: "graf-73", name: "Graf 73", type: "sliding", maxW: 6000, maxH: 6000, spec: "sashes up to 3000 mm wide × 6000 mm high and 800 kg" },
 ];
 
 const labels: Record<CfgType, { label: string; sub: string }> = {
@@ -45,6 +50,7 @@ const offers: Record<string, CfgType[]> = {
   "graf-26": ["sliding"],
   "graf-32": ["sliding"],
   "graf-45": ["sliding"],
+  "graf-73": ["sliding"],
   livio: ["casement", "fixed"],
   "robus-30": ["casement", "fixed"],
   "robus-40": ["fold", "casement", "fixed"],
@@ -53,8 +59,9 @@ const offers: Record<string, CfgType[]> = {
 /** the opening each type is first drawn at (mm), inside its system's limit */
 const starts: Record<string, Partial<Record<CfgType, [number, number]>>> = {
   "graf-26": { sliding: [1800, 1400] },
-  "graf-32": { sliding: [3600, 2400] },
-  "graf-45": { sliding: [1800, 1500] },
+  "graf-32": { sliding: [2200, 2400] },
+  "graf-45": { sliding: [3200, 2800] },
+  "graf-73": { sliding: [4000, 3000] },
   livio: { casement: [1600, 1250], fixed: [1600, 1250] },
   "robus-30": { casement: [1600, 1250], fixed: [1600, 1250] },
   "robus-40": { fold: [3000, 2200], casement: [1900, 1500], fixed: [1900, 1500] },
@@ -68,9 +75,10 @@ const counts: Record<CfgType, { list: number[]; start: number }> = {
   fixed: { list: [], start: 1 },
 };
 
-/** the face of the frame as drawn (mm): fold & slide on Robus 40 has the wider 65 mm frame */
+/** the face of the frame as drawn (mm), from the spec tables; fold & slide on Robus 40 has the wider 65 mm frame */
+const faces: Record<string, number> = { "graf-45": 25, "graf-73": 25, livio: 54, "robus-40": 48.5 };
 function face(slug: string, type: CfgType) {
-  return slug === "robus-40" && type === "fold" ? 65 : slug === "graf-32" ? 25 : 44;
+  return slug === "robus-40" && type === "fold" ? 65 : (faces[slug] ?? 44);
 }
 
 export interface TypeConfig {

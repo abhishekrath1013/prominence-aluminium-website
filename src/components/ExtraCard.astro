@@ -1,0 +1,101 @@
+---
+// A card for what sits beside the window systems (corner and bay windows, architectural systems, add-ons):
+// photograph, name, a line of text, a few points and one link.
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  id?: string;
+  image: ImageMetadata;
+  imageAlt: string;
+  eyebrow: string;
+  name: string;
+  description: string;
+  points?: string[];
+  href: string;
+  cta: string;
+}
+const { id, image, imageAlt, eyebrow, name, description, points, href, cta } = Astro.props;
+---
+
+<article id={id} class="xc pg-glass" data-reveal="up">
+  <div class="xc__media">
+    <Image src={image} alt={imageAlt} class="xc__img" loading="lazy" widths={[500, 800, 1100]} sizes="(min-width: 900px) 46vw, 100vw" />
+  </div>
+  <div class="xc__body">
+    <p class="label-eyebrow text-champagne">{eyebrow}</p>
+    <h3 class="xc__name">{name}</h3>
+    <p class="xc__text">{description}</p>
+    {
+      points && (
+        <ul class="xc__points">
+          {points.map((p) => (
+            <li>{p}</li>
+          ))}
+        </ul>
+      )
+    }
+    <a href={href} class="xc__more label-eyebrow" aria-label={`${cta}: ${name}`}>{cta} →</a>
+  </div>
+</article>
+
+<style is:global>
+  .xc {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    scroll-margin-top: 6rem;
+  }
+  .xc__media {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+  }
+  .xc__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.6s var(--ease-lux);
+  }
+  .xc:hover .xc__img {
+    transform: scale(1.05);
+  }
+  .xc__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.75rem 1.75rem 1.9rem;
+  }
+  .xc__name {
+    margin-top: 0.9rem;
+    font-family: var(--font-poppins);
+    font-weight: 500;
+    font-size: clamp(1.4rem, 2vw, 1.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: #f3f3f3;
+  }
+  .xc__text {
+    margin-top: 0.8rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.6);
+  }
+  .xc__points {
+    list-style: none;
+    align-self: stretch;
+    margin: 1.3rem 0 0;
+    padding: 0;
+  }
+  .xc__points li {
+    padding: 0.6rem 0;
+    border-top: 1px solid rgb(255 255 255 / 0.09);
+    font-size: 0.85rem;
+    color: rgb(255 255 255 / 0.75);
+  }
+  .xc__more {
+    margin-top: auto;
+    padding-top: 1.5rem;
+    color: var(--color-champagne);
+  }
+</style>

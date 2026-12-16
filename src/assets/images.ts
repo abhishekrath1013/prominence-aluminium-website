@@ -40,6 +40,29 @@ import solSkirting from "./inner/magnific/sol-skirting.jpg";
 import solShrouds from "./inner/magnific/sol-shrouds.jpg";
 import solGeometric from "./inner/magnific/sol-geometric.jpg";
 
+// corner and bay windows, premium add-ons and wood finishes (see inner/extras/CREDITS.md)
+import cornerFixed from "./inner/extras/corner-fixed.jpg";
+import cornerSlider from "./inner/extras/corner-slider.jpg";
+import bayCasement from "./inner/extras/bay-casement.jpg";
+import baySlider from "./inner/extras/bay-slider.jpg";
+import addonArchitrave from "./inner/extras/addon-architrave.jpg";
+import addonGrills from "./inner/extras/addon-grills.jpg";
+import addonHandrail from "./inner/extras/addon-handrail.jpg";
+import addonCoupler from "./inner/extras/addon-coupler.jpg";
+import woodGoldenOak from "./inner/extras/wood-golden-oak.jpg";
+import woodOregonPine from "./inner/extras/wood-oregon-pine.jpg";
+import woodMahogany from "./inner/extras/wood-mahogany.jpg";
+import woodBlackCherry from "./inner/extras/wood-black-cherry.jpg";
+import woodSheffieldOakGrey from "./inner/extras/wood-sheffield-oak-grey.jpg";
+import woodSipo from "./inner/extras/wood-sipo.jpg";
+
+// one window or door each, where the series photograph shows the other (see inner/extras/CREDITS.md)
+import varGraf26Window from "./inner/extras/graf-26-window.jpg";
+import varGraf32Window from "./inner/extras/graf-32-window.jpg";
+import varRobus40Window from "./inner/extras/robus-40-window.jpg";
+import varRobus40Door from "./inner/extras/robus-40-door.jpg";
+import combination from "./inner/extras/combination.jpg";
+
 // residences
 import projHillside from "./inner/magnific/proj-hillside.jpg";
 import projCliffside from "./inner/magnific/proj-cliffside.jpg";
@@ -93,6 +116,25 @@ export const images = {
   solSkirting,
   solShrouds,
   solGeometric,
+  cornerFixed,
+  cornerSlider,
+  bayCasement,
+  baySlider,
+  addonArchitrave,
+  addonGrills,
+  addonHandrail,
+  addonCoupler,
+  woodGoldenOak,
+  woodOregonPine,
+  woodMahogany,
+  woodBlackCherry,
+  woodSheffieldOakGrey,
+  woodSipo,
+  varGraf26Window,
+  varGraf32Window,
+  varRobus40Window,
+  varRobus40Door,
+  combination,
   projHillside,
   projCliffside,
   projSkyline,

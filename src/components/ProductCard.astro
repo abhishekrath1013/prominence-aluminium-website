@@ -1,22 +1,24 @@
 ---
-// A product card — photograph on top, name in Poppins, three headline specs as small glass tiles.
+// A card for one window or door — photograph on top, name in Poppins, three headline specs as small glass tiles.
 import { Image } from "astro:assets";
-import type { Product } from "../data/products";
-import { productPages } from "../data/product-pages";
+import type { Product, Variant } from "../data/products";
 
 interface Props {
   product: Product;
+  variant: Variant;
   index?: number;
 }
-const { product, index } = Astro.props;
-const chips = [product.frame[0], product.glazing[0], product.performance[0]].filter(Boolean);
+const { product, variant, index } = Astro.props;
+const chips = [variant.frame[0], variant.glazing[0], variant.performance[0]];
+// a series with more than one window or door lands on that one's own table
+const href = product.variants.length > 1 ? `/${product.slug}/#${variant.key}` : `/${product.slug}/`;
 ---
 
-<a href={`/${product.slug}/`} class="pc pg-glass" data-reveal="up">
+<a href={href} class="pc pg-glass" data-reveal="up">
   <div class="pc__media">
     <Image
-      src={product.cardImage}
-      alt={product.imageAlt ?? `${product.fullTitle} — ${product.headline}`}
+      src={variant.image}
+      alt={variant.imageAlt}
       class="pc__img"
       loading="lazy"
       widths={[500, 900, 1400]}
@@ -25,9 +27,9 @@ const chips = [product.frame[0], product.glazing[0], product.performance[0]].fil
     {index !== undefined && <span class="pc__num pg-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>}
   </div>
   <div class="pc__body">
-    <p class="label-eyebrow text-champagne">{product.category} · {productPages[product.slug]?.offers ?? "Windows & Doors"}</p>
-    <h3 class="pc__name">{product.name}</h3>
-    <p class="pc__headline">{product.headline}</p>
+    <p class="label-eyebrow text-champagne">{product.category}</p>
+    <h3 class="pc__name">{variant.name}</h3>
+    <p class="pc__headline">{variant.headline}</p>
     <ul class="pc__chips">
       {
         chips.map((c) => (
@@ -87,7 +89,7 @@ const chips = [product.frame[0], product.glazing[0], product.performance[0]].fil
     margin-top: 0.9rem;
     font-family: var(--font-poppins);
     font-weight: 600;
-    font-size: clamp(1.7rem, 2.4vw, 2.2rem);
+    font-size: clamp(1.45rem, 2vw, 1.85rem);
     line-height: 1.1;
     letter-spacing: -0.035em;
     color: #f3f3f3;

@@ -1,32 +1,71 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHero from "../../components/PageHero.astro";
+import { Image } from "astro:assets";
 import ProductList from "../../components/ProductList.astro";
+import ExtraCard from "../../components/ExtraCard.astro";
 import StudioInvite from "../../components/StudioInvite.astro";
 import { images } from "../../assets/images";
-import { products, productFamilies } from "../../data/products";
+import { listing, productFamilies } from "../../data/products";
 import { finishes, finishTiers } from "../../data/finishes";
+import { solutions } from "../../data/solutions";
+import { cornerAndBay, combinationSystem, premiumAddOns, fittingChoices, woodFinishes } from "../../data/extras";
 import type { FinishTier } from "../../data/finishes";
 
-const sliding = products.filter((p) => p.family === "sliding");
-const casement = products.filter((p) => p.family === "casement");
+const sliding = listing("sliding");
+const casement = listing("casement");
+const fold = listing("fold");
 const tiers = Object.keys(finishTiers) as FinishTier[];
 
+// the special architectural systems, in the order the range is listed
+const solution = (slug: string) => {
+  const x = solutions.find((s) => s.slug === slug)!;
+  return {
+    slug: x.slug,
+    name: x.name,
+    eyebrow: "Architectural system",
+    description: x.description,
+    image: x.image,
+    imageAlt: x.headline,
+    href: `/facade-sky-lights/#${x.slug}`,
+    cta: "Discover",
+  };
+};
+const enquire = { href: "/contact-us/?topic=corner-bay#lead", cta: "Enquire" };
+const special = [
+  solution("facade-sky-lights"),
+  ...cornerAndBay.map((x) => ({ ...x, ...enquire })),
+  solution("geometrical-windows"),
+  { ...combinationSystem, href: "/contact-us/?topic=custom#lead", cta: "Enquire" },
+  solution("aluminium-skirting"),
+  solution("aluminium-shrouds"),
+];
+
 const families = [
-  { n: "01", id: "sliding", fam: productFamilies.sliding, count: sliding.length },
-  { n: "02", id: "casement", fam: productFamilies.casement, count: casement.length },
+  { n: "01", id: "sliding", name: "Sliding", text: "Windows and doors that glide, up to all-around concealed panoramic glazing.", count: sliding.length },
+  { n: "02", id: "casement", name: "Casement", text: "Precision-hinged windows and doors with multi-point and concealed options.", count: casement.length },
+  { n: "03", id: "fold-slide", name: "Fold & Slide", text: "Leaves that fold back and open a room completely.", count: fold.length },
+  { n: "04", id: "special", name: "Special Architectural", text: "Facades, skylights, corners, bays, shapes and combinations.", count: special.length },
+];
+const ranges = [
+  { href: "#sliding", label: "Sliding" },
+  { href: "#casement", label: "Casement" },
+  { href: "#fold-slide", label: "Fold & slide" },
+  { href: "#special", label: "Special architectural" },
+  { href: "#add-ons", label: "Add-ons" },
+  { href: "#finishes", label: "Finishes" },
 ];
 const more = [
   { topic: "residences", title: "Residences", text: "Prominance systems in real architectural settings." },
   { topic: "architects", title: "Architects", text: "Specifications, details and support for design teams." },
   { topic: "fabricators", title: "Fabricators", text: "Partner with us to fabricate and install the systems." },
-  { topic: "facade", title: "Facade & skylights", text: "Structural glazing and skylights beyond the window." },
+  { topic: "custom", title: "Custom openings", text: "Any angle, shape or combination, sized to your building." },
 ];
 ---
 
 <BaseLayout
-  title="The Collection — Sliding & Casement Aluminium Systems"
-  description="The full Prominance collection: Graf sliding systems and Livio / Robus casement systems, engineered in 6063 T-6 virgin aluminium."
+  title="The Collection — Aluminium Windows, Doors, Facades & Add-ons"
+  description="The full Prominance collection: Graf sliding and Livio / Robus casement systems, corner and bay windows, facades, skylights, add-ons and wood finishes."
   path="/products/"
   ogImage={images.pageProducts.src}
 >
@@ -41,18 +80,21 @@ const more = [
   <!-- the two platforms at a glance -->
   <section class="pp pp--dark">
     <div class="container-frame">
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
         {
           families.map((f) => (
             <a href={`#${f.id}`} class="pp__fam pg-glass" data-reveal="up">
               <span class="pg-num">{f.n}</span>
-              <h2 class="pp__famname">{f.fam.name}</h2>
-              <p class="pp__famtext">{f.fam.description}</p>
-              <p class="label-eyebrow text-champagne">{f.count} systems</p>
+              <h2 class="pp__famname">{f.name}</h2>
+              <p class="pp__famtext">{f.text}</p>
+              <p class="label-eyebrow text-champagne">{f.count} {f.count === 1 ? "product" : "products"}</p>
             </a>
           ))
         }
       </div>
+      <nav class="pp__jump" aria-label="Product ranges" data-reveal="up">
+        {ranges.map((r) => <a href={r.href}>{r.label}</a>)}
+      </nav>
     </div>
   </section>
 
@@ -62,7 +104,7 @@ const more = [
       <h2 class="display-lg pp__title" data-split>Panoramic openings that disappear.</h2>
       <p class="pp__sub" data-reveal="up">{productFamilies.sliding.description}</p>
     </div>
-    <div class="container-frame mt-16"><ProductList products={sliding} /></div>
+    <div class="container-frame mt-16"><ProductList items={sliding} /></div>
   </section>
 
   <section id="casement" class="pp pp--black pp--black-low">
@@ -71,7 +113,50 @@ const more = [
       <h2 class="display-lg pp__title" data-split>Precision-hinged, airtight, quiet.</h2>
       <p class="pp__sub" data-reveal="up">{productFamilies.casement.description}</p>
     </div>
-    <div class="container-frame mt-16"><ProductList products={casement} /></div>
+    <div class="container-frame mt-16"><ProductList items={casement} /></div>
+  </section>
+
+  <section id="fold-slide" class="pp pp--black">
+    <div class="container-frame" data-reveal-group>
+      <p class="label-eyebrow text-champagne" data-reveal="fade">Fold &amp; slide</p>
+      <h2 class="display-lg pp__title" data-split>Open the whole wall.</h2>
+      <p class="pp__sub" data-reveal="up">Door leaves that fold and stack to one side, joining the room to the outdoors.</p>
+    </div>
+    <div class="container-frame mt-16"><ProductList items={fold} /></div>
+  </section>
+
+  <section id="special" class="pp pp--dark">
+    <div class="container-frame" data-reveal-group>
+      <p class="label-eyebrow text-champagne" data-reveal="fade">Special architectural systems</p>
+      <h2 class="display-lg pp__title" data-split>Beyond the window.</h2>
+      <p class="pp__sub" data-reveal="up">Facades and skylights, corner and bay windows, shaped and combined openings, shrouds and skirting.</p>
+    </div>
+    <div class="container-frame mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {special.map(({ slug, ...x }) => <ExtraCard id={slug} {...x} />)}
+    </div>
+  </section>
+
+  <section id="add-ons" class="pp pp--dark">
+    <div class="container-frame" data-reveal-group>
+      <p class="label-eyebrow text-champagne" data-reveal="fade">Premium add-ons</p>
+      <h2 class="display-lg pp__title" data-split>Made your own.</h2>
+      <p class="pp__sub" data-reveal="up">Integrated extras for protection, safety, light and larger openings.</p>
+    </div>
+    <div class="container-frame mt-16 grid grid-cols-1 gap-6 md:grid-cols-2">
+      {premiumAddOns.map((x) => <ExtraCard id={x.slug} {...x} href="/contact-us/?topic=add-ons#lead" cta="Enquire" />)}
+    </div>
+    <div class="container-frame mt-6">
+      <dl class="pg-glass pp__fit" data-reveal="up">
+        {
+          fittingChoices.map((c) => (
+            <div>
+              <dt class="label-eyebrow text-champagne">{c.label}</dt>
+              <dd>{c.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </section>
 
   <section id="finishes" class="pp pp--alt">
@@ -106,11 +191,33 @@ const more = [
         ))
       }
     </div>
+
+    <div class="container-frame mt-6">
+      <div id="alumination" class="pg-glass pp__tier" data-reveal="up">
+        <div class="pp__tierhead">
+          <h3>Alumination</h3>
+          <p>
+            A German-engineered lamination film over the powder-coated aluminium profile, for a wood look you can see and
+            touch. The coating carries a 25-year warranty and the lamination adds 20 years; inside and outside can differ. Samples shown are indicative.
+          </p>
+        </div>
+        <ul class="pp__swatches pp__swatches--wood">
+          {
+            woodFinishes.map((w) => (
+              <li>
+                <Image src={w.image} alt="" class="pp__swatch" widths={[200, 400]} sizes="(min-width: 640px) 14vw, 30vw" loading="lazy" />
+                <span class="pp__swname">{w.name}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section class="pp pp--dark">
     <div class="container-frame">
-      <p class="label-eyebrow text-champagne" data-reveal="fade">Beyond the window</p>
+      <p class="label-eyebrow text-champagne" data-reveal="fade">Work with us</p>
       <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {
           more.map((m) => (
@@ -185,6 +292,44 @@ const more = [
     line-height: 1.6;
     color: rgb(255 255 255 / 0.55);
   }
+  .pp section,
+  .pp[id] {
+    scroll-margin-top: 1rem;
+  }
+  .pp__jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 2rem;
+  }
+  .pp__jump a {
+    padding: 0.7rem 1.2rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.82);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .pp__jump a:hover,
+  .pp__jump a:focus-visible {
+    background: #fff;
+    color: #0a0a0b;
+  }
+  .pp__fit {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.6rem;
+    margin: 0;
+    padding: 1.8rem 2rem;
+  }
+  .pp__fit dd {
+    margin: 0.7rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: rgb(255 255 255 / 0.75);
+  }
   .pp__tier {
     padding: 2rem 2rem 2.2rem;
   }
@@ -221,8 +366,16 @@ const more = [
       grid-template-columns: repeat(5, minmax(0, 1fr)); /* each range has five finishes: one full row */
     }
   }
+  @media (min-width: 640px) {
+    .pp__swatches--wood {
+      grid-template-columns: repeat(6, minmax(0, 1fr)); /* six wood films */
+    }
+  }
   .pp__swatch {
     display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
     aspect-ratio: 3 / 4;
     border-radius: 3px;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);

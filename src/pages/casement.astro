@@ -4,9 +4,9 @@ import PageHero from "../components/PageHero.astro";
 import ProductList from "../components/ProductList.astro";
 import StudioInvite from "../components/StudioInvite.astro";
 import { images } from "../assets/images";
-import { products, productFamilies } from "../data/products";
+import { listing, productFamilies } from "../data/products";
 
-const casement = products.filter((p) => p.family === "casement");
+const casement = listing("casement", "fold");
 ---
 
 <BaseLayout
@@ -22,7 +22,7 @@ const casement = products.filter((p) => p.family === "casement");
 
   <section class="bg-ink py-28 md:py-44">
     <div class="container-frame">
-      <ProductList products={casement} />
+      <ProductList items={casement} />
     </div>
   </section>
 

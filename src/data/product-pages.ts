@@ -51,10 +51,9 @@ export interface ProductPage {
   system: string;
   madeFor: string;
   stats: Stat[];
-  /** the hardware column of the table, one line each */
-  hardware: string[];
-  /** the performance column: label then figure */
-  performance: { label: string; value: string }[];
+  typologies: Typology[];
+  /** "Windows", "Doors" or both */
+  offers: string;
 }
 
 const casementWhy: WhyBlock[] = [
@@ -77,29 +76,34 @@ export const whyByProduct: Record<string, WhyBlock[]> = {
     { title: ["Fixed, opening,", "top-hung."], text: "One slim system covers fixed lights, in and out opening sashes, top-hung vents and combinations, so every room gets the right ventilation." },
   ],
   "robus-40": [
-    { title: ["A deeper frame.", "A sturdier build."], text: "A 40mm frame depth and double glazing support up to 28mm give Robus 40 a solid, confident presence on larger openings." },
+    { title: ["A deeper frame.", "A sturdier build."], text: "A 40mm frame depth and glazing up to 28mm on doors give Robus 40 a solid, confident presence on larger openings." },
     { title: ["Sealed at every", "corner."], text: "Injection-moulded corner and centre-seal gaskets close the gaps where weather finds its way in, for better insulation and a calmer room." },
     { title: ["Windows, doors,", "fold & slide."], text: "One system across windows, doors and a fold & slide that opens a room to the courtyard, with multi-point locking on every variant." },
   ],
   livio: [
     { title: ["Only the frame", "face shows."], text: "Livio is a concealed-frame casement: from outside you see a clean frame face and a lot of glass, with nothing else in the way." },
     { title: ["A flush handle,", "a firm lock."], text: "The handle sits flush with the sash, and multi-point locking draws it tight against the frame when you close it." },
-    { title: ["Made for bays", "and long sills."], text: "Sash heights up to 1.8 metres suit bay windows, cross-ventilation and generous sills, where the view is the whole point." },
+    { title: ["Made for bays", "and long sills."], text: "Sash heights up to 2.4 metres suit bay windows, cross-ventilation and generous sills, where the view is the whole point." },
   ],
   "graf-26": [
-    { title: ["Slender profiles.", "Clean lines."], text: "A 44mm frame face and a 53mm sash keep Graf 26 slim and quiet, so it sits easily in contemporary homes and offices." },
+    { title: ["Slender profiles.", "Clean lines."], text: "A 44mm frame face and a 53mm window sash (63mm on doors) keep Graf 26 slim and quiet, so it sits easily in contemporary homes and offices." },
     { title: ["Glides on a", "recessed pull."], text: "A flush pull on the interlock and a precision track let a sash move with a fingertip, whether it is a window or a door." },
     { title: ["Windows and doors,", "one system."], text: "Single locking on windows and multi-point locking on doors, with 5–8mm glass and weather protection built into the track." },
   ],
+  "graf-73": [
+    { title: ["A frame you", "barely see."], text: "Graf 73 is concealed all around, with 16mm or 25mm interlocks, so a wall of glass reads as the view and very little else." },
+    { title: ["Up to six", "metres high."], text: "Sashes up to 3000mm wide, 6000mm high and 800kg, on a multi-point locking system, for openings that run floor to ceiling." },
+    { title: ["A threshold that", "joins the floor."], text: "Marble and metallic threshold finishes let the track sit quietly in the floor, with a minimum 2.5mm wall thickness behind it." },
+  ],
   "graf-32": [
-    { title: ["Concealed on", "every side."], text: "With an 80mm concealed frame and a 25mm concealed sash, Graf 32 lets the structure disappear behind the glass." },
-    { title: ["Heavy glass,", "light touch."], text: "Sashes up to 3000 × 3000mm and 800kg run on a heavy-duty track, so oversized panels still move with a fingertip." },
-    { title: ["Rated for", "the weather."], text: "Wind load to 2000 Pa and 450 Pa air and water tightness, with 24–40mm glass and noise reduction built into the profile." },
+    { title: ["Concealed", "on the inside."], text: "The sash is concealed from inside and meets at a slim 20mm interlock, so the glass leads and the frame stays quiet." },
+    { title: ["Large glass,", "light touch."], text: "Door sashes up to 3000 × 1200mm and 110kg, and window sashes up to 1800 × 1200mm and 80kg." },
+    { title: ["Tested for", "the weather."], text: "Tested for 5500 Pa wind load, 600 Pa air permeability and 300 Pa water tightness, with 5–24mm glass." },
   ],
   "graf-45": [
-    { title: ["Made for", "grand openings."], text: "Graf 45 pairs heavy-duty profiles with large glass panels for villas, penthouses and high-end commercial spaces." },
-    { title: ["Smooth on a", "two-track sill."], text: "Rollers on a precision two-track sill carry sashes up to 2100 × 1000mm and 50kg, with a flush pull and multi-point lock." },
-    { title: ["A minimal look,", "a solid build."], text: "A 44mm frame face and 32mm interlock keep the look minimal, while 1500 Pa wind load and 5–8mm glass keep it dependable." },
+    { title: ["Made for", "grand openings."], text: "Sashes up to 4200mm high, 1800mm wide and 400kg, for villas, penthouses and high-end commercial spaces." },
+    { title: ["A slim frame,", "a strong sash."], text: "A 25mm frame face and 20mm interlock keep the sightline minimal, with an 85mm sash face and 45mm sash depth carrying the glass." },
+    { title: ["Ready for", "double glazing."], text: "8–32mm glass, multi-point locking and a design rating of 2000 Pa wind load." },
   ],
 };
 
@@ -131,18 +135,12 @@ export const productPages: Record<string, ProductPage> = {
       { name: "Top-hung", note: "Hinged at the top for ventilation in any weather.", panels: [{ w: 1, kind: "top" }] },
       { name: "Combined", note: "Fixed light with an opening sash beside it, or a vent above.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "hingeR" }] },
     ],
-    offers: "Windows & Doors",
+    offers: "Windows",
     stats: [
       { value: "44", unit: "mm", label: "Frame face width", icon: "width" },
       { value: "5–8", unit: "mm", label: "Glass thickness", icon: "glass" },
       { value: "1500 × 800", unit: "mm", label: "Sash — max", icon: "size" },
       { value: "1500", unit: "Pa", label: "Wind load resistance", icon: "wind" },
-    ],
-    hardware: ["Aluminium & Steel", "Single locking system", "Multi-point options"],
-    performance: [
-      { label: "Wind load", value: "1500 Pa" },
-      { label: "Air permeability", value: "300 Pa" },
-      { label: "Water tightness", value: "200 Pa" },
     ],
   },
   "robus-40": {
@@ -150,44 +148,38 @@ export const productPages: Record<string, ProductPage> = {
     familyHref: "/casement/",
     series: "Robus series",
     overviewEyebrow: "Casement Robus 40 windows and doors overview",
-    headline: ["Solid by design.", "Built up to 2.4 metres."],
+    headline: ["Solid by design.", "Built up to 2.7 metres."],
     overview: [
-      "Robus 40 keeps a visible frame and adds sturdiness: a 40mm frame depth, double glazing support up to 28mm, and injection-moulded corner and centre-seal gaskets for improved insulation.",
-      "The frame face is 44mm wide (65mm on fold & slide) and the minimum wall thickness is 1.2mm (1.5mm on fold & slide). It resists wind loads up to 1500 Pa, or 2000 Pa as fold & slide, and takes 5–8mm glass, or 6–28mm on fold & slide. Multi-point locking runs across every variant.",
-      "Offered as casement windows, casement doors and a fold & slide configuration, in a wide range of anodised, powder-coated and metallic finishes.",
+      "Robus 40 adds sturdiness with a 40mm frame depth and injection-moulded corner and centre-seal gaskets for improved insulation.",
+      "The frame face is 48.5mm on windows and 65mm on doors and fold & slide. It is designed for 2000 Pa wind load and takes 5–24mm glass in windows, 5–28mm in doors and 6–28mm in fold & slide. Multi-point locking runs across every variant.",
+      "Offered as casement windows, casement doors and a fold & slide door, in a wide range of anodised, powder-coated and metallic finishes.",
     ],
-    system: "A solid design for windows and doors up to 2.4 metres, with a fold & slide that opens a room to the courtyard.",
-    madeFor: "Windows, doors and fold & slide systems for openings up to 2.4 metres.",
+    system: "A solid design for windows and doors up to 2.7 metres, with a fold & slide that opens a room to the courtyard.",
+    madeFor: "Windows, doors and fold & slide systems for openings up to 2.7 metres.",
     typologies: [
-      { name: "Casement window", note: "A side-hung sash, up to 1500 × 800mm.", panels: [{ w: 1, kind: "hingeL" }] },
+      { name: "Casement window", note: "A side-hung sash, up to 1800 × 900mm.", panels: [{ w: 1, kind: "hingeL" }] },
       { name: "Double casement window", note: "Two sashes meeting at the centre.", panels: [{ w: 1, kind: "hingeL" }, { w: 1, kind: "hingeR" }] },
-      { name: "Casement door", note: "A full-height door, up to 2100 × 1000mm.", panels: [{ w: 1, kind: "hingeR", door: true }] },
+      { name: "Casement door", note: "A full-height door, up to 2700 × 1000mm.", panels: [{ w: 1, kind: "hingeR", door: true }] },
       { name: "French door", note: "Two door leaves for wider openings.", panels: [{ w: 1, kind: "hingeL", door: true }, { w: 1, kind: "hingeR", door: true }] },
       { name: "Fold & slide", note: "Leaves fold back to open the room to the courtyard.", panels: [{ w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }] },
     ],
     offers: "Windows & Doors",
     stats: [
-      { value: "44", unit: "mm", label: "Frame face · 65 mm on fold & slide", icon: "width" },
-      { value: "5–8", unit: "mm", label: "Glass · 6–28 mm on fold & slide", icon: "glass" },
-      { value: "2700 × 900", unit: "mm", label: "Fold & slide leaf — max", icon: "size" },
-      { value: "1500", unit: "Pa", label: "Wind load · 2000 Pa fold & slide", icon: "wind" },
-    ],
-    hardware: ["Aluminium & Steel", "Multi-point locking", "On every variant"],
-    performance: [
-      { label: "Wind load", value: "1500 Pa (2000 Pa fold & slide)" },
-      { label: "Air permeability", value: "300 Pa (600 Pa fold & slide)" },
-      { label: "Water tightness", value: "200 Pa (300 Pa fold & slide)" },
+      { value: "48.5", unit: "mm", label: "Window frame face", icon: "width" },
+      { value: "5–28", unit: "mm", label: "Glass thickness", icon: "glass" },
+      { value: "2700 × 1000", unit: "mm", label: "Door sash — max (H × W)", icon: "size" },
+      { value: "2000", unit: "Pa", label: "Wind load resistance", icon: "wind" },
     ],
   },
   livio: {
     family: "Casement",
     familyHref: "/casement/",
     series: "Livio",
-    overviewEyebrow: "Casement Livio windows and doors overview",
+    overviewEyebrow: "Casement Livio minimal windows overview",
     headline: ["Seamless outside.", "Concealed within."],
     overview: [
-      "Livio is a concealed-frame casement system built for a seamless external aesthetic: only the frame face is visible from outside, with a flush handle and multi-point locking.",
-      "The frame face is 44mm wide and the minimum wall thickness is 1.2mm. It resists wind loads up to 1500 Pa and takes 5–8mm glass, with hardware in aluminium and stainless steel and a single locking system.",
+      "Livio is a concealed-sash casement window built for a seamless external aesthetic: only the frame face is visible from outside, with multi-point locking.",
+      "The frame face is 54mm wide and the minimum wall thickness is 1.5mm. It is designed for 2000 Pa wind load and takes 5–24mm glass, in sashes up to 2400 × 1000mm and 60kg.",
       "Available in a wide range of anodised, powder-coated and metallic finishes.",
     ],
     system: "Only the frame face is visible from outside, so the garden, the street or the skyline takes centre stage.",
@@ -196,20 +188,13 @@ export const productPages: Record<string, ProductPage> = {
       { name: "Single casement", note: "One concealed-frame sash with a flush handle.", panels: [{ w: 1, kind: "hingeL" }] },
       { name: "Double casement", note: "Two sashes meeting at the centre.", panels: [{ w: 1, kind: "hingeL" }, { w: 1, kind: "hingeR" }] },
       { name: "Bay window", note: "Fixed centre between two opening sashes.", panels: [{ w: 1, kind: "hingeL" }, { w: 1.6, kind: "fixed" }, { w: 1, kind: "hingeR" }] },
-      { name: "Casement door", note: "A full-height door in the same concealed frame.", panels: [{ w: 1, kind: "hingeR", door: true }] },
     ],
-    offers: "Windows & Doors",
+    offers: "Windows",
     stats: [
-      { value: "44", unit: "mm", label: "Frame face width", icon: "width" },
-      { value: "5–8", unit: "mm", label: "Glass thickness", icon: "glass" },
-      { value: "1500 × 800", unit: "mm", label: "Sash — max", icon: "size" },
-      { value: "1500", unit: "Pa", label: "Wind load resistance", icon: "wind" },
-    ],
-    hardware: ["Aluminium & Steel", "Single locking system", "Flush handle"],
-    performance: [
-      { label: "Wind load", value: "1500 Pa" },
-      { label: "Air permeability", value: "300 Pa" },
-      { label: "Water tightness", value: "200 Pa" },
+      { value: "54", unit: "mm", label: "Frame face width", icon: "width" },
+      { value: "5–24", unit: "mm", label: "Glass thickness", icon: "glass" },
+      { value: "2400 × 1000", unit: "mm", label: "Sash — max (H × W)", icon: "size" },
+      { value: "2000", unit: "Pa", label: "Wind load resistance", icon: "wind" },
     ],
   },
   "graf-26": {
@@ -238,12 +223,6 @@ export const productPages: Record<string, ProductPage> = {
       { value: "2100 × 1000", unit: "mm", label: "Door sash — max", icon: "size" },
       { value: "1500", unit: "Pa", label: "Wind load resistance", icon: "wind" },
     ],
-    hardware: ["Aluminium & Steel", "Single locking · windows", "Multi-point · doors"],
-    performance: [
-      { label: "Wind load", value: "1500 Pa" },
-      { label: "Air permeability", value: "300 Pa" },
-      { label: "Water tightness", value: "200 Pa" },
-    ],
   },
   "graf-32": {
     family: "Sliding",
@@ -252,42 +231,62 @@ export const productPages: Record<string, ProductPage> = {
     overviewEyebrow: "Sliding Graf 32 doors and windows overview",
     headline: ["The art of strength", "and grace."],
     overview: [
-      "Graf 32 is a concealed heavy sliding system engineered for oversized glass and effortless operation, with thermal insulation, weather resistance and noise reduction built into every profile.",
-      "The frame is concealed, 80mm across and 188mm deep (2T), with a 25mm concealed sash and 16mm or 25mm interlocks; the minimum wall thickness is 2.5mm. It takes 24–40mm glass in sashes up to 3000 × 3000mm and 800kg, and resists wind loads up to 2000 Pa.",
-      "Available in marble and metallic finishes, with multi-point locking systems.",
+      "Graf 32 is a sliding system for windows and doors with a sash concealed from inside and a slim 20mm interlock, tested for 5500 Pa wind load.",
+      "The frame face is 44mm wide and the minimum wall thickness is 1.6mm. It takes 5–24mm glass, in window sashes up to 1800 × 1200mm and 80kg, and door sashes up to 3000 × 1200mm and 110kg.",
+      "Hardware is aluminium or stainless steel, with single or multi-point locking on windows and multi-point locking on doors.",
     ],
-    system: "A concealed heavy sliding system for large-format openings where the structure disappears behind the glass.",
-    madeFor: "Large-format openings where structure disappears behind the glass.",
+    system: "A concealed-sash sliding system for large openings that face strong wind and rain.",
+    madeFor: "Large openings in homes and commercial spaces that face strong wind and rain.",
     typologies: [
-      { name: "Two-panel", note: "One fixed, one sliding panel, concealed on every side.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }] },
+      { name: "Two-panel", note: "One fixed, one sliding panel.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }] },
       { name: "Fixed and sliding", note: "A large fixed panel beside a sliding door.", panels: [{ w: 2, kind: "fixed" }, { w: 1.4, kind: "slideL", door: true }] },
       { name: "Three-panel", note: "Two sliding sashes passing in front of a fixed one.", panels: [{ w: 1, kind: "slideR" }, { w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }] },
-      { name: "Panoramic wall", note: "Oversized full-height panels up to 3000 × 3000mm.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }] },
+      { name: "Panoramic wall", note: "Full-height panels, each up to 3000 × 1200mm.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }] },
     ],
     offers: "Windows & Doors",
     stats: [
+      { value: "44", unit: "mm", label: "Frame face width", icon: "width" },
+      { value: "5–24", unit: "mm", label: "Glass thickness", icon: "glass" },
+      { value: "3000 × 1200", unit: "mm", label: "Door sash — max (H × W)", icon: "size" },
+      { value: "5500", unit: "Pa", label: "Wind load · tested", icon: "wind" },
+    ],
+  },
+  "graf-73": {
+    family: "Sliding",
+    familyHref: "/sliding/",
+    series: "Graf series",
+    overviewEyebrow: "Sliding Graf 73 PD slimline doors overview",
+    headline: ["Concealed all around.", "Built for the view."],
+    overview: [
+      "Graf 73 PD Slimline is the largest-format sliding series: concealed on every side and rated for oversized glass, so the frame recedes and the landscape takes over.",
+      "The frame is 80mm across and 188mm deep (2T), with a 25mm sash face, 73mm sash depth and 16mm or 25mm interlocks; the minimum wall thickness is 2.5mm. It takes 24–40mm glass in sashes up to 3000mm wide and 6000mm high, and resists wind loads up to 2000 Pa.",
+      "Available with marble and metallic threshold finishes, with multi-point locking systems.",
+    ],
+    system: "An all-around concealed sliding system for floor-to-ceiling openings across villas and premium developments.",
+    madeFor: "Panoramic, floor-to-ceiling openings across villas and premium developments.",
+    typologies: [
+      { name: "Two-panel", note: "One fixed, one sliding panel, concealed on every side.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }] },
+      { name: "Three-panel", note: "Two sliding sashes beside a fixed one.", panels: [{ w: 1, kind: "slideR", door: true }, { w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }] },
+      { name: "Panoramic wall", note: "Full-height panels up to 3000mm wide each.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideR", door: true }, { w: 1, kind: "fixed", door: true }] },
+    ],
+    offers: "Doors",
+    stats: [
       { value: "80", unit: "mm", label: "Frame face · concealed", icon: "width" },
       { value: "24–40", unit: "mm", label: "Glass thickness", icon: "glass" },
-      { value: "3000 × 3000", unit: "mm", label: "Sash — max", icon: "size" },
+      { value: "6000 × 3000", unit: "mm", label: "Sash — max (H × W)", icon: "size" },
       { value: "2000", unit: "Pa", label: "Wind load resistance", icon: "wind" },
-    ],
-    hardware: ["Aluminium & Steel", "Multi-point locking", "Marble & metallic finishes"],
-    performance: [
-      { label: "Wind load", value: "2000 Pa" },
-      { label: "Air permeability", value: "450 Pa" },
-      { label: "Water tightness", value: "450 Pa" },
     ],
   },
   "graf-45": {
     family: "Sliding",
     familyHref: "/sliding/",
     series: "Graf series",
-    overviewEyebrow: "Sliding Graf 45 doors and windows overview",
+    overviewEyebrow: "Sliding Graf 45 doors overview",
     headline: ["The pinnacle of", "architectural ambition."],
     overview: [
       "Designed for expansive openings, Graf 45 pairs heavy-duty aluminium profiles with large glass panels and a precision sliding mechanism, for effortless operation and a minimalist aesthetic.",
-      "The frame face is 44mm wide, with a 53mm sash face and a 32mm interlock, and the minimum wall thickness is 1.2mm. Sashes run from 600 to 2100mm high and 500 to 1000mm wide, up to 50kg. It resists wind loads up to 1500 Pa and takes 5–8mm glass.",
-      "Available in a wide range of anodised, powder-coated and metallic finishes, with multi-point locking systems.",
+      "The frame face is 25mm wide, with an 85mm sash face and a 20mm interlock, and the minimum wall thickness is 1.6mm. Sashes run from 2400 × 1200mm to 4200 × 1800mm (H × W), up to 400kg. It takes 8–32mm glass and is designed for 2000 Pa wind load.",
+      "Available in a wide range of anodised, powder-coated and metallic finishes, with multi-point locking.",
     ],
     system: "Heavy-duty profiles and large glass panels for the grandest residential and commercial openings.",
     madeFor: "Luxury homes, modern villas and high-end commercial spaces requiring expansive openings.",
@@ -295,20 +294,14 @@ export const productPages: Record<string, ProductPage> = {
       { name: "Two-panel", note: "One fixed, one sliding panel.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }] },
       { name: "Three-panel", note: "A sliding sash between two fixed panels.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideL" }, { w: 1, kind: "fixed" }] },
       { name: "Four-panel", note: "Two sliding sashes meeting in the middle.", panels: [{ w: 1, kind: "fixed" }, { w: 1, kind: "slideR" }, { w: 1, kind: "slideL" }, { w: 1, kind: "fixed" }] },
-      { name: "Sliding door", note: "Full-height sashes up to 2100 × 1000mm.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }] },
+      { name: "Sliding door", note: "Full-height sashes up to 4200 × 1800mm.", panels: [{ w: 1, kind: "fixed", door: true }, { w: 1, kind: "slideL", door: true }, { w: 1, kind: "slideL", door: true }] },
     ],
-    offers: "Windows & Doors",
+    offers: "Doors",
     stats: [
-      { value: "44", unit: "mm", label: "Frame face width", icon: "width" },
-      { value: "5–8", unit: "mm", label: "Glass thickness", icon: "glass" },
-      { value: "2100 × 1000", unit: "mm", label: "Sash — max", icon: "size" },
-      { value: "1500", unit: "Pa", label: "Wind load resistance", icon: "wind" },
-    ],
-    hardware: ["Aluminium & Steel", "Multi-point locking", "Non-concealed"],
-    performance: [
-      { label: "Wind load", value: "1500 Pa" },
-      { label: "Air permeability", value: "300 Pa" },
-      { label: "Water tightness", value: "200 Pa" },
+      { value: "25", unit: "mm", label: "Frame face width", icon: "width" },
+      { value: "8–32", unit: "mm", label: "Glass thickness", icon: "glass" },
+      { value: "4200 × 1800", unit: "mm", label: "Sash — max (H × W)", icon: "size" },
+      { value: "2000", unit: "Pa", label: "Wind load resistance", icon: "wind" },
     ],
   },
 };
