@@ -1,6 +1,7 @@
 ---
-// "Typologies" — the window and door layouts a series is offered in, each drawn as a small elevation:
-// a dashed-apex triangle marks the hinge side of a casement sash, an arrow the way a sliding panel moves.
+// "Typologies" — the window and door layouts a series is offered in, each drawn as a fine architectural elevation: brushed
+// frame, sky in the glass, windows on a sill and doors standing on the floor. A dashed apex marks the hinge side of a casement
+// sash and a small arrow the way a sliding panel moves; on hover the moving panel glides a little.
 import type { Typology, Panel } from "../data/product-pages";
 
 interface Props {
@@ -9,87 +10,157 @@ interface Props {
 }
 const { name, items } = Astro.props;
 
-const W = 200;
-const H = 140;
-const X0 = 12;
-const X1 = W - 12;
+const W = 240;
+const H = 172;
+const X0 = 24;
+const X1 = W - 24;
+const FLOOR = 150;
 
-function layout(panels: Panel[]) {
+/** the panels side by side: doors stand on the floor line, windows hang above it on a sill */
+function draw(panels: Panel[]) {
   const total = panels.reduce((n, p) => n + p.w, 0);
-  const doorLike = panels.some((p) => p.door);
-  const y = doorLike ? 14 : 26;
-  const h = doorLike ? 112 : 88;
-  let x = X0;
-  return panels.map((p) => {
-    const w = ((X1 - X0) * p.w) / total;
-    const out = { ...p, x, y, w, h };
+  const door = panels.some((p) => p.door);
+  const y = door ? 20 : 40;
+  const h = door ? FLOOR - 20 : 86;
+  // a single leaf is not stretched across the whole drawing
+  const width = panels.length === 1 ? (door ? 66 : 96) : panels.length === 2 && door ? 136 : X1 - X0;
+  const left = (W - width) / 2;
+  let x = left;
+  const cells = panels.map((p, i) => {
+    const w = (width * p.w) / total;
+    const cell = { ...p, i, x, y, w, h };
     x += w;
-    return out;
+    return cell;
   });
+  // moving panels are drawn last, so they pass in front of the fixed ones
+  const sliding = (c: Panel) => c.kind === "slideL" || c.kind === "slideR";
+  return { door, cells: [...cells].sort((a, b) => Number(sliding(a)) - Number(sliding(b))), x: left, y, w: width, h };
 }
-const drawn = items.map((t) => ({ ...t, cells: layout(t.panels) }));
+const drawn = items.map((t) => ({ ...t, d: draw(t.panels) }));
+const id = "typ";
 ---
 
 <section class="pdx-typ" aria-labelledby="pdx-typ-title">
+  <svg class="pdx-typ__defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-metal`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#a9b0ba"></stop>
+        <stop offset="0.28" stop-color="#565d68"></stop>
+        <stop offset="0.62" stop-color="#2c3038"></stop>
+        <stop offset="1" stop-color="#6d747f"></stop>
+      </linearGradient>
+      <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#9fbdd3" stop-opacity="0.34"></stop>
+        <stop offset="0.55" stop-color="#6f8598" stop-opacity="0.16"></stop>
+        <stop offset="1" stop-color="#1c242e" stop-opacity="0.42"></stop>
+      </linearGradient>
+      <linearGradient id={`${id}-shine`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.2"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+      </linearGradient>
+      <linearGradient id={`${id}-floor`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
+        <stop offset="0.5" stop-color="#fff" stop-opacity="0.5"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+  </svg>
+
   <div class="pdx-wrap">
     <div class="pdx-typ__head" data-reveal-group>
       <p class="pdx-eyebrow" data-reveal="fade">Typologies</p>
       <h2 id="pdx-typ-title" data-reveal="up">Layouts for {name}</h2>
       <p data-reveal="up">The window and door arrangements this series is made in. Each can be sized to your opening and finished in your colour.</p>
     </div>
-    <ul class="pdx-typ__grid" data-reveal-group>
-      {
-        drawn.map((t) => (
-          <li class="pdx-typ__card" data-reveal="up">
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t.name}: ${t.note}`}>
-              <rect class="pdx-typ__wall" x="0" y="0" width={W} height={H} rx="6" />
-              {t.cells.map((c) => (
-                <g>
-                  <rect class="pdx-typ__frame" x={c.x} y={c.y} width={c.w} height={c.h} />
-                  <rect class="pdx-typ__glass" x={c.x + 4} y={c.y + 4} width={c.w - 8} height={c.h - 8} />
-                  {c.kind === "fixed" && (
-                    <path class="pdx-typ__glint" d={`M${c.x + c.w * 0.3} ${c.y + c.h - 10}L${c.x + c.w * 0.62} ${c.y + 10}M${c.x + c.w * 0.45} ${c.y + c.h - 10}L${c.x + c.w * 0.77} ${c.y + 10}`} />
-                  )}
-                  {(c.kind === "hingeL" || c.kind === "hingeR") && (
-                    <path
-                      class:list={["pdx-typ__sym", c.out && "is-out"]}
-                      d={
-                        c.kind === "hingeL"
-                          ? `M${c.x + c.w - 4} ${c.y + 4}L${c.x + 4} ${c.y + c.h / 2}L${c.x + c.w - 4} ${c.y + c.h - 4}`
-                          : `M${c.x + 4} ${c.y + 4}L${c.x + c.w - 4} ${c.y + c.h / 2}L${c.x + 4} ${c.y + c.h - 4}`
-                      }
-                    />
-                  )}
-                  {c.kind === "top" && (
-                    <path class="pdx-typ__sym" d={`M${c.x + 4} ${c.y + c.h - 4}L${c.x + c.w / 2} ${c.y + 4}L${c.x + c.w - 4} ${c.y + c.h - 4}`} />
-                  )}
-                  {(c.kind === "slideL" || c.kind === "slideR") && (
-                    <path
-                      class="pdx-typ__sym pdx-typ__arrow"
-                      d={
-                        c.kind === "slideL"
-                          ? `M${c.x + c.w - 12} ${c.y + c.h / 2}H${c.x + 12}M${c.x + 20} ${c.y + c.h / 2 - 6}L${c.x + 12} ${c.y + c.h / 2}L${c.x + 20} ${c.y + c.h / 2 + 6}`
-                          : `M${c.x + 12} ${c.y + c.h / 2}H${c.x + c.w - 12}M${c.x + c.w - 20} ${c.y + c.h / 2 - 6}L${c.x + c.w - 12} ${c.y + c.h / 2}L${c.x + c.w - 20} ${c.y + c.h / 2 + 6}`
-                      }
-                    />
-                  )}
-                </g>
-              ))}
-            </svg>
-            <h3>{t.name}</h3>
-            <p>{t.note}</p>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="pdx-typ__frameset">
+      <ul class="pdx-typ__grid" data-reveal-group>
+        {
+          drawn.map((t, n) => (
+            <li class="pdx-typ__card" data-reveal="up">
+              <p class="pdx-typ__no" aria-hidden="true">
+                {String(n + 1).padStart(2, "0")}
+                <span>{t.d.door ? "Door" : "Window"}</span>
+              </p>
+              <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t.name}: ${t.note}`}>
+                {/* floor or sill */}
+                {t.d.door ? (
+                  <rect x="4" y={FLOOR} width={W - 8} height="0.8" fill={`url(#${id}-floor)`} />
+                ) : (
+                  <g>
+                    <rect class="pdx-typ__sill" x={t.d.x - 7} y={t.d.y + t.d.h} width={t.d.w + 14} height="3" />
+                    <rect x="4" y={FLOOR} width={W - 8} height="0.6" fill={`url(#${id}-floor)`} opacity="0.45" />
+                  </g>
+                )}
+                <rect class="pdx-typ__shadow" x={t.d.x} y={t.d.y} width={t.d.w} height={t.d.h} />
+                <rect x={t.d.x - 2.5} y={t.d.y - 2.5} width={t.d.w + 5} height={t.d.h + (t.d.door ? 2.5 : 5)} fill={`url(#${id}-metal)`} />
+                <rect class="pdx-typ__hole" x={t.d.x} y={t.d.y} width={t.d.w} height={t.d.h - (t.d.door ? 1.5 : 0)} />
+                {t.d.cells.map((c) => {
+                  const slide = c.kind === "slideL" || c.kind === "slideR";
+                  const rail = c.door ? 8 : 4;
+                  const mid = c.y + c.h / 2;
+                  return (
+                    <g class={slide ? "pdx-typ__move" : undefined} style={slide ? `--dx:${c.kind === "slideL" ? -14 : 14}px` : undefined}>
+                      <rect x={c.x + 0.4} y={c.y} width={c.w - 0.8} height={c.h - (c.door ? 1.5 : 0)} fill={`url(#${id}-metal)`} />
+                      <rect class="pdx-typ__hole" x={c.x + 4} y={c.y + 4} width={c.w - 8} height={c.h - 4 - rail} />
+                      <rect x={c.x + 4} y={c.y + 4} width={c.w - 8} height={c.h - 4 - rail} fill={`url(#${id}-glass)`} />
+                      <path d={`M${c.x + 4} ${c.y + 4}h${(c.w - 8) * 0.62}L${c.x + 4} ${c.y + 4 + (c.h - 8) * 0.55}z`} fill={`url(#${id}-shine)`} />
+                      <rect class="pdx-typ__bead" x={c.x + 4} y={c.y + 4} width={c.w - 8} height={c.h - 4 - rail} />
+
+                      {(c.kind === "hingeL" || c.kind === "hingeR") && (
+                        <g>
+                          <path
+                            class:list={["pdx-typ__sym", c.out && "is-out"]}
+                            d={
+                              c.kind === "hingeL"
+                                ? `M${c.x + c.w - 5} ${c.y + 5}L${c.x + 5} ${mid}L${c.x + c.w - 5} ${c.y + c.h - rail - 1}`
+                                : `M${c.x + 5} ${c.y + 5}L${c.x + c.w - 5} ${mid}L${c.x + 5} ${c.y + c.h - rail - 1}`
+                            }
+                          />
+                          {/* the lever, on the side that opens */}
+                          <rect class="pdx-typ__grip" x={c.kind === "hingeL" ? c.x + c.w - 3 : c.x + 1.4} y={mid - 2} width="1.6" height="11" rx="0.8" />
+                        </g>
+                      )}
+                      {c.kind === "top" && (
+                        <g>
+                          <path class="pdx-typ__sym" d={`M${c.x + 5} ${c.y + c.h - rail - 1}L${c.x + c.w / 2} ${c.y + 5}L${c.x + c.w - 5} ${c.y + c.h - rail - 1}`} />
+                          <rect class="pdx-typ__grip" x={c.x + c.w / 2 - 6} y={c.y + c.h - 2.8} width="12" height="1.6" rx="0.8" />
+                        </g>
+                      )}
+                      {slide && (
+                        <g>
+                          <rect class="pdx-typ__grip" x={c.kind === "slideL" ? c.x + c.w - 3 : c.x + 1.4} y={mid - 7} width="1.6" height="14" rx="0.8" />
+                          <path
+                            class="pdx-typ__arrow"
+                            d={
+                              c.kind === "slideL"
+                                ? `M${c.x + c.w / 2 + 11} ${mid}h-22m5-3.5-5 3.5 5 3.5`
+                                : `M${c.x + c.w / 2 - 11} ${mid}h22m-5-3.5 5 3.5-5 3.5`
+                            }
+                          />
+                        </g>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+              <h3>{t.name}</h3>
+              <p class="pdx-typ__note">{t.note}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </section>
 
 <style is:global>
   .pdx-typ {
     padding: clamp(3.5rem, 7vw, 6rem) 0;
-    background: linear-gradient(180deg, #0f1117, #12141b);
+    background: radial-gradient(60% 50% at 50% 62%, rgb(70 80 100 / 0.22), transparent 70%), linear-gradient(180deg, #0f1117, #12141b);
     color: #f6f6f8;
+  }
+  .pdx-typ__defs {
+    position: absolute;
   }
   .pdx-typ__head {
     max-width: 40rem;
@@ -107,62 +178,111 @@ const drawn = items.map((t) => ({ ...t, cells: layout(t.panels) }));
     color: rgb(236 236 241 / 0.72);
     line-height: 1.6;
   }
+  /* one ruled sheet, not separate boxes: hairlines between the drawings and above and below them */
+  .pdx-typ__frameset {
+    border-block: 1px solid rgb(255 255 255 / 0.14);
+    overflow: hidden;
+  }
   .pdx-typ__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
-    gap: 1.2rem;
-    list-style: none;
-    padding: 0;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
     margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .pdx-typ__card {
-    padding: 1.1rem 1.1rem 1.4rem;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    border-radius: 0.9rem;
-    background: rgb(255 255 255 / 0.03);
+    display: flex;
+    flex-direction: column;
+    padding: 1.6rem clamp(1rem, 1.6vw, 1.7rem) 2rem;
+    box-shadow: -1px 0 0 rgb(255 255 255 / 0.14), 0 -1px 0 rgb(255 255 255 / 0.14);
+    transition: background-color 0.5s ease;
+  }
+  .pdx-typ__card:hover {
+    background-color: rgb(255 255 255 / 0.028);
+  }
+  .pdx-typ__no {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(236 236 241 / 0.46);
   }
   .pdx-typ__card svg {
     display: block;
     width: 100%;
+    max-width: 22rem;
     height: auto;
-    margin-bottom: 1rem;
+    margin: 1.4rem auto 1.5rem;
+    overflow: visible;
   }
   .pdx-typ__card h3 {
-    font-size: 1.02rem;
-    font-weight: 500;
-    color: #f6f6f8;
+    margin-top: auto;
+    font-family: var(--font-poppins);
+    font-size: 1.12rem;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #f4f4f6;
   }
-  .pdx-typ__card p {
-    margin-top: 0.4rem;
-    font-size: 0.88rem;
-    line-height: 1.5;
-    color: rgb(236 236 241 / 0.68);
+  .pdx-typ__note {
+    min-height: 3em;
+    margin-top: 0.5rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: rgb(236 236 241 / 0.6);
   }
-  .pdx-typ__wall {
-    fill: rgb(255 255 255 / 0.04);
+  .pdx-typ__shadow {
+    fill: #000;
+    filter: drop-shadow(0 8px 9px rgb(0 0 0 / 0.55));
   }
-  .pdx-typ__frame {
-    fill: #2b2e38;
-    stroke: rgb(255 255 255 / 0.28);
-    stroke-width: 1;
+  .pdx-typ__hole {
+    fill: #141922;
   }
-  .pdx-typ__glass {
-    fill: rgb(120 170 200 / 0.14);
+  .pdx-typ__sill {
+    fill: #7b828d;
   }
-  .pdx-typ__glint {
+  .pdx-typ__bead {
     fill: none;
     stroke: rgb(255 255 255 / 0.3);
-    stroke-width: 1.4;
-    stroke-linecap: round;
+    stroke-width: 0.6;
   }
-  .pdx-typ__sym {
+  .pdx-typ__grip {
+    fill: #e8ebef;
+  }
+  .pdx-typ__sym,
+  .pdx-typ__arrow {
     fill: none;
-    stroke: #4cb85a;
-    stroke-width: 1.5;
-    stroke-linejoin: round;
+    stroke: rgb(226 232 240 / 0.62);
+    stroke-width: 0.8;
     stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pdx-typ__arrow {
+    stroke: #e9d3a8;
+    stroke-width: 1.1;
   }
   .pdx-typ__sym.is-out {
-    stroke-dasharray: 4 3;
+    stroke-dasharray: 3 2.5;
+  }
+  .pdx-typ__move {
+    transition: translate 0.9s var(--ease-lux);
+  }
+  .pdx-typ__card:hover .pdx-typ__move {
+    translate: var(--dx) 0;
+  }
+  @media (max-width: 520px) {
+    .pdx-typ__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pdx-typ__note {
+      min-height: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pdx-typ__move {
+      transition: none;
+    }
   }
 </style>

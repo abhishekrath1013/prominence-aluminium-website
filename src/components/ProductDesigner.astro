@@ -10,6 +10,8 @@ import "./window-scene.css";
 import type { ProductConfig } from "../data/size-limits";
 import room from "../assets/inner/product/designer-room.jpg";
 import view from "../assets/inner/product/designer-view.jpg";
+// a door looks out at ground level: the paving of this garden meets its threshold
+import garden from "../assets/inner/product/designer-garden.jpg";
 // the sofa, plant and table cut out of the room picture: laid over the window so the window sits behind the sofa, as in the design
 import sofa from "../assets/inner/product/designer-sofa.webp";
 
@@ -18,7 +20,9 @@ interface Props {
 }
 const { product } = Astro.props;
 const first = product.types[0];
-const showType = product.types.length > 1;
+const showType = product.kinds.some((k) => product.types.filter((t) => t.kind === k).length > 1);
+const showKind = product.kinds.length > 1;
+const firstTypes = product.types.filter((t) => t.kind === first.kind);
 
 // six of the brand finishes, dark to light, then the warm ones
 const tones: [name: string, swatch: string][] = [
@@ -46,7 +50,7 @@ function icon(type: string, n: number) {
 }
 ---
 
-<section class="pd" data-pd data-finishes={JSON.stringify(data)} data-product={JSON.stringify(product)} aria-label={`Configure your ${product.name} window: choose the type, finish, panels, width and height, and open or close it`}>
+<section class="pd" data-pd data-kind={first.kind} data-finishes={JSON.stringify(data)} data-product={JSON.stringify(product)} aria-label={`Configure your ${product.name} ${product.kinds.join(" or ")}: choose the type, finish, panels, width and height, and open or close it`}>
   <div class="pd__stage">
     <Image src={room} alt="" class="pd__room" widths={[1100, 1600, 2400]} sizes="100vw" quality={84} loading="lazy" />
 
@@ -54,7 +58,8 @@ function icon(type: string, n: number) {
       <div class="wn" data-wn data-time="day" data-light="off">
         <div class="wn__scene">
           <div class="wn__view" data-wn-view aria-hidden="true">
-            <Image src={view} alt="" widths={[700, 1100, 1600]} sizes="(min-width: 1280px) 50vw, 90vw" quality={86} loading="lazy" />
+            {product.kinds.includes("window") && <Image src={view} alt="" class="pd__view pd__view--window" widths={[700, 1100, 1600]} sizes="(min-width: 1280px) 50vw, 90vw" quality={86} loading="lazy" />}
+            {product.kinds.includes("door") && <Image src={garden} alt="" class="pd__view pd__view--door" widths={[700, 1100, 1600]} sizes="(min-width: 1280px) 50vw, 90vw" quality={86} loading="lazy" />}
           </div>
           <div class="wn__windows" data-wn-windows aria-hidden="true"></div>
         </div>
@@ -63,7 +68,7 @@ function icon(type: string, n: number) {
 
     <Image src={sofa} alt="" class="pd__sofa" widths={[700, 1100, 1506]} sizes="50vw" quality={88} loading="lazy" aria-hidden="true" />
 
-    <div class="pd__dims" role="group" aria-label="Window size">
+    <div class="pd__dims" role="group" aria-label="Size">
       <p class="pd__cap">Size</p>
       <div class="pd-dim">
         <label for="pd-w">Width</label>
@@ -88,10 +93,10 @@ function icon(type: string, n: number) {
       <a href="/contact-us/" data-pd-alert-link>Talk to us</a>
     </div>
 
-    <div class="pd__panel" role="group" aria-label="Configure your window">
+    <div class="pd__panel" role="group" aria-label="Configure">
       <div class="pd__top">
         <div aria-live="polite">
-          <p class="pd__cap">Configure your window</p>
+          <p class="pd__cap">Configure your <span data-pd-noun>{first.kind}</span></p>
           <p class="pd__title" data-pd-title>{product.name}</p>
           <p class="pd__sub" data-pd-sub>{first.sub}</p>
         </div>
@@ -99,7 +104,7 @@ function icon(type: string, n: number) {
           <button type="button" class="pd-btn" data-cfg-open data-open-text="Open" data-close-text="Close" aria-pressed="false">
             <svg class="pd-btn__open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4zM4 4.5l7.5 3v9L4 19.5M9.4 11v2" /></svg>
             <svg class="pd-btn__close" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v15H4zM12 4.5v15M9.8 11v2M14.2 11v2" /></svg>
-            <span data-cfg-open-label>Open</span><span class="sr-only"> window</span>
+            <span data-cfg-open-label>Open</span><span class="sr-only" data-pd-noun> {first.kind}</span>
           </button>
           <button type="button" class="pd-btn" data-pd-reset>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 4.9a7.5 7.5 0 1 1-5.2 0M11.6 2.2 14.8 5l-3 2.9" /></svg>
@@ -109,19 +114,38 @@ function icon(type: string, n: number) {
       </div>
 
       {
-        showType ? (
+        showKind && (
           <div class="pd__sec">
-            <p class="pd__cap">Type</p>
-            <div class="pd-seg" data-pd-seg role="group" aria-label="Window type">
-              <span class="pd-seg__thumb" aria-hidden="true" />
-              {product.types.map((t) => <button type="button" class="pd-seg__btn" data-cfg-model={t.key} data-title={product.name} data-sub={t.sub} aria-pressed={t.key === first.key ? "true" : "false"}>{t.label}</button>)}
+            <p class="pd__cap">Windows or doors</p>
+            <div class="pd-kind" role="group" aria-label="Windows or doors">
+              {product.kinds.map((k) => (
+                <button type="button" class="pd-kind__btn" data-pd-kind={k} aria-pressed={k === first.kind ? "true" : "false"}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={k === "window" ? "M4 6h16v12H4zM12 6v12M2.500 18h19" : "M6 3h12v18H6zM12 3v18M3 21h18M10 12v2M14 12v2"} />
+                  </svg>
+                  {k === "window" ? "Windows" : "Doors"}
+                </button>
+              ))}
             </div>
           </div>
-        ) : (
-          // one type: no control, but the drawing still needs its button to know what is shown
-          product.types.map((t) => <button type="button" hidden data-cfg-model={t.key} data-title={product.name} data-sub={t.sub} aria-pressed="true" />)
         )
       }
+
+      {
+        showType && (
+          <div class="pd__sec" data-pd-types hidden={firstTypes.length < 2}>
+            <p class="pd__cap">Type</p>
+            <div class="pd-seg" data-pd-seg role="group" aria-label="Type">
+              <span class="pd-seg__thumb" aria-hidden="true" />
+              {product.types.map((t) => (
+                <button type="button" class="pd-seg__btn" data-pd-type={t.id} data-kind={t.kind} hidden={t.kind !== first.kind} aria-pressed={t.id === first.id ? "true" : "false"}>{t.label}</button>
+              ))}
+            </div>
+          </div>
+        )
+      }
+      {/* the drawing is told which type to show through these, one for each it can draw */}
+      {[...new Set(product.types.map((t) => t.key))].map((key) => <button type="button" hidden data-cfg-model={key} aria-pressed={key === first.key ? "true" : "false"} />)}
 
       <div class="pd__sec">
         <p class="pd__cap">Finish</p>
@@ -138,7 +162,7 @@ function icon(type: string, n: number) {
               t.panels.map((n) => {
                 const ic = icon(t.key, n);
                 return (
-                  <button type="button" class="pd-config__btn" data-type={t.key} data-pd-panels={n} hidden={t.key !== first.key} aria-pressed={t.key === first.key && n === t.panelsStart ? "true" : "false"}>
+                  <button type="button" class="pd-config__btn" data-type={t.id} data-pd-panels={n} hidden={t.id !== first.id} aria-pressed={t.id === first.id && n === t.panelsStart ? "true" : "false"}>
                     <svg viewBox="0 0 40 26" aria-hidden="true">
                       <path d={ic.frame} />
                       <path d={ic.bars} />
@@ -252,18 +276,14 @@ function icon(type: string, n: number) {
   .pd .wn-track {
     background: linear-gradient(180deg, #aab6c2 0 12%, #333b44 14% 34%, #04060a 36% 62%, #8793a0 64% 76%, #1c2228 78%);
   }
+  /* the fittings: satin black, with the highlight the key light leaves on them */
   .pd .wn-handle {
-    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 5 * var(--slim)) calc(var(--mm) * 8 * var(--slim)) calc(var(--mm) * 6 * var(--slim)) rgb(0 0 0 / 0.55));
-  }
-  .pd .wn-handle__plate {
-    background: linear-gradient(90deg, #080b0f, #333c47 28%, #0d1116 62%, #030507);
-    box-shadow: inset 0 calc(var(--mm) * 3) calc(var(--mm) * 2) rgb(222 234 246 / 0.6), 0 0 0 1px rgb(196 214 232 / 0.22);
-  }
-  .pd .wn-handle__lever {
-    background:
-      radial-gradient(ellipse 60% 7% at 40% 5%, rgb(240 247 255 / 0.95), transparent),
-      linear-gradient(90deg, #030507, #6c7885 29%, #151b22 45%, #05070a 80%, #1b2129);
-    box-shadow: 0 0 0 1px rgb(190 208 228 / 0.28);
+    --h-deep: #000102;
+    --h-lo: #12161b;
+    --h-mid: #3b4450;
+    --h-hi: #c3ceda;
+    --h-rim: rgb(255 255 255 / 0.42);
+    filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 5) calc(var(--mm) * 8) calc(var(--mm) * 6) rgb(0 0 0 / 0.55));
   }
   .pd .wn-hinge {
     background: linear-gradient(90deg, #07090d, #7d8a98 36%, #1d242c 66%, #05070a);
@@ -278,6 +298,68 @@ function icon(type: string, n: number) {
     object-fit: cover;
     opacity: 1;
     transition: none;
+  }
+
+  /* ---------- doors: the drawing stands on the floor (the foot of the skirting, 754 units down the room picture), and looks
+     out at a garden whose paving meets the threshold. --dh is the drawn height (mm), set by the script ---------- */
+  .pd[data-kind="door"] .pd__win {
+    /* centred beside the sofa; a very wide door moves right so that it stays on the wall */
+    left: calc((max(372, 40 + var(--dw, 2000) / 2 * var(--k)) - 1575 * var(--k)) * var(--pu));
+    top: calc((754 - (1100 + var(--dh, 2100) / 2) * var(--k)) * var(--pu));
+  }
+  .pd .wn__view img.pd__view--door {
+    object-position: 50% 100%;
+  }
+  .pd[data-kind="window"] .pd__view--door,
+  .pd[data-kind="door"] .pd__view--window {
+    display: none;
+  }
+  /* the size card and the notice move down onto the floor, clear of the door */
+  .pd[data-kind="door"] .pd__dims {
+    top: calc(808 * var(--pu));
+  }
+  .pd[data-kind="door"] .pd__alert {
+    top: calc(958 * var(--pu));
+  }
+
+  /* windows or doors */
+  .pd-kind {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(10 * var(--pu));
+  }
+  .pd-kind__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(8 * var(--pu));
+    height: calc(40 * var(--pu));
+    border-radius: calc(13 * var(--pu));
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42);
+    font-size: max(11px, calc(14 * var(--pu)));
+    font-weight: 500;
+    color: #fff;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .pd-kind__btn:hover:not([aria-pressed="true"]) {
+    background: rgb(255 255 255 / 0.2);
+  }
+  .pd-kind__btn[aria-pressed="true"] {
+    background: rgb(40 44 48 / 0.92);
+    box-shadow: inset 0 0 0 1.5px #fff;
+  }
+  .pd-kind__btn svg {
+    width: max(14px, calc(19 * var(--pu)));
+    height: max(14px, calc(19 * var(--pu)));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .pd-seg__btn[hidden] {
+    display: none;
   }
 
   /* ---------- the notice, under the window ---------- */
@@ -647,7 +729,7 @@ function icon(type: string, n: number) {
   [data-over] .pd-dim output {
     color: #f4be5a;
   }
-  .pd :is(.pd-seg__btn, .pd-swatch, .pd-btn, .pd-config__btn, .pd-range):focus-visible {
+  .pd :is(.pd-kind__btn, .pd-seg__btn, .pd-swatch, .pd-btn, .pd-config__btn, .pd-range):focus-visible {
     outline: 2px solid #fff;
     outline-offset: 3px;
   }
@@ -674,6 +756,24 @@ function icon(type: string, n: number) {
     }
     .pd__sofa {
       display: none; /* the window is not beside the sofa here, so there is nothing to tuck it behind */
+    }
+    /* doors, stacked: the room picture is sized so that its floor line falls under the threshold; plain floor carries on below */
+    .pd[data-kind="door"] .pd__stage {
+      background: #a7a9ac;
+    }
+    .pd[data-kind="door"] .pd__room {
+      bottom: auto;
+      height: calc((40 + (1100 + var(--dh, 2100) / 2) * var(--k)) * var(--pu) / 0.683);
+      object-position: 12% 0;
+    }
+    .pd[data-kind="door"] .pd__win {
+      left: auto;
+      top: auto;
+      height: calc((1100 + var(--dh, 2100) / 2) * var(--k) * var(--pu) + 36px);
+    }
+    .pd[data-kind="door"] .pd__dims,
+    .pd[data-kind="door"] .pd__alert {
+      top: auto;
     }
     .pd__alert {
       position: relative;

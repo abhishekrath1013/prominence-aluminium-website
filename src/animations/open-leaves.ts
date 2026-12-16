@@ -35,8 +35,9 @@ export interface LeafSpec {
   hinge: "left" | "right";
   /** a frame member only: no glass */
   frameOnly?: boolean;
-  /** centre of the handle, in the leaf's own millimetres, and its width and length as shares of the full-size one */
-  handle?: { x: number; y: number; wide?: number; long?: number };
+  /** the handle's pivot, in the leaf's own millimetres, its width as a share of a 30 mm one, its kind and which way a door
+      lever points */
+  handle?: { x: number; y: number; wide?: number; long?: number; kind?: "lock" | "pull" | "lever" | "door"; dir?: number };
   /** tops of the hinge barrels along the hinged edge */
   barrels?: number[];
   /** the barrels' size as a share of the full-size one */
@@ -421,15 +422,26 @@ export function createOpenLeaves(): OpenLeaves {
       group.add(mesh);
     };
     if (spec.handle) {
-      const { x, y, wide: k = 1, long: l = 1 } = spec.handle;
-      if (k < 0.5) {
-        fitting(new THREE.CapsuleGeometry(13 * k, 150 * l, 6, 24), x, y, 3, 0.55); // a flush pull on a very slim upright
+      const { x, y, wide: k = 1, kind = "lever", dir = -1 } = spec.handle;
+      const w = 30 * k;
+      /** a flat oval-ended backplate from `top` down, `len` long */
+      const plate = (top: number, len: number) => fitting(new THREE.CapsuleGeometry(w / 2, len - w, 6, 24), x, top + len / 2, 3, 0.35);
+      const boss = (at: number, r: number, z: number) => {
+        const g = new THREE.CylinderGeometry(r, r, 22, 24);
+        g.rotateX(Math.PI / 2);
+        fitting(g, x, at, z);
+      };
+      if (kind === "door") {
+        plate(y - 58, 236);
+        boss(y, w * 0.4, 16);
+        const lever = new THREE.CapsuleGeometry(9.5, 94, 6, 24);
+        lever.rotateZ(Math.PI / 2);
+        fitting(lever, x + dir * 50, y, 34);
+        boss(y + 104, w * 0.3, 2); // the key cylinder
       } else {
-        fitting(new THREE.CapsuleGeometry(13 * k, 80 * l, 6, 24), x, y - 38 * l, 5 * k, 0.45); // back plate
-        const neck = new THREE.CylinderGeometry(9 * k, 9 * k, 26 * k, 24);
-        neck.rotateX(Math.PI / 2);
-        fitting(neck, x, y - 36 * l, 22 * k);
-        fitting(new THREE.CapsuleGeometry(8.5 * k, 120 * l, 6, 24), x, y + 22 * l, 36 * k); // lever
+        plate(y - 36, 100);
+        boss(y, w * 0.42, 15);
+        fitting(new THREE.CapsuleGeometry(w * 0.29, 134, 6, 24), x, y + 82, 30); // the lever, hanging
       }
     }
     const h = spec.hingeScale ?? 1;

@@ -17,6 +17,8 @@ export interface Stat {
 export interface WhyBlock {
   title: [string, string];
   text: string;
+  /** what the block's picture (assets/inner/why/<slug>-<n>.jpg) shows */
+  alt: string;
 }
 
 /** how one panel of a typology opens, drawn as a small elevation on the product page */
@@ -56,58 +58,55 @@ export interface ProductPage {
   offers: string;
 }
 
-const casementWhy: WhyBlock[] = [
-  { title: ["Slim profiles.", "More light."], text: "A carefully balanced aluminium profile keeps sightlines narrow, so rooms fill with daylight and the view stays the focus." },
-  { title: ["Quiet, comfortable", "interiors."], text: "Precision sealing improves thermal insulation and energy efficiency, and keeps rooms calm, even in busy urban settings." },
-  { title: ["Built to last,", "easy to live with."], text: "Durable aluminium construction keeps its look with minimal maintenance. Quality hardware and smooth operation make everyday use reliable." },
-];
-const slidingWhy: WhyBlock[] = [
-  { title: ["Wide views.", "Slim lines."], text: "Slender sightlines and large glass panels let the outdoors take over the room, with the frame kept quietly in the background." },
-  { title: ["Smooth, quiet,", "every day."], text: "A precision sliding mechanism glides the sash with a fingertip, and a well-sealed track keeps weather and noise outside." },
-  { title: ["Built to last,", "easy to live with."], text: "Durable aluminium construction keeps its look with minimal maintenance. Quality hardware and smooth operation make everyday use reliable." },
-];
-
-
 /** Each product's own three "why choose" blocks; the figures are the ones in products.ts */
 export const whyByProduct: Record<string, WhyBlock[]> = {
   "robus-30": [
-    { title: ["A 44mm face.", "More daylight."], text: "Robus 30 keeps the frame face to 44mm, so the glass does the talking: rooms fill with light and the view stays the focus." },
-    { title: ["Hardware that", "locks with care."], text: "Aluminium and stainless steel hardware with a single locking system, and multi-point options where a sash needs extra hold." },
-    { title: ["Fixed, opening,", "top-hung."], text: "One slim system covers fixed lights, in and out opening sashes, top-hung vents and combinations, so every room gets the right ventilation." },
+    { title: ["A 44mm face.", "More daylight."], text: "Robus 30 keeps the frame face to 44mm, so the glass does the talking: rooms fill with light and the view stays the focus.", alt: "A reading corner lit by slim white aluminium casement windows looking onto birch trees." },
+    { title: ["Hardware that", "locks with care."], text: "Aluminium and stainless steel hardware with a single locking system, and multi-point options where a sash needs extra hold.", alt: "A hand turning the lever handle of a white aluminium casement window." },
+    { title: ["Fixed, opening,", "top-hung."], text: "One slim system covers fixed lights, in and out opening sashes, top-hung vents and combinations, so every room gets the right ventilation.", alt: "A kitchen window wall with a fixed pane, an opening sash and a top-hung vent." },
   ],
   "robus-40": [
-    { title: ["A deeper frame.", "A sturdier build."], text: "A 40mm frame depth and glazing up to 28mm on doors give Robus 40 a solid, confident presence on larger openings." },
-    { title: ["Sealed at every", "corner."], text: "Injection-moulded corner and centre-seal gaskets close the gaps where weather finds its way in, for better insulation and a calmer room." },
-    { title: ["Windows, doors,", "fold & slide."], text: "One system across windows, doors and a fold & slide that opens a room to the courtyard, with multi-point locking on every variant." },
+    { title: ["A deeper frame.", "A sturdier build."], text: "A 40mm frame depth and glazing up to 28mm on doors give Robus 40 a solid, confident presence on larger openings.", alt: "A bronze aluminium casement door set deep into a stone farmhouse wall." },
+    { title: ["Sealed at every", "corner."], text: "Injection-moulded corner and centre-seal gaskets close the gaps where weather finds its way in, for better insulation and a calmer room.", alt: "The mitred corner of a bronze aluminium sash with its black corner and centre-seal gaskets, beaded with rain." },
+    { title: ["Windows, doors,", "fold & slide."], text: "One system across windows, doors and a fold & slide that opens a room to the courtyard, with multi-point locking on every variant.", alt: "A bronze fold and slide door folded back, opening a dining room to a stone courtyard with an olive tree." },
   ],
   livio: [
-    { title: ["Only the frame", "face shows."], text: "Livio is a concealed-frame casement: from outside you see a clean frame face and a lot of glass, with nothing else in the way." },
-    { title: ["A flush handle,", "a firm lock."], text: "The handle sits flush with the sash, and multi-point locking draws it tight against the frame when you close it." },
-    { title: ["Made for bays", "and long sills."], text: "Sash heights up to 2.4 metres suit bay windows, cross-ventilation and generous sills, where the view is the whole point." },
+    { title: ["Only the frame", "face shows."], text: "Livio is a concealed-frame casement: from outside you see a clean frame face and a lot of glass, with nothing else in the way.", alt: "A hillside house whose concealed-sash casements show only a flat frame face outside." },
+    { title: ["A flush handle,", "a firm lock."], text: "The handle sits flush with the sash, and multi-point locking draws it tight against the frame when you close it.", alt: "A hand resting on the slim flush handle of a grey casement, green hills beyond." },
+    { title: ["Made for bays", "and long sills."], text: "Sash heights up to 2.4 metres suit bay windows, cross-ventilation and generous sills, where the view is the whole point.", alt: "A deep bay window with open side sashes and a child reading on the long stone sill." },
   ],
   "graf-26": [
-    { title: ["Slender profiles.", "Clean lines."], text: "A 44mm frame face and a 53mm window sash (63mm on doors) keep Graf 26 slim and quiet, so it sits easily in contemporary homes and offices." },
-    { title: ["Glides on a", "recessed pull."], text: "A flush pull on the interlock and a precision track let a sash move with a fingertip, whether it is a window or a door." },
-    { title: ["Windows and doors,", "one system."], text: "Single locking on windows and multi-point locking on doors, with 5–8mm glass and weather protection built into the track." },
+    { title: ["Slender profiles.", "Clean lines."], text: "A 44mm frame face and a 53mm window sash (63mm on doors) keep Graf 26 slim and quiet, so it sits easily in contemporary homes and offices.", alt: "A slim black sliding window above a bench in a city apartment at dusk." },
+    { title: ["Glides on a", "recessed pull."], text: "A flush pull on the interlock and a precision track let a sash move with a fingertip, whether it is a window or a door.", alt: "Fingertips sliding a black sash by its recessed flush pull." },
+    { title: ["Windows and doors,", "one system."], text: "Single locking on windows and multi-point locking on doors, with 5–8mm glass and weather protection built into the track.", alt: "A kitchen with a matching black sliding window over the sink and sliding door to a planted balcony." },
   ],
   "graf-73": [
-    { title: ["A frame you", "barely see."], text: "Graf 73 is concealed all around, with 16mm or 25mm interlocks, so a wall of glass reads as the view and very little else." },
-    { title: ["Up to six", "metres high."], text: "Sashes up to 3000mm wide, 6000mm high and 800kg, on a multi-point locking system, for openings that run floor to ceiling." },
-    { title: ["A threshold that", "joins the floor."], text: "Marble and metallic threshold finishes let the track sit quietly in the floor, with a minimum 2.5mm wall thickness behind it." },
+    { title: ["A frame you", "barely see."], text: "Graf 73 is concealed all around, with 16mm or 25mm interlocks, so a wall of glass reads as the view and very little else.", alt: "A floor-to-ceiling wall of concealed-frame glass facing the sea at sunrise." },
+    { title: ["Up to six", "metres high."], text: "Sashes up to 3000mm wide, 6000mm high and 800kg, on a multi-point locking system, for openings that run floor to ceiling.", alt: "Towering slim sliding panels in a double-height room, a person standing in the opening." },
+    { title: ["A threshold that", "joins the floor."], text: "Marble and metallic threshold finishes let the track sit quietly in the floor, with a minimum 2.5mm wall thickness behind it.", alt: "A bare foot crossing a sliding track set flush into white marble." },
   ],
   "graf-32": [
-    { title: ["Concealed", "on the inside."], text: "The sash is concealed from inside and meets at a slim 20mm interlock, so the glass leads and the frame stays quiet." },
-    { title: ["Large glass,", "light touch."], text: "Door sashes up to 3000 × 1200mm and 110kg, and window sashes up to 1800 × 1200mm and 80kg." },
-    { title: ["Tested for", "the weather."], text: "Tested for 5500 Pa wind load, 600 Pa air permeability and 300 Pa water tightness, with 5–24mm glass." },
+    { title: ["Concealed", "on the inside."], text: "The sash is concealed from inside and meets at a slim 20mm interlock, so the glass leads and the frame stays quiet.", alt: "A silver sliding door with a slim centre interlock framing a tropical pool garden." },
+    { title: ["Large glass,", "light touch."], text: "Door sashes up to 3000 × 1200mm and 110kg, and window sashes up to 1800 × 1200mm and 80kg.", alt: "A woman sliding a large glass door open with her fingertips beside a pool." },
+    { title: ["Tested for", "the weather."], text: "Tested for 5500 Pa wind load, 600 Pa air permeability and 300 Pa water tightness, with 5–24mm glass.", alt: "Closed sliding doors holding back a monsoon downpour, the floor inside dry." },
   ],
   "graf-45": [
-    { title: ["Made for", "grand openings."], text: "Sashes up to 4200mm high, 1800mm wide and 400kg, for villas, penthouses and high-end commercial spaces." },
-    { title: ["A slim frame,", "a strong sash."], text: "A 25mm frame face and 20mm interlock keep the sightline minimal, with an 85mm sash face and 45mm sash depth carrying the glass." },
-    { title: ["Ready for", "double glazing."], text: "8–32mm glass, multi-point locking and a design rating of 2000 Pa wind load." },
+    { title: ["Made for", "grand openings."], text: "Sashes up to 4200mm high, 1800mm wide and 400kg, for villas, penthouses and high-end commercial spaces.", alt: "A penthouse with huge bronze sliding doors stacked open to the terrace at sunset." },
+    { title: ["A slim frame,", "a strong sash."], text: "A 25mm frame face and 20mm interlock keep the sightline minimal, with an 85mm sash face and 45mm sash depth carrying the glass.", alt: "The narrow interlock between two large panes, city lights beyond." },
+    { title: ["Ready for", "double glazing."], text: "8–32mm glass, multi-point locking and a design rating of 2000 Pa wind load.", alt: "A cut corner sample of a bronze sash holding a double glazed unit." },
   ],
 };
 
-export const whyBlocks = { casement: casementWhy, sliding: slidingWhy };
+/** the line beside each product's "Why choose" heading */
+export const whyLead: Record<string, string> = {
+  "robus-30": "Robus 30 is the light one: a 44mm face, simple hardware and the openings a home uses every day.",
+  "robus-40": "Robus 40 is the sturdy one: a 40mm frame, sealed corners, and doors that fold a room open.",
+  "livio": "Livio hides its sash, so the facade stays flat and the bay window becomes the best seat in the house.",
+  "graf-26": "Graf 26 is the everyday slider: slim, simple to move, and the same on your windows and your doors.",
+  "graf-73": "Graf 73 is made to disappear: concealed frames, very tall sashes and a threshold level with the floor.",
+  "graf-32": "Graf 32 is built for weather: large panes that move easily and stay shut against wind and rain.",
+  "graf-45": "Graf 45 is for the grand opening: tall, heavy sashes behind a very slim face.",
+};
 
 export const closerCaptions = {
   casement: ["Seamless views and natural light for modern interiors.", "Fresh air and comfortable, peaceful indoor spaces."],

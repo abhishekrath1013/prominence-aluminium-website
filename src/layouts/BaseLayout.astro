@@ -3,7 +3,6 @@ import { Font, Image } from "astro:assets";
 import InnerNav from "../components/InnerNav.astro";
 import TopBar from "../components/home/TopBar.astro";
 import Footer from "../components/Footer.astro";
-import ExpoPopup from "../components/ExpoPopup.astro";
 import { images } from "../assets/images";
 import { company } from "../data/company";
 import "../styles/global.css";
@@ -95,7 +94,6 @@ const fullTitle = title.includes("PROMINANCE") ? title : `${title} | PROMINANCE`
         <Footer />
       )
     }
-    <ExpoPopup />
     <script src="../animations/site.ts"></script>
   </body>
 </html>

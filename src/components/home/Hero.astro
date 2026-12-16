@@ -1,5 +1,6 @@
 ---
-// Hero — "Exquisite by design. Enduring by nature." over the glass-façade photograph, a woman standing at the window in the photograph.
+// Hero — the company line, "Exquisite by design. Enduring by nature.", a sentence and the way into the collection, over the
+// glass-façade photograph with a woman standing at the window.
 // The section is exactly one screen tall. Sizes come from the 880-tall design scaled to fit the screen height and the
 // site's content column (var(--u)); the photograph runs edge to edge, the content stays in the centred column.
 import { Image } from "astro:assets";
@@ -16,14 +17,13 @@ import HomeNav from "./HomeNav.astro";
 
   <div class="hh__stage">
     <div class="hh__copy">
+      <p class="hh__eyebrow" data-hm="hero-fade">Prominance aluminium window systems</p>
       <h1 id="hh-title" aria-label="Exquisite by design. Enduring by nature.">
-        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__l">Exquisite</span></span></span>
-        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__by">by</span> <span class="hh__b">design.</span></span></span>
-        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__l">Enduring</span></span></span>
-        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line"><span class="hh__by">by</span> <span class="hh__b">nature.</span></span></span>
+        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line">Exquisite by design.</span></span>
+        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line">Enduring by nature.</span></span>
       </h1>
-      <p data-hm="hero-fade">Classy aluminium window and door systems<br /> that stay gorgeous for generations.</p>
-      <a href="/products/" class="hh__btn" data-hm="hero-fade">Explore Products</a>
+      <p class="hh__lead" data-hm="hero-fade">Precision-engineered aluminium windows and doors.<br /> Designed for exceptional spaces.</p>
+      <a href="/products/" class="hh__btn" data-hm="hero-fade">Explore the Collection <span aria-hidden="true">&rarr;</span></a>
     </div>
   </div>
 </section>
@@ -56,11 +56,10 @@ import HomeNav from "./HomeNav.astro";
       linear-gradient(180deg, rgb(8 10 12 / 0.82) 0%, rgb(8 10 12 / 0.5) 24%, rgb(8 10 12 / 0.5) 70%, rgb(8 10 12 / 0.55) 100%),
       linear-gradient(90deg, rgb(8 10 12 / 0.72) 0%, rgb(8 10 12 / 0.4) 40%, transparent 68%);
   }
-  /* the content column, the full height of the screen; --y0 is where the 880-tall composition starts when centred in it */
+  /* the content column, the full height of the screen, with the copy centred in it */
   .hh__stage {
     --col: min(100cqw - 2 * var(--gutter), var(--content-max));
     --u: min(var(--col) / 1180, 100cqh / 880);
-    --y0: (100cqh - 880 * var(--u)) / 2;
     position: absolute;
     top: 0;
     bottom: 0;
@@ -71,71 +70,76 @@ import HomeNav from "./HomeNav.astro";
     position: absolute;
     z-index: 1;
     inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: calc(48 * var(--u)); /* the navigation takes the top of the screen */
   }
-  /* the design: four lines of 84px Poppins, 80px apart; "Exquisite", "Enduring" and the two "by" are light, "design." and "nature." medium */
+  .hh__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: calc(16 * var(--u));
+    font-size: max(11px, 14 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .hh__eyebrow::before {
+    content: "";
+    width: calc(48 * var(--u));
+    height: 1px;
+    background: #c8a96a;
+  }
   .hh h1 {
-    position: absolute;
-    left: 0;
-    top: calc(var(--y0) + 164 * var(--u));
+    margin-top: calc(30 * var(--u));
     white-space: nowrap;
     font-family: var(--font-poppins);
     font-weight: 300;
-    font-size: calc(84 * var(--u));
-    line-height: calc(80 * var(--u));
-    letter-spacing: -0.03em;
-    color: #ebebeb;
+    font-size: calc(76 * var(--u));
+    line-height: 1.12;
+    letter-spacing: -0.032em;
+    color: #f2f1ee;
   }
   .hh h1 .ln {
     display: block;
   }
-  .hh__l {
-    font-weight: 300;
-  }
-  /* the small "by" is the lightest weight (Poppins ExtraLight), set against the medium "design." / "nature." */
-  .hh__by {
-    font-weight: 200;
-  }
-  .hh__b {
-    font-weight: 500;
-  }
-  .hh__copy p {
-    position: absolute;
-    left: calc(7 * var(--u));
-    top: calc(var(--y0) + 497 * var(--u));
-    white-space: nowrap;
-    font-size: calc(20 * var(--u));
-    line-height: calc(30 * var(--u));
-    font-weight: 500;
-    color: rgb(255 255 255 / 0.92);
+  .hh__lead {
+    margin-top: calc(28 * var(--u));
+    font-size: max(15px, 20 * var(--u));
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.86);
   }
   .hh__btn {
-    position: absolute;
-    left: calc(5 * var(--u));
-    top: calc(var(--y0) + 591 * var(--u));
-    width: calc(355 * var(--u));
-    height: calc(68 * var(--u));
-    display: grid;
-    place-items: center;
-    /* default: as in the design */
-    border: 1px solid rgb(255 255 255 / 0.8);
-    border-radius: 0;
-    background: rgb(20 20 20 / 0.5);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-    font-family: var(--font-sans);
-    font-weight: 700;
-    font-size: calc(18 * var(--u));
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9em;
+    margin-top: calc(44 * var(--u));
+    padding: 1.15em 2.4em;
+    border: 1px solid rgb(255 255 255 / 0.62);
+    border-radius: 999px;
+    background: rgb(20 20 20 / 0.34);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font-weight: 600;
+    font-size: max(14px, 17 * var(--u));
+    letter-spacing: 0.04em;
     color: #fff;
     transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
   }
-  /* hover / keyboard focus: dark fill, green outline, green bold text */
+  .hh__btn span {
+    transition: transform 0.3s ease;
+  }
   .hh__btn:hover,
   .hh__btn:focus-visible {
-    background: #181818;
-    border-color: #5db34f;
-    color: #5db34f;
+    background: #fff;
+    border-color: #fff;
+    color: #111;
+  }
+  .hh__btn:hover span,
+  .hh__btn:focus-visible span {
+    transform: translateX(4px);
   }
 
   /* phone and upright tablet: flow the copy instead of scaling the stage */
@@ -156,33 +160,40 @@ import HomeNav from "./HomeNav.astro";
       inset: auto;
       left: max(1.25rem, 50% - var(--content-max) / 2);
       right: 1.25rem;
-      top: 17%;
+      top: 19%;
+      display: block;
+      padding: 0;
     }
-    .hh h1,
-    .hh__copy p,
-    .hh__btn {
-      position: static;
+    .hh__eyebrow {
+      gap: 0.7rem;
+      font-size: 0.66rem;
+      line-height: 1.6;
+      letter-spacing: 0.22em;
+    }
+    .hh__eyebrow::before {
+      flex: none;
+      width: 1.6rem;
     }
     .hh h1 {
-      font-size: clamp(2.2rem, 12.5vw, 4.4rem);
-      line-height: 0.98;
-    }
-    .hh__copy p {
       margin-top: 1.1rem;
-      font-size: 1rem;
-      line-height: 1.5;
       white-space: normal;
+      font-size: clamp(1.7rem, 8.4vw, 4.2rem);
+      line-height: 1.08;
     }
-    .hh__copy p br {
-      display: inline; /* two lines, as on the big screen; a very narrow screen wraps further by itself */
+    .hh h1 .ln + .ln {
+      margin-top: 0.2em;
+    }
+    .hh__lead {
+      margin-top: 1.2rem;
+      max-width: 30rem;
+      font-size: 1rem;
+    }
+    .hh__lead br {
+      display: none;
     }
     .hh__btn {
-      margin-top: 1.5rem;
-      width: min(100%, 14.5rem);
-      height: 3.4rem;
-      font-size: 0.85rem;
+      margin-top: 1.8rem;
+      font-size: 0.92rem;
     }
   }
-
-  /* narrow phones: a little smaller, so his raised finger stays clear of the button */
 </style>

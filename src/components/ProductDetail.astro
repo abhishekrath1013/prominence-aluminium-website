@@ -7,7 +7,7 @@
 import { Image } from "astro:assets";
 import type { Product } from "../data/products";
 import { relatedProducts } from "../data/products";
-import { productPages, whyBlocks, whyByProduct, closerCaptions, type StatIcon } from "../data/product-pages";
+import { productPages, whyByProduct, whyLead, closerCaptions, type StatIcon } from "../data/product-pages";
 import { productConfig } from "../data/size-limits";
 import { company } from "../data/company";
 import ProductDesigner from "./ProductDesigner.astro";
@@ -31,24 +31,10 @@ const render = casement ? renderCasement : renderSliding;
 const renderAlt = casement
   ? `A ${product.name} casement window, dark brushed aluminium with a slim flush handle, lit against a black studio.`
   : `A ${product.name} sliding window, dark brushed aluminium with two sashes meeting at a slim interlock, lit against a black studio.`;
-const why = whyByProduct[product.slug] ?? whyBlocks[product.family];
-// every product has its own three photographs: the hardware, the track or hinge, and the room
+const why = whyByProduct[product.slug];
+// every product has its own three photographs, one for each of its "why choose" blocks
 const whyFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/inner/why/*.jpg", { eager: true });
-const whyAlts = casement
-  ? [
-      `Close-up of the handle and locking hardware on a ${nice} casement sash.`,
-      `The hinge and sash corner detail of a ${nice} aluminium casement.`,
-      `A room with ${nice} casement windows open to the light.`,
-    ]
-  : [
-      `Close-up of the recessed flush pull and interlock on a ${nice} sliding door.`,
-      `The track and rollers at the sill of a ${nice} aluminium sliding door.`,
-      `A room with ${nice} sliding doors opening onto the outside.`,
-    ];
-const whyImages = [1, 2, 3].map((n, i) => ({
-  src: (whyFiles[`../assets/inner/why/${product.slug}-${n}.jpg`] ?? Object.values(whyFiles)[0]).default,
-  alt: whyAlts[i],
-}));
+const whyImages = why.map((block, i) => ({ src: whyFiles[`../assets/inner/why/${product.slug}-${i + 1}.jpg`].default, alt: block.alt }));
 const closer = closerCaptions[product.family];
 const closerImages = [product.cardImage, related[0]?.cardImage ?? product.heroImage];
 
@@ -174,7 +160,7 @@ const tables = product.variants.map((v) => ({
           <circle cx="410" cy="1" r="6" vector-effect="non-scaling-stroke" />
           <circle cx="410" cy="1" r="1.6" />
         </svg>
-        <p>Designed for modern spaces, {nice} brings together minimalist aesthetics, natural light and lasting comfort.</p>
+        <p>{whyLead[product.slug]}</p>
       </div>
     </div>
 

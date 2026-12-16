@@ -40,6 +40,8 @@ export interface CfgOptions {
   soft?: boolean;
   /** paint the profiles like the window of "Take the window apart" (studio-finish.ts) instead of shading them in CSS */
   studio?: boolean;
+  /** draw a door: it stands on the floor, with a taller bottom rail and door hardware */
+  door?: boolean;
 }
 
 /** Wall panel size and the centre of the window on it (mm). */
@@ -164,16 +166,87 @@ function hexRing(parent: Element, kind: string, cx: number, cy: number, r: numbe
   }
 }
 
-/** A handle centred at (x, y) on an upright `stile` mm wide. It is never wider than the upright carries: on a slim one it
-    narrows and shortens, and on the slimmest it becomes a flush pull without a back plate. */
-function handle(parent: Element, x: number, y: number, stile: number) {
-  const w = clamp(stile * 0.8, 6, 30);
-  const wide = w / 30;
-  const long = 0.55 + 0.45 * wide;
-  const g = box(parent, wide < 0.5 ? "wn-handle wn-handle--flush" : "wn-handle", x - w / 2, y - 90 * long, w, 180 * long);
-  el(g, "wn-handle__plate");
-  el(g, "wn-handle__lever");
-  return { x, y, wide, long };
+/* ---- hardware, drawn as the brochure's "Handles / Locks" shows it ----
+   lock  : the slim flush lock let into a sliding sash
+   pull  : the long flush pull of a sliding door, with its key slot
+   lever : the casement handle, an oval-ended backplate with the lever hanging from it
+   door  : the door handle, a long backplate with a level lever and the key cylinder under it */
+export type Grip = "lock" | "pull" | "lever" | "door";
+/** where a handle sits on its leaf (mm): the lock's centre, or the lever's pivot */
+export interface GripAt {
+  x: number;
+  y: number;
+  /** width as a share of a 30 mm one */
+  wide: number;
+  long: number;
+  kind: Grip;
+  /** which way a door lever points: 1 right, -1 left */
+  dir: number;
+}
+
+let handles = 0;
+
+/** A handle on an upright `stile` mm wide, its centre line at x and its lock or pivot at y. */
+function handle(parent: Element, kind: Grip, x: number, y: number, stile: number, dir = -1): GripAt {
+  const w = kind === "pull" ? clamp(stile * 0.86, 20, 34) : clamp(stile, 20, 34);
+  const id = `wnh${++handles}`;
+  const m = w / 2;
+  const screw = (cy: number, cx = m) => `<circle class="wn-h__well" cx="${cx}" cy="${cy}" r="${w * 0.1}"/>`;
+  let bx = x - m;
+  let by = y;
+  let bw = w;
+  let bh = 0;
+  let art = "";
+  if (kind === "lock" || kind === "pull") {
+    bh = kind === "lock" ? 170 : 390;
+    by = y - bh / 2;
+    const wellY = bh * (kind === "lock" ? 0.17 : 0.12);
+    const wellH = bh * (kind === "lock" ? 0.66 : 0.68);
+    art =
+      `<rect x="0.6" y="0" width="${w - 1.2}" height="${bh}" rx="${w * 0.32}" fill="url(#${id}f)" class="wn-h__edge"/>` +
+      `<rect x="${w * 0.2}" y="${wellY}" width="${w * 0.6}" height="${wellH}" rx="${w * 0.3}" fill="url(#${id}w)"/>` +
+      `<path class="wn-h__lip" d="M${w * 0.77} ${wellY + w * 0.35}v${wellH - w * 0.7}"/>` +
+      (kind === "lock"
+        ? `<rect x="${w * 0.27}" y="${bh * 0.41}" width="${w * 0.46}" height="${bh * 0.18}" rx="${w * 0.16}" fill="url(#${id}f)" class="wn-h__edge"/>`
+        : `<circle class="wn-h__well" cx="${m}" cy="${bh * 0.89}" r="${w * 0.2}"/>`) +
+      screw(bh * 0.07) +
+      screw(bh * (kind === "lock" ? 0.93 : 0.96));
+  } else if (kind === "lever") {
+    bh = 196;
+    by = y - 36;
+    art =
+      `<rect x="0.6" y="0" width="${w - 1.2}" height="100" rx="${m - 0.6}" fill="url(#${id}f)" class="wn-h__edge"/>` +
+      screw(13) +
+      screw(87) +
+      `<path fill="url(#${id}f)" class="wn-h__edge" d="M${w * 0.24} 36C${w * 0.22} 86 ${w * 0.16} 140 ${w * 0.12} 180Q${w * 0.1} 196 ${m} 196Q${w * 0.9} 196 ${w * 0.88} 180C${w * 0.84} 140 ${w * 0.78} 86 ${w * 0.76} 36Z"/>` +
+      `<circle cx="${m}" cy="36" r="${w * 0.46}" fill="url(#${id}f)" class="wn-h__edge"/>` +
+      `<circle class="wn-h__well" cx="${m}" cy="36" r="${w * 0.18}"/>`;
+  } else {
+    const reach = 112;
+    bh = 236;
+    by = y - 58;
+    bw = reach + m;
+    const px = dir > 0 ? 0 : reach - m; // the backplate's own left edge
+    const cx = px + m;
+    bx = x - cx;
+    art =
+      `<rect x="${px + 0.6}" y="0" width="${w - 1.2}" height="236" rx="${w * 0.44}" fill="url(#${id}f)" class="wn-h__edge"/>` +
+      screw(14, cx) +
+      screw(222, cx) +
+      `<circle cx="${cx}" cy="162" r="${w * 0.34}" fill="url(#${id}f)" class="wn-h__edge"/>` +
+      `<rect class="wn-h__well" x="${cx - w * 0.06}" y="${162 - w * 0.2}" width="${w * 0.12}" height="${w * 0.4}"/>` +
+      `<rect x="${dir > 0 ? cx : cx - reach}" y="48" width="${reach}" height="20" rx="10" fill="url(#${id}b)" class="wn-h__edge"/>` +
+      `<circle cx="${cx}" cy="58" r="${w * 0.42}" fill="url(#${id}f)" class="wn-h__edge"/>`;
+  }
+  const g = box(parent, `wn-handle wn-handle--${kind}`, bx, by, bw, bh);
+  const stops = (list: [number, string][]) => list.map(([at, tone]) => `<stop offset="${at}" style="stop-color:var(${tone})"/>`).join("");
+  g.innerHTML =
+    `<svg viewBox="0 0 ${bw} ${bh}" preserveAspectRatio="none"><defs>` +
+    `<linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="0">${stops([[0, "--h-lo"], [0.3, "--h-hi"], [0.55, "--h-mid"], [1, "--h-lo"]])}</linearGradient>` +
+    `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1">${stops([[0, "--h-hi"], [0.45, "--h-mid"], [1, "--h-lo"]])}</linearGradient>` +
+    `<linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="0">${stops([[0, "--h-deep"], [0.7, "--h-lo"], [1, "--h-mid"]])}</linearGradient>` +
+    `</defs>${art}</svg>`;
+  return { x, y, wide: w / 30, long: 1, kind, dir };
 }
 
 /** A glazed leaf: glass, EPDM gasket and the aluminium sash (widths `s`) around them. */
@@ -215,15 +288,15 @@ interface Built {
 }
 
 /** Plaster recess and an origin at the frame's top-left corner. */
-function rectOpening(group: HTMLElement, W: number, H: number, v: number) {
+function rectOpening(group: HTMLElement, W: number, H: number, v: number, door = false) {
   const x = CX - W / 2;
   const y = CY - H / 2;
   const r = REVEAL * Math.max(0.35, heft(v)); // beside a thin frame a deep return reads as a second frame
   const ow = W + 2 * r;
-  const oh = H + 2 * r;
+  const oh = H + (door ? r : 2 * r); // a door has no return under it: it stands on the floor
   const opening: Opening = { x: x - r, y: y - r, w: ow, h: oh, clip: "none", reveal: r };
   box(group, "wn-recess", opening.x, opening.y, ow, oh);
-  ring(group, "reveal", opening.x, opening.y, ow, oh, even(r), 3); // slides 3 mm under the frame
+  ring(group, "reveal", opening.x, opening.y, ow, oh, { ...even(r), b: door ? 0 : r }, 3); // slides 3 mm under the frame
   const win = box(group, "wn-window", x, y, W, H);
   return { opening, win };
 }
@@ -236,13 +309,18 @@ function perspective(parent: Element, W: number, H: number) {
   return p;
 }
 
-const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: Size, panels?: number) => Omit<Built, "group">> = {
+/** how much taller a door's bottom rail is than its other rails */
+const KICK = 1.8;
+/** the height of a door handle above the floor (mm), never below the middle of a short leaf */
+const gripHeight = (h: number) => Math.max(h / 2, h - 1000);
+
+const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: Size, panels?: number, door?: boolean) => Omit<Built, "group">> = {
   /* n sashes on two tracks, alternately behind and in front; opened, the front ones slide back over the first */
-  sliding(group, { v, seal, outer: f, inner }, size, panels = 2) {
+  sliding(group, { v, seal, outer: f, inner }, size, panels = 2, door = false) {
     const W = size?.w ?? 2400;
     const H = size?.h ?? 1500;
     const n = Math.max(2, panels);
-    const { opening, win } = rectOpening(group, W, H, v);
+    const { opening, win } = rectOpening(group, W, H, v, door);
     const iw = W - 2 * f;
     const ih = H - 2 * f;
     // where two sashes cross, their stiles sit one behind the other and show as a single upright
@@ -253,10 +331,15 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
     const track = Math.min(22, f * 0.6);
     box(win, "wn-track", f, H - f - track, iw, track);
     const sashes = Array.from({ length: n }, (_, i) => {
-      const s: Widths = { t: inner, b: inner, l: i ? lock : inner, r: i < n - 1 ? lock : inner };
+      const s: Widths = { t: inner, b: door ? inner * KICK : inner, l: i ? lock : inner, r: i < n - 1 ? lock : inner };
       const g = sash(win, f + i * pitch, f, sw, ih, s, seal);
       g.classList.add(i % 2 ? "wn-sash--front" : "wn-sash--rear");
-      if (i % 2) handle(g, lock / 2, ih / 2, lock);
+      /* the handle goes on the stile that closes against the frame: the last sash, and the first one too once there are three */
+      const kind: Grip = door ? "pull" : "lock";
+      const y = door ? gripHeight(ih) : ih / 2;
+      // set a little towards the glass, so the outer frame does not cover its edge
+      if (i === n - 1) handle(g, kind, sw - inner * 0.68, y, inner);
+      else if (i === 0 && n > 2) handle(g, kind, inner * 0.68, y, inner);
       return g;
     });
     ring(win, "alu", 0, 0, W, H, even(f), 2);
@@ -275,11 +358,11 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
   },
 
   /* n leaves in a row, each hinged at the side it shares with a neighbour: they swing out in pairs */
-  casement(group, { v, seal, outer: f, inner }, size, panels = 2) {
+  casement(group, { v, seal, outer: f, inner }, size, panels = 2, door = false) {
     const W = size?.w ?? 1900;
     const H = size?.h ?? 1560;
     const n = Math.max(1, panels);
-    const { opening, win } = rectOpening(group, W, H, v);
+    const { opening, win } = rectOpening(group, W, H, v, door);
     opening.focus = "42%";
     ring(win, "alu", 0, 0, W, H, even(f), 2);
     const p = perspective(win, W, H);
@@ -290,27 +373,25 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
     const hingeAt = (i: number): "left" | "right" => (i % 2 ? "right" : "left");
     const widths = Array.from({ length: n }, (_, i): Widths => ({
       t: inner,
-      b: inner,
+      b: door ? inner * KICK : inner,
       l: i ? meet : inner,
       r: i < n - 1 ? meet : inner,
     }));
-    const barrels = [200, lh - 260];
+    const barrels = door ? [180, lh / 2 - 45, lh - 270] : [200, lh - 260];
     // hinges narrow and shorten with the upright they are fixed to
     const hinge = clamp(inner * 0.7, 5, 20) / 20;
     const barrel = 90 * (0.55 + 0.45 * hinge);
-    let grip = { x: 0, y: 0, wide: 1, long: 1 };
-    let gripOn = 0;
+    const grips: (GripAt | undefined)[] = [];
     // the leaves meet edge to edge: a clearance between them would let the view show through as a hairline
     const leaves = widths.map((s, i) => {
       const L = sash(p, f + i * lw, f, lw + (i < n - 1 ? 1.5 : 0), lh, s, seal); // 1.5 mm over the next leaf, so rounding can never open a seam
       L.style.transformOrigin = hingeAt(i) === "left" ? "0 50%" : `${mm(lw)} 50%`;
       for (const y of barrels) box(L, "wn-hinge", hingeAt(i) === "left" ? -7 * hinge : lw - 15 * hinge, y + (90 - barrel) / 2, 20 * hinge, barrel);
-      // a handle where two leaves meet (on the later one), or on the free edge of a single leaf
-      if (i > 0) {
-        const g = handle(L, meet / 2, lh / 2 + 40, meet);
-        if (i === 1) (grip = g), (gripOn = 1);
-      } else if (n === 1) {
-        grip = handle(L, lw - inner / 2, lh / 2 + 40, inner);
+      /* a handle on the free edge: of every right-hung leaf (where a pair meets), and of an odd last leaf */
+      const right = hingeAt(i) === "right";
+      if (right || i === n - 1) {
+        const stile = right ? s.l : s.r;
+        grips[i] = handle(L, door ? "door" : "lever", right ? stile / 2 : lw - stile / 2, door ? gripHeight(lh) : lh / 2 + 40, stile, right ? 1 : -1);
       }
       return L;
     });
@@ -340,7 +421,7 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
           hinge: hingeAt(i),
           barrels,
           hingeScale: hinge,
-          handle: i === gripOn || (n === 1 && i === 0) ? grip : undefined,
+          handle: grips[i],
         })),
         /* a leaf swinging outwards turns on its outer corner: as its depth swings sideways the hinged edge moves in by as
            much, so the leaf stays inside the fixed frame instead of covering its upright */
@@ -356,11 +437,11 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
   },
 
   /* four leaves that concertina to the left (Robus 40) */
-  fold(group, { v, seal, outer: f, inner }, size, panels = 4) {
+  fold(group, { v, seal, outer: f, inner }, size, panels = 4, door = false) {
     const depth = FOLD_DEPTH * heft(v);
     const W = size?.w ?? 2400;
     const H = size?.h ?? 1580;
-    const { opening, win } = rectOpening(group, W, H, v);
+    const { opening, win } = rectOpening(group, W, H, v, door);
     ring(win, "alu", 0, 0, W, H, even(f), 2);
     const iw = W - 2 * f;
     const ih = H - 2 * f;
@@ -369,13 +450,13 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
     const p = perspective(box(win, "wn-clear", f, f, iw, ih), iw, ih);
     // two neighbouring stiles make up one visible width
     const meet = v / 2 - seal;
-    const widths = Array.from({ length: n }, (_, i): Widths => ({ t: inner, b: inner, l: i ? meet : inner, r: i < n - 1 ? meet : inner }));
-    let grip = { x: 0, y: 0, wide: 1, long: 1 };
+    const widths = Array.from({ length: n }, (_, i): Widths => ({ t: inner, b: door ? inner * KICK : inner, l: i ? meet : inner, r: i < n - 1 ? meet : inner }));
+    let grip: GripAt | undefined;
     const leaves = widths.map((s, i) => {
       const leaf = sash(p, 0, 0, pw + (i < n - 1 ? 1.5 : 0), ih, s, seal); // 1.5 mm over the next leaf, so rounding can never open a seam
       leaf.style.transformOrigin = "0 50%";
       placed.get(leaf)!.x = i * pw; // closed, it is moved there by its transform
-      if (i === n - 1) grip = handle(leaf, pw - inner / 2, ih / 2 + 30, inner);
+      if (i === n - 1) grip = handle(leaf, door ? "door" : "lever", pw - inner / 2, door ? gripHeight(ih) : ih / 2 + 30, inner);
       return leaf;
     });
     return {
@@ -447,8 +528,8 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
     el(R, "wn-leafshade").style.opacity = "0.08";
     // each side sash opens on its own, so each has a handle, on the edge next to the centre pane
     const inset = inner / 2;
-    handle(L, uw - f - inset, H / 2 + 40, inner);
-    handle(R, f + inset, H / 2 + 40, inner);
+    handle(L, "lever", uw - f - inset, H / 2 + 40, inner);
+    handle(R, "lever", f + inset, H / 2 + 40, inner);
     L.style.transform = `rotateY(${ang}deg)`;
     R.style.transform = `rotateY(${-ang}deg)`;
     /* open: the two angled side frames stay put, as the bay's structure, and a sash swings out of each */
@@ -458,8 +539,8 @@ const builders: Record<ModelKey, (group: HTMLElement, frame: FrameParts, size?: 
     const hx = f * Math.cos(rad(ang));
     const hz = -f * Math.sin(rad(ang));
     const gripY = sh / 2 + 40;
-    const wide = clamp(inner * 0.8, 6, 30) / 30;
-    const grip = { y: gripY, wide, long: 0.55 + 0.45 * wide };
+    const wide = clamp(inner * 0.92, 16, 30) / 30;
+    const grip = { y: gripY, wide, long: 1, kind: "lever" as const, dir: -1 };
     return {
       opening,
       update: () => void 0,
@@ -607,7 +688,7 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
       const group = el(layer, "wn-model");
       const rings: Painted[] = [];
       easel = options.studio ? rings : null;
-      b = { group, ...builders[key](group, frame, options.size, options.panels?.[key]) };
+      b = { group, ...builders[key](group, frame, options.size, options.panels?.[key], options.door) };
       easel = null;
       built.set(key, b);
       if (options.studio) {
@@ -807,6 +888,11 @@ export function mountConfigurator(root: HTMLElement, finishes: CfgFinish[], opti
         frame = frameParts(v);
         wall.style.setProperty("--slim", Math.min(1, v / 70).toFixed(3));
       }
+      rebuild();
+    },
+    /** draw windows or doors (the drawing is rebuilt) */
+    setDoor(door: boolean) {
+      options.door = door;
       rebuild();
     },
     /** draw a type with another number of panels (the drawing is rebuilt) */

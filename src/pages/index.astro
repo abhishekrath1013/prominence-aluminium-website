@@ -2,13 +2,13 @@
 // Aluminium homepage — rebuilt from the design "UNIFRAME · Aluminium homepage".
 // Order, top to bottom:
 //   contact bar → hero → unique solutions (reels + 4 rows) → the frame collection (product slider) → the window on a full wall (colour, frame width, open / close, a hill-and-lake view) → built with precision / factory / 21-day delivery / in-house expertise
-//   → take the window apart (pinned exploded view) → inside the frame (existing) → built like a vault → nationwide presence → contact (CTA) → footer (BaseLayout)
+//   → take the window apart (pinned exploded view) → inside the frame (existing) → built like a vault → Prominance ID (face, fingerprint, card, phone) → nationwide presence → contact (CTA) → footer (BaseLayout)
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/home/Hero.astro";
-import ExpoStrip from "../components/home/ExpoStrip.astro";
 import Unique from "../components/home/Unique.astro";
 import PromiseBand from "../components/home/Promise.astro";
 import Vault from "../components/home/Vault.astro";
+import Access from "../components/home/Access.astro";
 import BuyingAlert from "../components/home/BuyingAlert.astro";
 import Expertise from "../components/home/Expertise.astro";
 import Presence from "../components/home/Presence.astro";
@@ -33,14 +33,10 @@ import StudioInvite from "../components/StudioInvite.astro";
   <!-- Stacked scroll ("z-index scroll") only here: the hero stays docked while "Unique solutions" slides over it.
        Everything else scrolls normally (smooth scrolling comes from Lenis in site.ts). -->
   <TopBar />
-  <!-- The hero and the expo strip under it are the first panel; the stacked slide-over starts with the next section. -->
   <div class="uf-stack">
-    <div class="uf-panel uf-first" data-panel style="z-index:1">
+    <div class="uf-panel" data-panel style="z-index:1">
       <Hero />
-      <ExpoStrip />
     </div>
-    <!-- a short hold, so the strip rests in view before the next section slides over -->
-    <div class="uf-dwell" aria-hidden="true"></div>
     <Unique />
   </div>
   <Collection />
@@ -51,6 +47,7 @@ import StudioInvite from "../components/StudioInvite.astro";
   <ExplodedWindow />
   <!-- <RobusComponents /> -->
   <Vault />
+  <Access />
   <BuyingAlert />
   <Presence />
   <StudioInvite

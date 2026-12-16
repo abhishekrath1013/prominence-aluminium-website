@@ -310,35 +310,32 @@
   background: linear-gradient(90deg, #6f7277, #f4f5f7 38%, #a9acb1 70%, #4f5256);
   filter: brightness(var(--lit));
 }
+/* the hardware is drawn in SVG (handle() in configurator.ts); these tones are satin silver, a section may set its own */
 .wn-handle {
-  filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 7) calc(var(--mm) * 9) calc(var(--mm) * 7) rgb(0 0 0 / 0.5));
+  --h-deep: #4a4d53;
+  --h-lo: #8a8d93;
+  --h-mid: #cfd2d6;
+  --h-hi: #ffffff;
+  filter: brightness(var(--lit)) drop-shadow(calc(var(--mm) * 6) calc(var(--mm) * 8) calc(var(--mm) * 6) rgb(0 0 0 / 0.5));
 }
-.wn-handle__plate {
-  left: 8%;
-  right: 8%;
-  top: 0;
-  height: 58%;
-  border-radius: calc(var(--mm) * 9);
-  background: linear-gradient(90deg, #b9bcc1, #fbfcfd 35%, #d4d6da 70%, #8e9197);
+.wn-handle svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-.wn-handle__lever {
-  left: 22%;
-  right: 22%;
-  top: 24%;
-  bottom: 0;
-  border-radius: calc(var(--mm) * 12);
-  background: linear-gradient(90deg, #8a8d93, #ffffff 34%, #cfd2d6 66%, #73767c);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
+.wn-h__edge {
+  stroke: var(--h-rim, rgb(255 255 255 / 0.3));
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
-/* on a very slim upright: a flush pull, no back plate */
-.wn-handle--flush .wn-handle__plate {
-  display: none;
+.wn-h__well {
+  fill: var(--h-deep);
 }
-.wn-handle--flush .wn-handle__lever {
-  left: 0;
-  right: 0;
-  top: 8%;
-  bottom: 8%;
+.wn-h__lip {
+  fill: none;
+  stroke: var(--h-hi);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 .wn-leafshade {
   inset: 0;

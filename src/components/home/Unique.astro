@@ -1,6 +1,6 @@
 ---
 // "Unique solutions. Unique homes." — the large vertical reel player on the left, the heading and the four reasons as numbered
-// rows on the right, over the darkened kitchen photograph with a warm radial glow behind the player.
+// rows on the right, over the kitchen photograph taken almost to black so that every line of text reads clearly.
 // Sizes come from the 1165-wide design scaled to the site's content column and held to one screen tall (--u).
 // The reels are our own copies of the Instagram videos (data/reels.ts): the one in view plays on its own, muted and looping,
 // and stops when the visitor moves on. A click pauses it; the speaker button turns its sound on.
@@ -11,10 +11,8 @@ import profiles from "../../assets/home/unique-profiles.webp";
 import hinge from "../../assets/home/unique-hinge.webp";
 import coating from "../../assets/home/unique-coating.webp";
 import shades from "../../assets/home/unique-shades.webp";
-import { reels as allReels, reelVideo, reelLink } from "../../data/reels";
+import { reels, reelVideo, reelLink } from "../../data/reels";
 
-// the ZAK Expo promo (the newest reel) is not shown in this player
-const reels = allReels.slice(1);
 const posters = await Promise.all(reels.map((r) => getImage({ src: r.still, width: 720, format: "webp", quality: 86 })));
 
 const rows = [
@@ -203,16 +201,14 @@ const rows = [
     height: 100%;
     object-fit: cover;
   }
-  /* a warm radial glow around the heading and player, falling away to near black */
+  /* the photograph is only a faint texture: black under all the text, a little lighter behind the player */
   .hu__shade {
     position: absolute;
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(60% 55% at 22% 38%, rgb(18 12 8 / 0.3) 0, rgb(12 9 8 / 0.58) 50%, rgb(9 8 8 / 0.8) 100%),
-      linear-gradient(90deg, transparent 38%, rgb(8 8 9 / 0.34) 70%),
-      linear-gradient(180deg, rgb(8 8 9 / 0.45), transparent 22%, transparent 62%, rgb(7 7 8 / 0.7)),
-      rgb(10 9 9 / 0.12);
+      linear-gradient(90deg, transparent 30%, rgb(0 0 0 / 0.55) 55%),
+      radial-gradient(70% 65% at 22% 42%, rgb(0 0 0 / 0.7) 0, rgb(0 0 0 / 0.84) 60%, rgb(0 0 0 / 0.9) 100%);
   }
   .hu__inner {
     --col: min(100cqw - 2 * var(--gutter), var(--content-max));
@@ -241,7 +237,7 @@ const rows = [
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgb(255 255 255 / 0.62);
+    color: rgb(255 255 255 / 0.8);
   }
   .hu__title {
     margin-top: calc(10 * var(--u));
@@ -267,7 +263,7 @@ const rows = [
     margin-top: calc(26 * var(--u));
     font-size: max(15px, 20 * var(--u));
     line-height: 1.42;
-    color: #a5a39d;
+    color: #e6e4df;
   }
 
   .hu__media {
@@ -454,7 +450,7 @@ const rows = [
     margin-top: calc(24 * var(--u));
     font-size: max(11px, 12 * var(--u));
     line-height: 1.5;
-    color: rgb(255 255 255 / 0.5);
+    color: rgb(255 255 255 / 0.7);
   }
   .hu__row h3 {
     white-space: nowrap;
@@ -463,7 +459,7 @@ const rows = [
     font-size: calc(26 * var(--u));
     line-height: 1.27;
     letter-spacing: -0.02em;
-    color: rgb(217 217 217 / 0.82);
+    color: #f4f4f4;
   }
   .hu__pic {
     width: calc(104 * var(--u));
@@ -476,7 +472,7 @@ const rows = [
     padding-left: calc(26 * var(--u));
     font-size: max(13px, 15 * var(--u));
     line-height: 1.47;
-    color: #a5a39d;
+    color: #dad8d2;
   }
 
   /* phone: a plain stack */
@@ -485,7 +481,7 @@ const rows = [
       container-type: normal;
     }
     .hu__shade {
-      background: rgb(9 8 8 / 0.82);
+      background: rgb(0 0 0 / 0.87);
     }
     .hu__inner {
       --u: 1px;

@@ -38,8 +38,8 @@ const channels = [
   { label: "LinkedIn", href: company.social.linkedin },
   { label: "YouTube", href: company.social.youtube },
 ];
-// the newest four of the reels, leaving out last year's expo stand now that this year's is up
-const posts = reels.filter((r) => r.id !== "DDjpMhoP41B").slice(0, 4);
+// the newest reels, three across
+const posts = reels.slice(0, 3);
 const covers = await Promise.all(posts.map((p) => getImage({ src: p.still, width: 540, format: "webp", quality: 84 })));
 
 const locations = [
@@ -727,7 +727,7 @@ const brands = [
   }
   .au .au-social__grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: calc(25 * var(--u));
     margin-top: calc(42 * var(--u));
   }
