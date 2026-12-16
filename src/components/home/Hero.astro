@@ -23,7 +23,7 @@ import HomeNav from "./HomeNav.astro";
         <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line">Enduring by nature.</span></span>
       </h1>
       <p class="hh__lead" data-hm="hero-fade">Precision-engineered aluminium windows and doors.<br /> Designed for exceptional spaces.</p>
-      <a href="/products/" class="hh__btn" data-hm="hero-fade">Explore the Collection <span aria-hidden="true">&rarr;</span></a>
+      <a href="/products/" class="hh__btn" data-hm="hero-fade">Explore the Collection</a>
     </div>
   </div>
 </section>
@@ -103,34 +103,31 @@ import HomeNav from "./HomeNav.astro";
     color: rgb(255 255 255 / 0.86);
   }
   .hh__btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.9em;
+    display: grid;
+    place-items: center;
+    width: calc(355 * var(--u));
+    height: calc(68 * var(--u));
     margin-top: calc(44 * var(--u));
-    padding: 1.15em 2.4em;
-    border: 1px solid rgb(255 255 255 / 0.62);
-    border-radius: 999px;
-    background: rgb(20 20 20 / 0.34);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    font-weight: 600;
-    font-size: max(14px, 17 * var(--u));
-    letter-spacing: 0.04em;
+    /* default: as in the design */
+    border: 1px solid rgb(255 255 255 / 0.8);
+    border-radius: 0;
+    background: rgb(20 20 20 / 0.5);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: calc(18 * var(--u));
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: #fff;
     transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
   }
-  .hh__btn span {
-    transition: transform 0.3s ease;
-  }
+  /* hover / keyboard focus: dark fill, green outline, green bold text */
   .hh__btn:hover,
   .hh__btn:focus-visible {
-    background: #fff;
-    border-color: #fff;
-    color: #111;
-  }
-  .hh__btn:hover span,
-  .hh__btn:focus-visible span {
-    transform: translateX(4px);
+    background: #181818;
+    border-color: #5db34f;
+    color: #5db34f;
   }
 
   /* phone and upright tablet: flow the copy instead of scaling the stage */
@@ -178,8 +175,10 @@ import HomeNav from "./HomeNav.astro";
       display: none;
     }
     .hh__btn {
-      margin-top: 1.8rem;
-      font-size: 0.92rem;
+      margin-top: 1.5rem;
+      width: min(100%, 17rem);
+      height: 3.4rem;
+      font-size: 0.85rem;
     }
   }
 </style>
