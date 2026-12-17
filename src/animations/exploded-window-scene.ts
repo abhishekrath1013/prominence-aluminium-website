@@ -437,10 +437,20 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
+  const draco = new DRACOLoader().setDecoderPath("/draco/");
+  draco.preload(); // the decoder comes down alongside the model, not after it
   const [hdr, gltf] = await Promise.all([
     new EXRLoader().loadAsync("/media/robus40/studio.exr"),
-    new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath("/draco/")).loadAsync("/models/exploded/window-exploded.glb"),
+    new GLTFLoader().setDRACOLoader(draco).loadAsync("/models/exploded/window-exploded.glb"),
   ]);
+  /* this is set up while the visitor is reading something else: give the page a frame between the heavy steps */
+  let slice = performance.now();
+  const breathe = async () => {
+    if (performance.now() - slice < 12) return;
+    await new Promise((done) => setTimeout(done));
+    slice = performance.now();
+  };
+  await breathe();
   const pmrem = new THREE.PMREMGenerator(renderer);
   /* set on each material rather than on the scene: only a material's own envMap honours its envMapIntensity (three r163+) */
   const room = studio(hdr);
@@ -449,6 +459,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   const envMap = pmrem.fromScene(room, 0.02).texture;
   pmrem.dispose();
   hdr.dispose();
+  await breathe();
 
   /* A black-product studio: the light comes from above and from BEHIND, through big diffusers, and almost none from the
      front. Faces that look at the camera stay deep black; every edge, bevel and top face catches a soft line of light.
@@ -500,6 +511,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
   });
   for (const mesh of meshes) {
+    await breathe();
     let name = mesh.name;
     for (let n: THREE.Object3D | null = mesh; n && !/^[a-z]+__\d+/.test(name); n = n.parent) name = n.name;
     const fam = /^([a-z]+)__\d+/.exec(name)?.[1] ?? "fitting";
@@ -563,6 +575,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     });
     return { box: box.clone(), each };
   }
+  await breathe();
   const assembled = measure(0);
   const exploded = measure(1);
   const centreA = assembled.box.getCenter(new THREE.Vector3());
@@ -599,7 +612,9 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   pose(0);
   scene.updateMatrixWorld(true);
   const profiles = parts.filter((p) => p.fam === "frame" && p.role !== "glass").map((p) => p.mesh);
+  await breathe();
   const gunmetal = paintProfiles(profiles);
+  await breathe();
   glossHandle(
     parts.filter((p) => p.fam === "handle" && (p.role === "plastic" || p.role === "powder")).map((p) => p.mesh as THREE.Mesh<THREE.BufferGeometry, THREE.MeshPhysicalMaterial>),
     handleGloss
@@ -614,6 +629,7 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
     profiles
   );
 
+  await breathe();
   const panes = parts.filter((p) => p.role === "glass").map((p) => paneGlass(p.mesh, parts.map((q) => q.mesh)));
 
   const pickables = parts.filter((p) => (SHOWCASE as readonly string[]).includes(p.fam)).map((p) => p.mesh);
@@ -981,6 +997,10 @@ export async function createExplodedScene(host: HTMLElement): Promise<ExplodedSc
   pose(0);
   // build every shader now, not on the first scroll
   await renderer.compileAsync(scene, camera).catch(() => {});
+  // and hand the model to the graphics card now, so the first frame seen doesn't stall
+  await breathe();
+  frame();
+  renderer.render(scene, camera);
 
   return {
     canvas,

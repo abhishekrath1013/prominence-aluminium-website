@@ -17,7 +17,7 @@ const STEPS = 5;
 
 <section class="xw" id="explode" data-xw data-state="scroll" data-three="" aria-labelledby="xw-title" data-comps={JSON.stringify(comps)}>
   <div class="xw-pin" data-xw-pin>
-    <!-- shown while the 3D loads, and if it cannot start -->
+    <!-- shown only if the 3D cannot start (and, being lazy and not displayed, only downloaded then) -->
     <img class="xw-poster" src="/media/robus40/window.webp" width="760" height="1100" loading="lazy" decoding="async" alt="Robus 40 casement window with a black powder-coated aluminium frame and clear glass" />
 
     <div class="xw-3d" data-xw-3d role="img" aria-label="3D view of the window coming apart into its frame, glass, seals and fittings"></div>
@@ -162,12 +162,11 @@ const STEPS = 5;
     /* The photo is only the fallback for a device that cannot run the 3D. While the 3D is still loading nothing is shown (the
        background and the text are enough for a moment): the photo is an older render with a different finish, and flashing it
        up before the real window faded in looked like a second, wrong window. */
-    opacity: 0;
+    display: none;
     pointer-events: none;
-    transition: opacity 0.9s ease;
   }
   .xw[data-three="off"] .xw-poster {
-    opacity: 1;
+    display: block;
   }
 
   .xw-tip {

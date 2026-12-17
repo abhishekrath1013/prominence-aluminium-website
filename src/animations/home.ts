@@ -48,7 +48,6 @@ function init() {
   gsap.set(hm("uq-fade"), { opacity: 0, y: 24 });
   gsap.set(hm("uq-row"), { opacity: 0, y: 40 });
   gsap.set(hm("uq-video"), { opacity: 0, y: 50 });
-  gsap.set(hm("uq-bg"), { scale: 1.18 });
 
   gsap.set(hm("fc-intro"), { opacity: 0, y: 28 });
   gsap.set(hm("fc-card"), { opacity: 0, y: 44 });
@@ -106,8 +105,7 @@ function init() {
 
   /* ---------------- unique solutions ---------------- */
   reveal($$<HTMLElement>(".hu")[0], (tl) => {
-    tl.to(hm("uq-bg"), { scale: 1, duration: 2.6, ease: "power3.out" }, 0)
-      .to(lines("uq-line"), { yPercent: 0, duration: 1.5, stagger: 0.13 }, 0.1)
+    tl.to(lines("uq-line"), { yPercent: 0, duration: 1.5, stagger: 0.13 }, 0.1)
       .to(hm("uq-fade"), { opacity: 1, y: 0, duration: 1.2, stagger: 0.2, ease: EASE_SOFT }, 0.2);
   });
   // the film and the rows sit further down this section, so each comes in as it is reached. The film stays once shown:

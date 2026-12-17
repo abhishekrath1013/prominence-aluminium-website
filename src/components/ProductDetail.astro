@@ -543,9 +543,10 @@ const tables = product.variants.map((v) => ({
     z-index: 2;
   }
   .pdx-stat {
+    container-type: inline-size;
     position: relative;
     height: calc(128 * var(--pu));
-    padding: calc(27 * var(--pu)) calc(28 * var(--pu)) 0;
+    padding: calc(27 * var(--pu)) calc(22 * var(--pu)) 0;
     border: 1px solid rgb(255 255 255 / 0.13);
     border-radius: calc(4 * var(--pu));
     background: linear-gradient(135deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 55%, rgb(255 255 255 / 0.05)), rgb(30 33 42 / 0.8);
@@ -554,7 +555,8 @@ const tables = product.variants.map((v) => ({
   .pdx-stat__value {
     font-family: var(--font-poppins);
     font-weight: 300;
-    font-size: max(20px, calc(35 * var(--pu)));
+    /* never wider than the card: "2700 × 1000 mm" is about 7.2 times the type size */
+    font-size: min(max(20px, calc(35 * var(--pu))), 13cqw);
     line-height: calc(44 * var(--pu));
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -567,7 +569,7 @@ const tables = product.variants.map((v) => ({
   }
   .pdx-stat__label {
     position: absolute;
-    left: calc(28 * var(--pu));
+    left: calc(22 * var(--pu));
     bottom: calc(22 * var(--pu));
     font-size: max(11.5px, calc(16 * var(--pu)));
     font-weight: 500;
@@ -576,7 +578,7 @@ const tables = product.variants.map((v) => ({
   }
   .pdx-stat svg {
     position: absolute;
-    right: calc(28 * var(--pu));
+    right: calc(22 * var(--pu));
     bottom: calc(20 * var(--pu));
     width: calc(26 * var(--pu));
     height: calc(26 * var(--pu));
@@ -1092,8 +1094,13 @@ const tables = product.variants.map((v) => ({
     }
   }
   @media (max-width: 520px) {
+    /* a phone: one card to a row, so the figures stay readable */
+    .pdx-stats {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
     .pdx-stat__value {
-      font-size: 21px;
+      font-size: min(24px, 13cqw);
     }
     .pdx-table {
       grid-template-columns: minmax(0, 1fr);

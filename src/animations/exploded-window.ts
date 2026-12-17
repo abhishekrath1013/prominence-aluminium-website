@@ -19,8 +19,9 @@ gsap.registerPlugin(ScrollTrigger);
               the window or in the list: it turns green with a halo and the rest dims. There is no separate
               button: pressing a list item from "ready" is what explores, and picks it. "Back to the window" (or Escape, or scrolling back up) returns.
 
-   The 3D (three.js, the model, the shaders) is a separate chunk, fetched only when the visitor is nearly there, so it
-   costs the rest of the page nothing. This file is just scroll, state and buttons.
+   The 3D (three.js, the model, the shaders) is a separate chunk. It is fetched and set up in a quiet moment once the page
+   itself has loaded, so the window is already standing there when the visitor arrives. This file is just scroll, state and
+   buttons.
    ========================================================================== */
 
 const STEPS = 5;
@@ -85,7 +86,7 @@ export function mountExplodedWindow(root: HTMLElement) {
   }
   window.setInterval(autoStep, 500);
 
-  /* ---------------- the 3D, fetched when the visitor is close ---------------- */
+  /* ---------------- the 3D, set up ahead of the visitor ---------------- */
   function load() {
     loading ??= import("./exploded-window-scene")
       .then((m) => m.createExplodedScene(host))
@@ -134,6 +135,20 @@ export function mountExplodedWindow(root: HTMLElement) {
     return partViewer;
   }
   const partRuns = () => S.explore && S.pick !== null && visible && !document.hidden;
+
+  /* Don't wait for the visitor to come close: once the page has loaded, set the window up in a quiet moment, and after it the
+     viewer of the picked part. (With the browser's data saver on, both still wait until they are needed.) */
+  const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
+  const ahead = () =>
+    idle(() =>
+      load().then((sc) => {
+        if (sc && roomForPart()) idle(() => getPart().then((v) => v?.show(0)));
+      })
+    );
+  if (!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData) {
+    if (document.readyState === "complete") ahead();
+    else addEventListener("load", ahead, { once: true });
+  }
 
   const run = () => {
     scene?.setActive(visible && !document.hidden);

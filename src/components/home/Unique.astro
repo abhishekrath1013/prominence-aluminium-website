@@ -1,12 +1,11 @@
 ---
 // "Unique solutions. Unique homes." — the large vertical reel player on the left, the heading and the four reasons as numbered
-// rows on the right, over the kitchen photograph taken almost to black so that every line of text reads clearly.
+// rows on the right, on plain black.
 // Sizes come from the 1165-wide design scaled to the site's content column and held to one screen tall (--u).
 // The reels are our own copies of the Instagram videos (data/reels.ts): the one in view plays on its own, muted and looping,
 // and stops when the visitor moves on. A click pauses it; the speaker button turns its sound on.
 // The round pictures are our own renders: tools/render_unique_thumbs.py.
 import { Image, getImage } from "astro:assets";
-import bg from "../../assets/home/unique-bg.jpg";
 import profiles from "../../assets/home/unique-profiles.webp";
 import hinge from "../../assets/home/unique-hinge.webp";
 import coating from "../../assets/home/unique-coating.webp";
@@ -24,9 +23,6 @@ const rows = [
 ---
 
 <section class="hu uf-panel" data-panel style="z-index:2" aria-labelledby="hu-title">
-  <Image src={bg} alt="" class="hu__bg" data-hm="uq-bg" widths={[900, 1600]} sizes="115vw" loading="lazy" />
-  <div class="hu__shade" aria-hidden="true"></div>
-
   <div class="hu__inner">
     <div class="hu__head">
       <p class="hu__eyebrow" data-hm="uq-fade">The difference</p>
@@ -191,24 +187,7 @@ const rows = [
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    background: #0b0b0c;
-  }
-  .hu__bg {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* the photograph is only a faint texture: black under all the text, a little lighter behind the player */
-  .hu__shade {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background:
-      linear-gradient(90deg, transparent 30%, rgb(0 0 0 / 0.55) 55%),
-      radial-gradient(70% 65% at 22% 42%, rgb(0 0 0 / 0.7) 0, rgb(0 0 0 / 0.84) 60%, rgb(0 0 0 / 0.9) 100%);
+    background: #000;
   }
   .hu__inner {
     --col: min(100cqw - 2 * var(--gutter), var(--content-max));
@@ -479,9 +458,6 @@ const rows = [
   @media (max-width: 860px) {
     .hu {
       container-type: normal;
-    }
-    .hu__shade {
-      background: rgb(0 0 0 / 0.87);
     }
     .hu__inner {
       --u: 1px;

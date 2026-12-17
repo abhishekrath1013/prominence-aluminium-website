@@ -43,7 +43,7 @@ const data = list.map(({ slug, name, tier, swatch }) => ({ slug, name, tier, swa
 const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
 ---
 
-<section class="cw" data-cw data-finishes={JSON.stringify(data)} aria-label="The window in a wall: choose the window type, the finish and the frame width, and open or close it">
+<section class="cw" data-cw data-finishes={JSON.stringify(data)} aria-label="The window in a wall: choose the window type and the finish, and open or close it">
   <div class="cw__room">
     <Image src={room} alt="" class="cw__plate" widths={[1100, 1600, 2200]} sizes="(max-aspect-ratio: 13/10) 250vh, 140vw" quality={86} loading="lazy" />
 
@@ -82,9 +82,10 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
         {list.map((f, i) => <button type="button" class="cw-swatch" data-cfg-finish={i} aria-pressed={f.name === WALL_START.finish ? "true" : "false"} aria-label={f.name} title={f.name} style={`--c:${f.swatch}`}></button>)}
       </div>
     </div>
-    <i class="cw__rule" aria-hidden="true"></i>
+    <!-- "Frame width" is hidden for now: take off the two `hidden`s (and widen --bw below) to bring it back -->
+    <i class="cw__rule" aria-hidden="true" hidden></i>
 
-    <div class="cw__sec cw__frame">
+    <div class="cw__sec cw__frame" hidden>
       <label class="cw__cap" for="cw-frame">Frame width</label>
       <span class="cw__figure" data-cfg-out="width">{WALL_START.width} mm</span>
       <input id="cw-frame" class="cw-range" type="range" min={FRAME_MIN} max={WIDEST} step="1" value={WALL_START.width} style={`--fill:${startFill}%`} autocomplete="off" data-cfg-frame />
@@ -234,11 +235,12 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
 
   /* ---------- the floating glass panel ---------- */
   .cw__bar {
+    --bw: 1000; /* the panel's width in its own units (1180 with "Frame width" showing) */
     position: absolute;
     z-index: 3;
-    left: calc(50cqw - 590 * var(--u));
+    left: calc(50cqw - var(--bw) / 2 * var(--u));
     top: calc(var(--ry) + 452 * var(--ub) + 229 * var(--uw));
-    width: calc(1180 * var(--u));
+    width: calc(var(--bw) * var(--u));
     height: calc(124 * var(--u));
     display: flex;
     align-items: stretch;
@@ -312,7 +314,10 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
   }
   .cw__info {
-    width: calc(185 * var(--u));
+    width: calc(164 * var(--u));
+  }
+  .cw [hidden] {
+    display: none !important;
   }
   .cw__title,
   .cw__sub {
@@ -567,7 +572,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
        room left above the panel */
     .cw__panel {
       --pw: min(105.7cqw, 80cqh, 1.1 * var(--content-max));
-      --foot: 310px; /* the room the panel takes at the foot */
+      --foot: 250px; /* the room the panel takes at the foot */
       width: var(--pw);
       left: calc(50cqw - var(--pw) / 2);
       top: calc((100cqh - var(--foot)) / 2 - 0.349 * var(--pw));
@@ -585,7 +590,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
       height: auto;
       display: grid;
       grid-template-columns: 1fr auto;
-      grid-template-areas: "info actions" "type type" "finish finish" "frame frame";
+      grid-template-areas: "info actions" "type type" "finish finish";
       gap: 14px 10px;
       padding: 18px 18px 14px;
       border-radius: 26px;
@@ -696,7 +701,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
       left: 10cqw;
       right: 10cqw;
       grid-template-columns: 1fr 1fr;
-      grid-template-areas: "info actions" "type type" "finish frame";
+      grid-template-areas: "info actions" "type type" "finish finish";
       column-gap: 32px;
       padding: 22px 28px 20px;
     }
@@ -740,7 +745,7 @@ const startFill = ((WALL_START.width - FRAME_MIN) / (WIDEST - FRAME_MIN)) * 100;
     }
     .cw > .cw__bar {
       --u: max(var(--uw), min(80cqw / 1180, 100cqh / 700));
-      left: calc(var(--rx) + 836 * var(--ub) - 590 * var(--u)); /* centred under the window */
+      left: calc(var(--rx) + 836 * var(--ub) - var(--bw) / 2 * var(--u)); /* centred under the window */
     }
   }
 </style>
