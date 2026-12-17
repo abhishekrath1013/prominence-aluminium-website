@@ -66,7 +66,7 @@ function icon(type: string, n: number) {
       </div>
     </div>
 
-    <Image src={sofa} alt="" class="pd__sofa" widths={[700, 1100, 1506]} sizes="50vw" quality={88} loading="lazy" aria-hidden="true" />
+    <Image src={sofa} alt="" class="pd__sofa" widths={[700, 1100, 1645]} sizes="54vw" quality={88} loading="lazy" aria-hidden="true" />
 
     <div class="pd__dims" role="group" aria-label="Size">
       <p class="pd__cap">Size</p>
@@ -82,15 +82,6 @@ function icon(type: string, n: number) {
       </div>
       {/* the drawing's visible frame width is set by the script from the system; the engine still needs its slider */}
       <input type="range" min="1" max="200" value="44" hidden data-cfg-frame />
-    </div>
-
-    <div class="pd__alert" id="pd-alert" data-pd-alert role="status" aria-live="polite" hidden>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 19.4h18.4L12 3.2Zm0 6.1v5M12 16.6v.1" /></svg>
-      <p>
-        <strong data-pd-alert-title></strong>
-        <span data-pd-alert-body></span>
-      </p>
-      <a href="/contact-us/" data-pd-alert-link>Talk to us</a>
     </div>
 
     <div class="pd__panel" role="group" aria-label="Configure">
@@ -177,6 +168,15 @@ function icon(type: string, n: number) {
         </div>
       </div>
 
+      {/* the notice sits at the foot of the panel, under the choices it is about */}
+      <div class="pd__alert" id="pd-alert" data-pd-alert role="status" aria-live="polite" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.8 19.4h18.4L12 3.2Zm0 6.1v5M12 16.6v.1" /></svg>
+        <p>
+          <strong data-pd-alert-title></strong>
+          <span data-pd-alert-body></span>
+        </p>
+        <a href="/contact-us/" data-pd-alert-link>Talk to us</a>
+      </div>
     </div>
   </div>
 </section>
@@ -207,12 +207,12 @@ function icon(type: string, n: number) {
     object-fit: cover;
     object-position: 50% 50%;
   }
-  /* the sofa, laid over the window: the picture is trimmed to the sofa's box, whose place in the 3:2 room is 36.85% / 49.27%, 49.02% wide */
+  /* the sofa, laid over the window: the picture is trimmed to the sofa's box, whose place in the 3:2 room is 32.45% / 49.37%, 53.55% wide */
   .pd__sofa {
     position: absolute;
-    left: 36.85%;
-    top: 49.27%;
-    width: 49.02%;
+    left: 32.45%;
+    top: 49.37%;
+    width: 53.55%;
     height: auto;
     max-width: none;
     pointer-events: none;
@@ -300,12 +300,12 @@ function icon(type: string, n: number) {
     transition: none;
   }
 
-  /* ---------- doors: the drawing stands on the floor (the foot of the skirting, 754 units down the room picture), and looks
+  /* ---------- doors: the drawing stands on the floor (the foot of the skirting, 775 units down the room picture), and looks
      out at a garden whose paving meets the threshold. --dh is the drawn height (mm), set by the script ---------- */
   .pd[data-kind="door"] .pd__win {
     /* centred beside the sofa; a very wide door moves right so that it stays on the wall */
-    left: calc((max(372, 40 + var(--dw, 2000) / 2 * var(--k)) - 1575 * var(--k)) * var(--pu));
-    top: calc((754 - (1100 + var(--dh, 2100) / 2) * var(--k)) * var(--pu));
+    left: calc((max(312, 40 + var(--dw, 2000) / 2 * var(--k)) - 1575 * var(--k)) * var(--pu));
+    top: calc((775 - (1100 + var(--dh, 2100) / 2) * var(--k)) * var(--pu));
   }
   .pd .wn__view img.pd__view--door {
     object-position: 50% 100%;
@@ -314,12 +314,9 @@ function icon(type: string, n: number) {
   .pd[data-kind="door"] .pd__view--window {
     display: none;
   }
-  /* the size card and the notice move down onto the floor, clear of the door */
+  /* the size card moves down onto the floor, clear of the door */
   .pd[data-kind="door"] .pd__dims {
-    top: calc(808 * var(--pu));
-  }
-  .pd[data-kind="door"] .pd__alert {
-    top: calc(958 * var(--pu));
+    top: calc(829 * var(--pu));
   }
 
   /* windows or doors */
@@ -362,23 +359,17 @@ function icon(type: string, n: number) {
     display: none;
   }
 
-  /* ---------- the notice, under the window ---------- */
+  /* ---------- the notice, at the foot of the panel ---------- */
   .pd__alert {
-    position: absolute;
-    left: calc(81 * var(--pu));
-    top: calc(852 * var(--pu));
-    width: calc(520 * var(--pu));
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: calc(14 * var(--pu));
-    padding: calc(14 * var(--pu)) calc(18 * var(--pu));
+    gap: calc(10 * var(--pu));
+    margin-top: calc(14 * var(--pu));
+    padding: calc(9 * var(--pu)) calc(12 * var(--pu));
     border: 1px solid rgb(244 190 90 / 0.6);
-    border-radius: calc(14 * var(--pu));
+    border-radius: calc(12 * var(--pu));
     background: rgb(58 44 20 / 0.78);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    box-shadow: 0 calc(14 * var(--pu)) calc(30 * var(--pu)) rgb(0 0 0 / 0.3);
   }
   .pd__alert[hidden] {
     display: none;
@@ -393,8 +384,8 @@ function icon(type: string, n: number) {
     }
   }
   .pd__alert svg {
-    width: max(18px, calc(26 * var(--pu)));
-    height: max(18px, calc(26 * var(--pu)));
+    width: max(15px, calc(19 * var(--pu)));
+    height: max(15px, calc(19 * var(--pu)));
     fill: none;
     stroke: #f4be5a;
     stroke-width: 1.7;
@@ -403,22 +394,22 @@ function icon(type: string, n: number) {
   }
   .pd__alert p {
     display: grid;
-    gap: 3px;
-    font-size: max(11px, calc(14 * var(--pu)));
-    line-height: 1.45;
+    gap: 2px;
+    font-size: max(10px, calc(11.5 * var(--pu)));
+    line-height: 1.4;
     color: rgb(255 255 255 / 0.9);
   }
   .pd__alert strong {
-    font-size: max(10px, calc(12 * var(--pu)));
-    letter-spacing: 0.14em;
+    font-size: max(9px, calc(10 * var(--pu)));
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: #f4be5a;
   }
   .pd__alert a {
-    padding: 0.55em 1.1em;
+    padding: 0.5em 0.95em;
     border: 1px solid rgb(255 255 255 / 0.55);
     border-radius: 99px;
-    font-size: max(10px, calc(12 * var(--pu)));
+    font-size: max(9px, calc(10 * var(--pu)));
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -435,7 +426,7 @@ function icon(type: string, n: number) {
   .pd__panel {
     position: absolute;
     left: calc(898 * var(--pu));
-    top: calc(150 * var(--pu));
+    top: calc(80 * var(--pu));
     width: calc(557 * var(--pu));
     padding: calc(22 * var(--pu)) calc(18 * var(--pu)) calc(24 * var(--pu));
     border-radius: calc(26 * var(--pu));
@@ -667,7 +658,7 @@ function icon(type: string, n: number) {
   }
   .pd-dim {
     display: grid;
-    grid-template-columns: calc(52 * var(--pu)) minmax(0, 1fr) calc(54 * var(--pu));
+    grid-template-columns: max(40px, calc(52 * var(--pu))) minmax(0, 1fr) max(46px, calc(54 * var(--pu)));
     align-items: center;
     gap: calc(12 * var(--pu));
     height: calc(26 * var(--pu));
@@ -677,6 +668,7 @@ function icon(type: string, n: number) {
     text-align: right;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .pd-range {
     --fill: 50%;
@@ -763,7 +755,7 @@ function icon(type: string, n: number) {
     }
     .pd[data-kind="door"] .pd__room {
       bottom: auto;
-      height: calc((40 + (1100 + var(--dh, 2100) / 2) * var(--k)) * var(--pu) / 0.683);
+      height: calc((40 + (1100 + var(--dh, 2100) / 2) * var(--k)) * var(--pu) / 0.701);
       object-position: 12% 0;
     }
     .pd[data-kind="door"] .pd__win {
@@ -771,16 +763,11 @@ function icon(type: string, n: number) {
       top: auto;
       height: calc((1100 + var(--dh, 2100) / 2) * var(--k) * var(--pu) + 36px);
     }
-    .pd[data-kind="door"] .pd__dims,
-    .pd[data-kind="door"] .pd__alert {
+    .pd[data-kind="door"] .pd__dims {
       top: auto;
     }
     .pd__alert {
-      position: relative;
-      left: auto;
-      top: auto;
-      width: auto;
-      margin: calc(20 * var(--pu)) 16px 0;
+      margin-top: 16px;
     }
     .pd__dims {
       position: relative;
