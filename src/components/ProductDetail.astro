@@ -129,12 +129,12 @@ const tables = product.variants.map((v) => ({
       <p class="pdx-over__made" data-reveal="up"><span>Includes</span>{page.offers}</p>
     </div>
 
-    <ul class="pdx-stats" data-reveal-group>
+    <ul class="pdx-stats" data-reveal-group style={`--em:${page.stats.some((s) => s.value.length > 7) ? 7.6 : 4.6}`}>
       {
         page.stats.map((s) => (
           <li class="pdx-stat" data-reveal="up">
             <p class="pdx-stat__value">{s.value}<span>{s.unit}</span></p>
-            <p class="pdx-stat__label">{s.label}</p>
+            <p class="pdx-stat__label">{s.label.replace("(H × W)", "(H\u00a0×\u00a0W)")}</p>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[s.icon]} /></svg>
           </li>
         ))
@@ -530,12 +530,20 @@ const tables = product.variants.map((v) => ({
     object-fit: fill;
     filter: drop-shadow(0 calc(30 * var(--pu)) calc(40 * var(--pu)) rgb(0 0 0 / 0.55));
   }
+  /* a registered length is worked out where it is set. --pu is in cqw, so read inside a card (itself a container)
+     it would shrink to the card's own width */
+  @property --stat-u {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 1px;
+  }
   .pdx-stats {
+    --stat-u: var(--pu);
     position: absolute;
     left: calc(111 * var(--pu));
     top: calc(1206 * var(--pu));
     display: grid;
-    grid-template-columns: repeat(2, calc(276 * var(--pu)));
+    grid-template-columns: repeat(2, calc(310 * var(--pu)));
     gap: calc(19 * var(--pu)) calc(18 * var(--pu));
     margin: 0;
     padding: 0;
@@ -544,20 +552,32 @@ const tables = product.variants.map((v) => ({
   }
   .pdx-stat {
     container-type: inline-size;
-    position: relative;
-    height: calc(128 * var(--pu));
-    padding: calc(27 * var(--pu)) calc(22 * var(--pu)) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "value value"
+      "label icon";
+    /* set from the top, so the figures line up across a row even where one label takes two lines */
+    align-content: start;
+    align-items: center;
+    column-gap: 10px;
+    row-gap: calc(8 * var(--pu));
+    min-height: max(104px, calc(146 * var(--pu)));
+    padding: calc(32 * var(--pu)) calc(22 * var(--pu)) 14px;
     border: 1px solid rgb(255 255 255 / 0.13);
     border-radius: calc(4 * var(--pu));
     background: linear-gradient(135deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 55%, rgb(255 255 255 / 0.05)), rgb(30 33 42 / 0.8);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
   }
   .pdx-stat__value {
+    grid-area: value;
+    margin: 0;
     font-family: var(--font-poppins);
     font-weight: 300;
-    /* never wider than the card: "2700 × 1000 mm" is about 7.2 times the type size */
-    font-size: min(max(20px, calc(35 * var(--pu))), 13cqw);
-    line-height: calc(44 * var(--pu));
+    /* never wider than the card. --em is the widest figure on the page in multiples of the type size
+       ("2700 × 1000 mm" is about 7.6), so the four cards share one size */
+    font-size: min(max(32px, calc(48 * var(--stat-u))), calc(100cqw / var(--em, 4.6)));
+    line-height: 1.15;
     letter-spacing: -0.01em;
     white-space: nowrap;
     color: #f2f2f5;
@@ -568,22 +588,17 @@ const tables = product.variants.map((v) => ({
     color: rgb(255 255 255 / 0.8);
   }
   .pdx-stat__label {
-    position: absolute;
-    left: calc(22 * var(--pu));
-    bottom: calc(22 * var(--pu));
-    font-size: max(11.5px, calc(16 * var(--pu)));
+    grid-area: label;
+    margin: 0;
+    font-size: max(13px, calc(18 * var(--stat-u)));
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.3;
     color: rgb(236 236 241 / 0.82);
   }
   .pdx-stat svg {
-    position: absolute;
-    right: calc(22 * var(--pu));
-    bottom: calc(20 * var(--pu));
-    width: calc(26 * var(--pu));
-    height: calc(26 * var(--pu));
-    min-width: 18px;
-    min-height: 18px;
+    grid-area: icon;
+    width: max(18px, calc(28 * var(--stat-u)));
+    height: max(18px, calc(28 * var(--stat-u)));
     fill: none;
     stroke: #3fb54e;
     stroke-width: 1.6;
@@ -1046,15 +1061,7 @@ const tables = product.variants.map((v) => ({
       --pu: 0.75px;
     }
     .pdx-stat {
-      height: 118px;
-      padding: 22px 20px 0;
-    }
-    .pdx-stat__label {
-      left: 20px;
-      right: 46px;
-    }
-    .pdx-stat svg {
-      right: 18px;
+      padding-inline: 18px;
     }
     .pdx-cta__stage {
       --pu: calc(100cqw / 700);
@@ -1098,9 +1105,6 @@ const tables = product.variants.map((v) => ({
     .pdx-stats {
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
-    }
-    .pdx-stat__value {
-      font-size: min(24px, 13cqw);
     }
     .pdx-table {
       grid-template-columns: minmax(0, 1fr);
