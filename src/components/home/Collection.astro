@@ -5,6 +5,10 @@ import { Image } from "astro:assets";
 import { products } from "../../data/products";
 import { productPages } from "../../data/product-pages";
 
+// this section has its own photographs, one per system (the client's "Product collection" sheet)
+const photos = import.meta.glob<ImageMetadata>("../../assets/images/collection/*.jpg", { eager: true, import: "default" });
+const photo = (slug: string) => photos[`../../assets/images/collection/${slug}.jpg`];
+
 // the design's four lead; the rest follow
 const order = ["graf-26", "livio", "robus-40", "graf-32", "graf-45", "robus-30", "graf-73"];
 const items = order.map((slug) => products.find((p) => p.slug === slug)!);
@@ -36,7 +40,7 @@ const filters = [
             <li data-family={p.family}>
               <article class="fc__card" data-hm="fc-card">
                 <a class="fc__pic" href={`/${p.slug}/`} tabindex="-1" aria-hidden="true" draggable="false">
-                  <Image src={p.cardImage} alt="" widths={[420, 640, 900]} sizes="(max-width: 640px) 90vw, (max-width: 960px) 55vw, 28vw" quality={84} loading="lazy" draggable="false" />
+                  <Image src={photo(p.slug)} alt="" widths={[420, 640, 900]} sizes="(max-width: 640px) 90vw, (max-width: 960px) 55vw, 28vw" quality={84} loading="lazy" draggable="false" />
                 </a>
                 <h3>{p.name}</h3>
                 <span class="fc__kind">{productPages[p.slug]?.offers ?? "Windows & Doors"}</span>
