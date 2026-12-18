@@ -18,12 +18,14 @@ interface Props {
   size?: "xl" | "lg";
   /** where the photograph is anchored when it is cropped (CSS object-position) */
   position?: string;
+  /** a bright photograph (a factory floor): black shade so the logo, eyebrow and headline stay clear */
+  deep?: boolean;
 }
-const { eyebrow, image, imageAlt = "", slides, interval = 3500, compact = false, size = "xl", position = "50% 50%" } = Astro.props;
+const { eyebrow, image, imageAlt = "", slides, interval = 3500, compact = false, size = "xl", position = "50% 50%", deep = false } = Astro.props;
 const hasCta = Astro.slots.has("cta");
 ---
 
-<section class:list={["ph", compact && "ph--compact", slides && "ph--slides"]} data-slideshow={slides ? interval : undefined}>
+<section class:list={["ph", compact && "ph--compact", slides && "ph--slides", deep && "ph--deep"]} data-slideshow={slides ? interval : undefined}>
   <div class="ph__media" aria-hidden={imageAlt || slides ? undefined : "true"}>
     {
       slides ? (
@@ -162,6 +164,14 @@ const hasCta = Astro.slots.has("cta");
     background:
       linear-gradient(180deg, rgb(8 10 12 / 0.74) 0%, rgb(8 10 12 / 0.36) 28%, rgb(8 10 12 / 0.5) 62%, rgb(8 10 12 / 0.93) 100%),
       linear-gradient(90deg, rgb(8 10 12 / 0.74) 0%, rgb(8 10 12 / 0.4) 55%, rgb(8 10 12 / 0.1) 100%);
+  }
+  .ph--deep .ph__shade {
+    background:
+      linear-gradient(180deg, rgb(8 8 9 / 0.94) 0%, rgb(8 8 9 / 0.72) 22%, rgb(8 8 9 / 0.66) 55%, #0a0a0b 100%),
+      linear-gradient(90deg, rgb(8 8 9 / 0.62) 0%, rgb(8 8 9 / 0.3) 60%, rgb(8 8 9 / 0.12) 100%);
+  }
+  .ph--deep .ph__img {
+    filter: grayscale(0.55) contrast(1.05);
   }
   .ph__pager {
     position: absolute;

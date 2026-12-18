@@ -78,7 +78,6 @@ import blogQuality from "./inner/magnific/blog-quality.jpg";
 import blogCasement from "./inner/magnific/blog-casement.jpg";
 
 // the Coimbatore factory: real photographs (see inner/factory/CREDITS.md)
-import factoryAerial from "./home/factory.jpg";
 import factoryShopFloor from "./inner/factory/shop-floor.jpg";
 import factoryDie from "./inner/factory/extrusion-die.jpg";
 import factoryMixing from "./inner/factory/mixing-plant.jpg";
@@ -145,7 +144,6 @@ export const images = {
   blogDurability,
   blogQuality,
   blogCasement,
-  factoryAerial,
   factoryShopFloor,
   factoryDie,
   factoryMixing,

@@ -8,15 +8,14 @@
 import { Image } from "astro:assets";
 import bgA from "../../assets/home/promise-a.jpg";
 import bgB from "../../assets/home/promise-b.jpg";
-import factory from "../../assets/home/factory.jpg";
 import { images } from "../../assets/images";
 
 // the Coimbatore campus and the work inside it (see assets/inner/factory/CREDITS.md)
 const plant = [
-  { image: factory, alt: "Aerial view of the Prominance manufacturing campus", position: "50% 22%" /* as cropped in the design */ },
   { image: images.factoryShopFloor, alt: "Rows of extrusion lines on the shop floor of the Coimbatore factory", position: "50% 66%" },
   { image: images.factoryDie, alt: "A profile leaving the extrusion die, fed by cooling and vacuum lines", position: "50% 46%" },
   { image: images.factoryToolRoom, alt: "Two tooling specialists inspecting and servicing extrusion dies", position: "50% 12%" },
+  { image: images.factoryMixing, alt: "The mixing plant inside the Coimbatore factory", position: "50% 50%" },
 ];
 /** how long each photograph is on screen (ms) */
 const EVERY = 3000;

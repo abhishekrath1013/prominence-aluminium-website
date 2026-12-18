@@ -192,17 +192,12 @@ const tips = [
 </style>
 
 <script>
-  // Up while the visitor is in (or has just scrolled down into) "Looks sleek. Acts tough."; away again when they leave it
-  // or dismiss it. Dismissing it keeps it away for the rest of the visit.
+  // Up whenever the visitor is in "Looks sleek. Acts tough." (scrolling down into it or back up into it); away again when they
+  // leave it. Closing it keeps it away only until they leave the section, so it is there again on the next visit to it.
   const strip = document.querySelector<HTMLElement>("[data-ba]");
   const section = document.querySelector<HTMLElement>(".hv");
-  const KEY = "prominance:buying-alert-dismissed";
-  let dismissed = false;
-  try {
-    dismissed = sessionStorage.getItem(KEY) === "1";
-  } catch {}
 
-  if (strip && section && !dismissed) {
+  if (strip && section) {
     const tips: string[] = JSON.parse(strip.querySelector("[data-ba-tips]")!.textContent || "[]");
     const tipEl = strip.querySelector<HTMLElement>("[data-ba-tip]")!;
     const dots = Array.from(strip.querySelectorAll<HTMLElement>(".ba__dots li"));
@@ -210,6 +205,7 @@ const tips = [
     let at = 0;
     let timer = 0;
     let shown = false;
+    let dismissed = false;
 
     const set = (n: number) => {
       at = (n + tips.length) % tips.length;
@@ -238,32 +234,20 @@ const tips = [
       }
     };
 
-    // the section is in view; a direction check keeps it from popping up while scrolling back up past it
-    let lastY = window.scrollY;
-    let down = true;
-    window.addEventListener(
-      "scroll",
-      () => {
-        down = window.scrollY >= lastY;
-        lastY = window.scrollY;
-      },
-      { passive: true }
-    );
+    // judged on how much of the section is on screen, in whichever direction the visitor is going
     new IntersectionObserver(
       ([entry]) => {
-        if (dismissed) return;
-        if (entry.isIntersecting && (down || shown)) show(true);
-        else if (!entry.isIntersecting) show(false);
+        const r = entry.intersectionRatio;
+        if (r < 0.04) dismissed = false; // fully left: it may come up again next time
+        if (r >= 0.35 && !dismissed) show(true);
+        else if (r < 0.35) show(false);
       },
-      { threshold: 0.35 }
+      { threshold: [0, 0.04, 0.2, 0.35, 0.5, 1] }
     ).observe(section);
 
     strip.querySelector("[data-ba-close]")!.addEventListener("click", () => {
       show(false);
       dismissed = true;
-      try {
-        sessionStorage.setItem(KEY, "1");
-      } catch {}
     });
   }
 </script>

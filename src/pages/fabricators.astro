@@ -10,9 +10,9 @@ import { addOns } from "../data/company";
   title="Fabricators — Partner With Prominance"
   description="Join Prominance's fabricator network — miter-cut frames, corner cleats, effective drainage and EPDM gaskets, engineered to international standards."
   path="/fabricators/"
-  ogImage={images.factoryAerial.src}
+  ogImage={images.factoryShopFloor.src}
 >
-  <PageHero eyebrow="For Fabricators" image={images.factoryAerial} imageAlt="Aerial view of the Prominance factory: production halls, an office block and lawns, with wind turbines beyond." position="50% 55%">
+  <PageHero deep eyebrow="For Fabricators" image={images.factoryShopFloor} imageAlt="Rows of extrusion lines on the shop floor of the Prominance factory." position="50% 60%">
     Crafting the future of fenestration.
     <Fragment slot="description">
       A comprehensive range of meticulously designed systems, built from premium aluminium profiles and manufactured to
@@ -20,7 +20,7 @@ import { addOns } from "../data/company";
     </Fragment>
   </PageHero>
 
-  <section class="bg-ink py-32 md:py-48">
+  <section class="bg-ink pg-flat py-32 md:py-48">
     <div class="container-frame">
       <p class="label-eyebrow text-champagne" data-reveal="fade">Built for fabrication</p>
       <p class="display-lg mt-10 max-w-5xl" data-scrub-text>
@@ -33,25 +33,27 @@ import { addOns } from "../data/company";
     </div>
   </section>
 
-  <section class="bg-ink-soft py-28 md:py-44">
-    <div class="container-frame" data-reveal-group>
-      <p class="label-eyebrow text-champagne" data-reveal="fade">Add-ons</p>
-      <h2 class="display-md mt-6" data-split>Integrations across the range.</h2>
-      <div class="mt-16 grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+  <section class="bg-ink-soft pg-flat py-28 md:py-40">
+    <div class="container-frame grid grid-cols-1 gap-14 lg:grid-cols-12" data-reveal-group>
+      <div class="lg:col-span-4">
+        <p class="label-eyebrow text-champagne" data-reveal="fade">Add-ons</p>
+        <h2 class="display-md mt-6 text-balance" data-split>Integrations across the range.</h2>
+      </div>
+      <ol class="fab-list lg:col-span-8">
         {
           addOns.map((a, i) => (
-            <div class="border-t border-ivory/15 pt-6" data-reveal="up">
-              <p class="label-eyebrow text-champagne/80">{String(i + 1).padStart(2, "0")}</p>
-              <p class="mt-6 font-display text-3xl font-light">{a.name}</p>
-              <p class="mt-3 text-sm leading-relaxed text-ivory/60">{a.description}</p>
-            </div>
+            <li class="fab-row" data-reveal="up">
+              <span class="fab-row__n">{String(i + 1).padStart(2, "0")}</span>
+              <h3 class="fab-row__name">{a.name}</h3>
+              <p class="fab-row__text">{a.description}</p>
+            </li>
           ))
         }
-      </div>
+      </ol>
     </div>
   </section>
 
-  <section class="bg-ink py-28 md:py-44">
+  <section class="bg-ink pg-flat py-28 md:py-44">
     <div class="container-frame grid grid-cols-1 gap-16 md:grid-cols-12" data-reveal-group>
       <div class="md:col-span-5">
         <p class="label-eyebrow text-champagne" data-reveal="fade">Partner with us</p>
@@ -63,3 +65,49 @@ import { addOns } from "../data/company";
     </div>
   </section>
 </BaseLayout>
+
+<style is:global>
+  /* the add-on list: one ruled row per item, number - name - description */
+  .fab-list {
+    border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .fab-row {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    column-gap: 1.25rem;
+    row-gap: 0.6rem;
+    align-items: baseline;
+    padding: 1.9rem 0;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .fab-row__n {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--color-champagne);
+  }
+  .fab-row__name {
+    font-family: var(--font-poppins);
+    font-weight: 300;
+    font-size: clamp(1.6rem, 2.6vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #f2f1ee;
+  }
+  .fab-row__text {
+    grid-column: 2;
+    max-width: 36rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: rgb(255 255 255 / 0.62);
+  }
+  @media (min-width: 900px) {
+    .fab-row {
+      grid-template-columns: 3.25rem minmax(0, 1fr) minmax(0, 1.15fr);
+      align-items: center;
+    }
+    .fab-row__text {
+      grid-column: 3;
+    }
+  }
+</style>

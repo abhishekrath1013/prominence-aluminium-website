@@ -10,8 +10,8 @@ interface Props {
 }
 const { product, variant, index } = Astro.props;
 const chips = [variant.frame[0], variant.glazing[0], variant.performance[0]];
-// a series with more than one window or door lands on that one's own table
-const href = product.variants.length > 1 ? `/${product.slug}/#${variant.key}` : `/${product.slug}/`;
+// opens the product page itself, from the top
+const href = `/${product.slug}/`;
 ---
 
 <a href={href} class="pc pg-glass" data-reveal="up">

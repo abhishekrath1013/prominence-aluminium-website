@@ -508,3 +508,10 @@ main .bg-ink {
 main .bg-ink-soft {
   background: linear-gradient(rgb(255 255 255 / 0.028), rgb(255 255 255 / 0.028)), var(--pg-texture);
 }
+/* a page that wants plain black grounds instead of the texture (fabricators) */
+main .bg-ink.pg-flat {
+  background: #0a0a0b;
+}
+main .bg-ink-soft.pg-flat {
+  background: #111113;
+}
