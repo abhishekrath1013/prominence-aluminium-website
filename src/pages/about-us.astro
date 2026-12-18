@@ -1,12 +1,11 @@
 ---
-// About us, built to the client's page design: the plant from above → "Designed to frame the world outside" with four
+// About us, built to the client's page design: the factory floor → "Designed to frame the world outside" with four
 // figures → mission and vision → the four product series → the latest reels → the four locations → the PWDS brands.
 // The enquiry block and the footer are the site's own.
 // Sizes are the design's pixels on its 1280px artboard (48px margins), scaled to the site's content column (--u).
 import { Image, Font, getImage } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StudioInvite from "../components/StudioInvite.astro";
-import plant from "../assets/inner/about/plant.jpg";
 import villa from "../assets/inner/about/villa.jpg";
 import frameWorld from "../assets/inner/about/frame-world.jpg";
 import sliding from "../assets/inner/about/sliding.jpg";
@@ -61,7 +60,7 @@ const brands = [
   title="About Prominance"
   description="PROMINANCE makes premium aluminium window and door systems: 6063 T-6 virgin aluminium, hardware tested to 1 lakh cycles and a 25-year surface warranty. Crafted in Coimbatore."
   path="/about-us/"
-  ogImage={plant.src}
+  ogImage={images.factoryShopFloor.src}
 >
   <Fragment slot="head">
     <Font cssVariable="--font-jakarta-raw" />
@@ -71,7 +70,7 @@ const brands = [
   <div class="au">
     <!-- hero -->
     <section class="au-hero">
-      <Image src={plant} alt="The Prominance manufacturing campus in Coimbatore, seen from above" class="au-hero__img" widths={[900, 1600, 2200, 2880]} sizes="(max-width: 700px) 220vw, 100vw" loading="eager" fetchpriority="high" quality={84} />
+      <Image src={images.factoryShopFloor} alt="Extrusion lines at work on the shop floor of the Prominance factory in Coimbatore" class="au-hero__img" widths={[900, 1600, 2200, 2880]} sizes="(max-width: 700px) 220vw, 100vw" loading="eager" fetchpriority="high" quality={84} />
       <div class="au-col au-hero__copy" data-reveal="up">
         <p class="au-eyebrow">About Prominance</p>
         <h1>Prominance Your View</h1>
@@ -388,13 +387,17 @@ const brands = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 62%;
   }
+  /* the factory floor is bright: a black shade keeps the menu, the logo and the headline clear */
   .au-hero::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(90deg, rgb(16 18 24 / 0.7), rgb(16 18 24 / 0.5));
+    background:
+      linear-gradient(180deg, rgb(8 8 9 / 0.85) 0%, rgb(8 8 9 / 0.5) 30%, rgb(8 8 9 / 0.6) 100%),
+      linear-gradient(90deg, rgb(8 8 9 / 0.72), rgb(8 8 9 / 0.45));
   }
   .au h1 {
     margin-top: calc(14 * var(--u));

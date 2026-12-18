@@ -1,6 +1,6 @@
 # About us and Contact us pictures
 
-- `plant.jpg`, `villa.jpg`, `sliding.jpg`, `casement.jpg`, `facade.jpg`, `geometric.jpg`: taken from the client's About us page design.
+- `villa.jpg`, `sliding.jpg`, `casement.jpg`, `facade.jpg`, `geometric.jpg`: taken from the client's About us page design.
 - `contact-banner.jpg`: the photograph in the client's Contact us page design, upscaled 2x in Magnific (ultra-sublime).
 - `brands/*.webp`: the Homworks and Uniceil logos, from the Prominance uPVC site, with their grey and black lettering turned white for the dark band. The Window Systems logo in the same row is the header's.
 

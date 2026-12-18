@@ -415,10 +415,9 @@ em,
    Dark ground, Poppins headlines, glass cards, brand-blue numbers, green accent.
    ====================================================================== */
 
-/* The new dark texture of the design (fine paper grain under large, soft triangles), shared by every dark section so the inner pages
-   sit on the same ground as the homepage. The image is mirrored top to bottom, so it repeats down any height without a seam. */
+/* The ground of every dark section on the inner pages: plain black (the big-triangle texture looked patchy behind text and forms). */
 :root {
-  --pg-texture: #131316 url("/media/pattern-dark.jpg") 50% 0 / 100% auto repeat-y;
+  --pg-texture: #0a0a0b;
 }
 .pg-pattern {
   background: var(--pg-texture);
