@@ -37,6 +37,8 @@ import StudioInvite from "../components/StudioInvite.astro";
     <div class="uf-panel" data-panel style="z-index:1">
       <Hero />
     </div>
+    <!-- the runway the hero plays its scroll sequence on, before "Unique solutions" slides over it -->
+    <div class="uf-dwell" aria-hidden="true"></div>
     <Unique />
   </div>
   <Collection />
@@ -59,6 +61,7 @@ import StudioInvite from "../components/StudioInvite.astro";
 
 <script>
   import "../animations/home";
+  import "../animations/hero-sequence";
 </script>
 
 <style is:global>

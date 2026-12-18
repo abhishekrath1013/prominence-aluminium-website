@@ -394,6 +394,17 @@ html.lenis body {
     position: sticky;
     top: 0;
   }
+  /* an empty runway between a docked panel and the one that slides over it: the panel stays put while it scrolls past
+     (the homepage hero plays its scroll sequence here, src/animations/hero-sequence.ts) */
+  .uf-dwell {
+    height: 220svh;
+    pointer-events: none;
+  }
+}
+@media not all and (min-width: 1024px) and (min-height: 760px) {
+  .uf-dwell {
+    display: none;
+  }
 }
 
 /* Homepage reveals (src/animations/home.ts): these start hidden and home.ts brings them in. The class is added as soon

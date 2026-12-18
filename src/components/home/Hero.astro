@@ -4,12 +4,16 @@
 // The section is exactly one screen tall. Sizes come from the 880-tall design scaled to fit the screen height and the
 // site's content column (var(--u)); the photograph runs edge to edge, the content stays in the centred column.
 import { Image } from "astro:assets";
-import bg from "../../assets/home/hero-bg.jpg";
+import poster from "../../assets/home/hero-seq-poster.webp";
 import HomeNav from "./HomeNav.astro";
 ---
 
 <section class="hh" aria-labelledby="hh-title">
-  <Image src={bg} alt="" class="hh__bg" data-hm="hero-bg" widths={[1200, 1800, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <!-- the "Sliding" film as a scroll sequence (src/animations/hero-sequence.ts); the still is its first frame, shown until the canvas is ready -->
+  <div class="hh__seq" data-hm="hero-bg" data-seq data-seq-hd="/media/hero-seq/hd/f" data-seq-hd-frames="193" data-seq-sm="/media/hero-seq/sm/f" data-seq-sm-frames="193">
+    <Image src={poster} alt="" class="hh__bg" widths={[1200, 1800, 1912]} sizes="100vw" loading="eager" fetchpriority="high" />
+    <canvas class="hh__canvas" aria-hidden="true"></canvas>
+  </div>
   <div class="hh__shade" aria-hidden="true"></div>
 
   <!-- full width, outside the content column, as on the uPVC site -->
@@ -39,14 +43,36 @@ import HomeNav from "./HomeNav.astro";
     background: #0a0a0b;
     color: #fff;
   }
-  .hh__bg {
+  .hh__seq {
     position: absolute;
     inset: 0;
     z-index: -2;
+  }
+  .hh__bg,
+  .hh__canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
+  }
+  .hh__bg {
     object-fit: cover;
-    object-position: 0% 50%;
+    object-position: 50% 50%;
+  }
+  .hh__canvas {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .hh__seq.is-live .hh__canvas {
+    opacity: 1;
+  }
+  /* the hero holds the screen while the film plays (docked on the stacking layouts, pinned on the others): the full screen, the
+     copy centred in what is under the contact bar */
+  .hh {
+    height: 100svh;
+  }
+  .hh__stage {
+    bottom: var(--topbar);
   }
   .hh__shade {
     position: absolute;
@@ -75,6 +101,22 @@ import HomeNav from "./HomeNav.astro";
     align-items: flex-start;
     justify-content: center;
     padding-top: calc(48 * var(--u)); /* the navigation takes the top of the screen */
+    will-change: transform; /* its own layer: the words are moved every frame while the film plays */
+    text-shadow: 0 2px 26px rgb(0 0 0 / 0.38); /* keeps the words readable as the dark overlay lifts and they ride the glass over the bright sky */
+  }
+  /* a soft black backing behind the words: it rides along with them (they are carried off with the door), so they stay readable over the bright sky */
+  .hh__copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    top: 14%;
+    bottom: 14%;
+    left: -60vw;
+    width: calc(60vw + 74%);
+    background: linear-gradient(90deg, rgb(3 5 7 / 0.6) 0%, rgb(3 5 7 / 0.55) 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
   }
   .hh__eyebrow {
     font-size: max(11px, 14 * var(--u));
@@ -111,9 +153,7 @@ import HomeNav from "./HomeNav.astro";
     /* default: as in the design */
     border: 1px solid rgb(255 255 255 / 0.8);
     border-radius: 0;
-    background: rgb(20 20 20 / 0.5);
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+    background: rgb(20 20 20 / 0.56); /* no backdrop blur: it would re-blur the film behind it on every frame of the scroll sequence */
     font-family: var(--font-sans);
     font-weight: 700;
     font-size: calc(18 * var(--u));
@@ -134,14 +174,14 @@ import HomeNav from "./HomeNav.astro";
   @media (max-width: 800px), (max-aspect-ratio: 1/1) {
     .hh {
       container-type: normal;
-      height: calc(max(100svh, 640px) - var(--topbar));
+      height: max(100svh, 640px);
     }
     /* the upright crop keeps the woman at the window in view */
     .hh__bg {
-      object-position: 72% 50%;
+      object-position: 62% 50%;
     }
     .hh__stage {
-      inset: 0;
+      inset: 0 0 var(--topbar);
       width: auto;
     }
     .hh__copy {
@@ -151,6 +191,13 @@ import HomeNav from "./HomeNav.astro";
       top: 19%;
       display: block;
       padding: 0;
+    }
+    .hh__copy::before {
+      top: -2.5rem;
+      bottom: -2.5rem;
+      left: -50vw;
+      right: -30vw;
+      width: auto;
     }
     .hh__eyebrow {
       font-size: 0.66rem;

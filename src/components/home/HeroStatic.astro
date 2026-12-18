@@ -1,0 +1,188 @@
+---
+// HIDDEN — the previous, static homepage hero (a photograph, no film). It is not used anywhere: nothing imports it, so it is not
+// rendered and not indexed. The live hero is Hero.astro (the "Sliding" scroll sequence). To bring this one back, import it in
+// src/pages/index.astro in place of Hero, and remove the hero-sequence import and the .uf-dwell runway there.
+// It still uses src/assets/home/hero-bg.jpg, kept for that reason.
+// Hero — the company line, "The art of an uninterrupted view.", a sentence and the way into the collection, over the
+// glass-façade photograph with a woman standing at the window.
+// The section is exactly one screen tall. Sizes come from the 880-tall design scaled to fit the screen height and the
+// site's content column (var(--u)); the photograph runs edge to edge, the content stays in the centred column.
+import { Image } from "astro:assets";
+import bg from "../../assets/home/hero-bg.jpg";
+import HomeNav from "./HomeNav.astro";
+---
+
+<section class="hh" aria-labelledby="hh-title">
+  <Image src={bg} alt="" class="hh__bg" data-hm="hero-bg" widths={[1200, 1800, 2400]} sizes="100vw" loading="eager" fetchpriority="high" />
+  <div class="hh__shade" aria-hidden="true"></div>
+
+  <!-- full width, outside the content column, as on the uPVC site -->
+  <HomeNav />
+
+  <div class="hh__stage">
+    <div class="hh__copy">
+      <p class="hh__eyebrow" data-hm="hero-fade">Prominance | Aluminium Window Systems</p>
+      <h1 id="hh-title" aria-label="The art of an uninterrupted view.">
+        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line">The art of an</span></span>
+        <span class="ln" aria-hidden="true"><span class="ln__t" data-hm="hero-line">uninterrupted view.</span></span>
+      </h1>
+      <p class="hh__lead" data-hm="hero-fade">Premium aluminium window and door systems that bring architecture,<br /> natural light and the surrounding landscape together.</p>
+      <a href="/products/" class="hh__btn" data-hm="hero-fade">Discover Our Systems</a>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .hh {
+    container-type: size;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    height: calc(100svh - var(--topbar)); /* with the contact bar above it, one screen */
+    min-height: 520px;
+    background: #0a0a0b;
+    color: #fff;
+  }
+  .hh__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0% 50%;
+  }
+  .hh__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgb(8 10 12 / 0.82) 0%, rgb(8 10 12 / 0.5) 24%, rgb(8 10 12 / 0.5) 70%, rgb(8 10 12 / 0.55) 100%),
+      linear-gradient(90deg, rgb(8 10 12 / 0.72) 0%, rgb(8 10 12 / 0.4) 40%, transparent 68%);
+  }
+  /* the content column, the full height of the screen, with the copy centred in it */
+  .hh__stage {
+    --col: min(100cqw - 2 * var(--gutter), var(--content-max));
+    --u: min(var(--col) / 1180, 100cqh / 880);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - var(--col) / 2);
+    width: var(--col);
+  }
+  .hh__copy {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: calc(48 * var(--u)); /* the navigation takes the top of the screen */
+  }
+  .hh__eyebrow {
+    font-size: max(11px, 14 * var(--u));
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .hh h1 {
+    margin-top: calc(30 * var(--u));
+    white-space: nowrap;
+    font-family: var(--font-poppins);
+    font-weight: 300;
+    font-size: calc(76 * var(--u));
+    line-height: 1.12;
+    letter-spacing: -0.032em;
+    color: #f2f1ee;
+  }
+  .hh h1 .ln {
+    display: block;
+  }
+  .hh__lead {
+    margin-top: calc(28 * var(--u));
+    font-size: max(15px, 20 * var(--u));
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.86);
+  }
+  .hh__btn {
+    display: grid;
+    place-items: center;
+    width: calc(355 * var(--u));
+    height: calc(68 * var(--u));
+    margin-top: calc(44 * var(--u));
+    /* default: as in the design */
+    border: 1px solid rgb(255 255 255 / 0.8);
+    border-radius: 0;
+    background: rgb(20 20 20 / 0.5);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: calc(18 * var(--u));
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+  }
+  /* hover / keyboard focus: dark fill, green outline, green bold text */
+  .hh__btn:hover,
+  .hh__btn:focus-visible {
+    background: #181818;
+    border-color: #5db34f;
+    color: #5db34f;
+  }
+
+  /* phone and upright tablet: flow the copy instead of scaling the stage */
+  @media (max-width: 800px), (max-aspect-ratio: 1/1) {
+    .hh {
+      container-type: normal;
+      height: calc(max(100svh, 640px) - var(--topbar));
+    }
+    /* the upright crop keeps the woman at the window in view */
+    .hh__bg {
+      object-position: 72% 50%;
+    }
+    .hh__stage {
+      inset: 0;
+      width: auto;
+    }
+    .hh__copy {
+      inset: auto;
+      left: max(1.25rem, 50% - var(--content-max) / 2);
+      right: 1.25rem;
+      top: 19%;
+      display: block;
+      padding: 0;
+    }
+    .hh__eyebrow {
+      font-size: 0.66rem;
+      line-height: 1.6;
+      letter-spacing: 0.22em;
+    }
+    .hh h1 {
+      margin-top: 1.1rem;
+      white-space: normal;
+      font-size: clamp(1.7rem, 8.4vw, 4.2rem);
+      line-height: 1.08;
+    }
+    .hh h1 .ln + .ln {
+      margin-top: 0.2em;
+    }
+    .hh__lead {
+      margin-top: 1.2rem;
+      max-width: 30rem;
+      font-size: 1rem;
+    }
+    .hh__lead br {
+      display: none;
+    }
+    .hh__btn {
+      margin-top: 1.5rem;
+      width: min(100%, 17rem);
+      height: 3.4rem;
+      font-size: 0.85rem;
+    }
+  }
+</style>
